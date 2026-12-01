@@ -11,7 +11,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="fos-integrity" content="5a90394d3fab4ba5a0120e4c59d8bcb0d44ab93becf990011445afa38c61e419">
+<meta name="fos-integrity" content="fc3006e4708376ad98772c46d4387bbabccde84efe5bc5e4bc46c6d36b8e038c">
 <script id="fos-tamper-guard">
 /*! \u00a9 2026 MC Enterprise. Integrity check: detects a copy of this file that no longer matches the
     official release and locks it with a notice. This checks the FILE as served, not live memory --
@@ -54652,6 +54652,38 @@ body.light-mode #budget-modal.modal-overlay { background:rgba(15,23,42,.45) !imp
   background:#0d1416; color:#e8f5f2; border:1px solid rgba(32,205,181,.35); border-radius:16px; padding:14px 14px 12px; box-shadow:0 18px 50px rgba(0,0,0,.5); font:500 .86rem/1.5 'DM Sans',sans-serif; }
 body.light-mode .fos-fast-offer { background:#fff; color:#0f1d1a; }
 .fos-fast-offer b { display:block; margin-bottom:4px; }
+
+/* ── Transactions on phones: the table fits the screen, no sideways scrolling ──
+   Name / Entity, Type, Date and Amount stay. Category and Tags are hidden in the list only: they are still
+   in Add / Edit Entry, still searchable and still filterable. Edit and delete are a swipe on the row. */
+.fos-sw-hint { display:none; }
+@media (max-width:600px) {
+  #view-list .glass-panel:has(> table) { overflow-x:hidden !important; padding-left:8px !important; padding-right:8px !important; }
+  #view-list table { table-layout:fixed; width:100% !important; min-width:0 !important; }
+  #view-list table th:nth-child(1), #view-list table td:nth-child(1),
+  #view-list table th:nth-child(4), #view-list table td:nth-child(4),
+  #view-list table th:nth-child(5), #view-list table td:nth-child(5),
+  #view-list table th:nth-child(8), #view-list table td:nth-child(8) { display:none !important; }
+  #view-list table th, #view-list table td { padding:9px 4px !important; white-space:normal !important; }
+  #view-list table th { font-size:.58rem !important; letter-spacing:.6px !important; }
+  #view-list table th:nth-child(2) { width:auto; }
+  #view-list table th:nth-child(3) { width:76px; }
+  #view-list table th:nth-child(6) { width:70px; }
+  #view-list table th:nth-child(7) { width:94px; }
+  #view-list table th:nth-child(7) #th-amount-total { display:none; }
+  #view-list #table-body td:nth-child(2) { font-size:.8rem; line-height:1.3; overflow-wrap:anywhere; }
+  #view-list #table-body td:nth-child(3) .badge { font-size:.6rem; padding:2px 6px; max-width:100%; overflow:hidden; text-overflow:ellipsis; display:inline-block; vertical-align:middle; }
+  #view-list #table-body td:nth-child(6) { font-size:.64rem !important; line-height:1.3; }
+  #view-list #table-body td:nth-child(6) span { font-size:.52rem !important; padding:1px 4px !important; margin-left:0 !important; letter-spacing:.3px !important; }
+  #view-list #table-body td:nth-child(7) { font-size:.78rem; overflow-wrap:anywhere; }
+  #view-list #table-body tr[data-id] { touch-action:pan-y; -webkit-user-select:none; user-select:none; }
+  #view-list #table-body tr.fos-sw-on > td { transition:none !important; }
+  #view-list #table-body tr.fos-sw-back > td { transition:transform .22s ease !important; }
+  #view-list #table-body tr.fos-sw-edit { background:rgba(56,189,248,.28) !important; }
+  #view-list #table-body tr.fos-sw-del { background:rgba(239,68,68,.32) !important; }
+  .fos-sw-hint { display:block; font-size:.7rem; color:var(--text-muted); margin:0 2px 8px; }
+  .fos-sw-label { position:fixed; z-index:50; pointer-events:none; display:flex; align-items:center; gap:6px; font-size:.75rem; font-weight:700; color:#fff; opacity:.95; }
+}
 .fos-fast-offer div { display:flex; justify-content:flex-end; gap:8px; margin-top:10px; }
 .fos-fast-offer button { border:0; border-radius:10px; padding:8px 14px; font:700 .84rem 'DM Sans',sans-serif; cursor:pointer; background:linear-gradient(135deg,#20CDB5,#0F9F86); color:#04130f; }
 .fos-fast-offer button.o { background:transparent; color:inherit; border:1px solid rgba(127,127,127,.35); }
@@ -54898,29 +54930,58 @@ body.light-mode .fos-fast-offer { background:#fff; color:#0f1d1a; }
     n.parentNode.insertBefore(d, n.nextSibling);
   }
   /* ════════ alerts reach the phone's notification drawer ════════
-     The app works out most alerts itself (overspending, cards, loans, investments, goals…) while it is open
-     on any of your devices. Each new one now also goes to the push server, which sends it to every device
-     that allowed notifications (the phone too, even when the app there is closed). Alerts the push server
-     already makes on its own (budgets, EMIs, large spends, reminders, sync) are not sent twice. */
-  var SERVER_MAKES = /^(budget-over|budget-warn|emi-due|big-expense|sync-fail|reminder|support|finai)$/;
+     Every new alert the app shows is also sent to the push server, which delivers it to every device that
+     allowed notifications. Before, an alert made while the lock screen (Face ID) was up, or before the
+     sign-in had finished loading on app open, was dropped and never pushed. Now each one waits in a small
+     outbox on this device and is sent as soon as you are signed in and online. Each alert has one key, so
+     two devices (or the server) making the same alert still give you one notification. */
+  var NO_PUSH = /^(sync-fail|finai)$/;          // sync-fail is about this device only; Fin AI insights go via fosInsightPush
+  var OBX = 'fos_push_outbox_v1', obxT = 0, obxBusy = false;
   function alertCat(t) {
     t = String(t || '');
-    if (/^(cc-|high-interest|loan-ending)/.test(t)) return 'bills';
+    if (/^(cc-|high-interest|loan-ending|emi)/.test(t)) return 'bills';
     if (/^budget/.test(t)) return 'budget';
     if (/^port|portfolio/.test(t)) return 'portfolio';
-    if (/goal|^nw-/.test(t)) return 'goals';
+    if (/goal|^nw-|^ms-|^lh-/.test(t)) return 'goals';
+    if (t === 'reminder' || t === 'support') return 'reminders';
     return 'spending';
   }
   function plain(h) { var d = document.createElement('div'); d.innerHTML = String(h == null ? '' : h); return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
+  function obxGet() { try { var v = JSON.parse(localStorage.getItem(OBX) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function obxSet(v) { try { localStorage.setItem(OBX, JSON.stringify(v.slice(-60))); } catch (e) { } }
+  function signedIn() { try { return typeof cloudSession !== 'undefined' && !!cloudSession; } catch (e) { return false; } }
   function serverPush(key, title, body, cat, critical) {
-    if (typeof window.fosQueuePush !== 'function') return;
-    try { if (typeof cloudSession === 'undefined' || !cloudSession) return; } catch (e) { return; }
-    window.fosQueuePush({ category: cat, dedupe_key: String(key).slice(0, 180), title: plain(title).slice(0, 120) || 'FinanceOS', body: plain(body).slice(0, 300),
-      safe_body: 'FinanceOS: You have a new alert. Open the app to see it.', priority: critical ? 'critical' : 'normal', url: './?notif=1' });
+    var row = { category: cat, dedupe_key: String(key).slice(0, 180), title: plain(title).slice(0, 120) || 'FinanceOS', body: plain(body).slice(0, 300),
+      safe_body: 'FinanceOS: You have a new alert. Open the app to see it.', priority: critical ? 'critical' : 'normal', url: './?notif=1' };
+    var q = obxGet(); if (q.some(function (x) { return x.row.dedupe_key === row.dedupe_key; })) return;
+    q.push({ t: Date.now(), n: 0, row: row }); obxSet(q); obxSoon(1200);
   }
+  function obxSoon(ms) { if (!obxT) obxT = setTimeout(function () { obxT = 0; obxFlush(); }, ms || 800); }
+  async function obxFlush() {
+    if (obxBusy || !signedIn() || typeof window.fosQueuePush !== 'function' || navigator.onLine === false) return;
+    var q = obxGet(); if (!q.length) return;
+    obxBusy = true;
+    try {
+      var keep = [], now = Date.now();
+      for (var i = 0; i < q.length; i++) {
+        var it = q[i];
+        if (now - it.t > 36 * 36e5 || it.n >= 8) continue;               // too old to be useful, or keeps failing
+        var ok = false; try { ok = await window.fosQueuePush(Object.assign({}, it.row)); } catch (e) { }
+        if (!ok) { it.n++; keep.push(it); }
+      }
+      var cur = obxGet(), sentKeys = {};                                   // keep anything added while we were sending
+      q.forEach(function (x) { sentKeys[x.row.dedupe_key] = 1; });
+      obxSet(keep.concat(cur.filter(function (x) { return !sentKeys[x.row.dedupe_key]; })));
+    } finally { obxBusy = false; }
+  }
+  window.fosPushOutboxFlush = obxFlush;
   window.fosInsightPush = function (key, x) {   // high-priority Fin AI insights
     if (!x) return; serverPush('ins:' + key + ':' + (x.pmax || x.p || 0), x.title, x.what || x.why || '', 'goals', false);
   };
+  function pushKey(id, type) {
+    var m = type === 'reminder' && String(id).match(/^rem-(.+)-(\d+)$/);
+    return m ? 'rem:' + m[1] + ':' + m[2] : 'app:' + id;                  // reminders use the server's own key, so you never get two
+  }
   function wrapAlerts() {
     var base = window.addNotification; if (typeof base !== 'function' || base.__srv) return;
     var w = function (id, icon, color, title, message, type) {
@@ -54929,18 +54990,91 @@ body.light-mode .fos-fast-offer { background:#fff; color:#0f1d1a; }
       var r = base.apply(this, arguments);
       try {
         var now = notifications; var isNew = !had && now && now[0] && now[0].id === id;
-        var gate = typeof fosAppGateOpen === 'function' ? fosAppGateOpen() : true;
-        if (isNew && gate && !SERVER_MAKES.test(type || '')) serverPush('app:' + id, title, message, alertCat(type), /danger|over|loss|drop/.test(type || ''));
+        if (isNew && !NO_PUSH.test(type || '')) serverPush(pushKey(id, type), title, message, alertCat(type), /danger|over|loss|drop/.test(type || ''));
       } catch (e) { }
       return r;
     };
     w.__srv = 1; window.addNotification = w;
-    // when the push server sends it, this device gets it from there too: don't also pop a second, local copy
+    // the push server sends it to this device too: don't also pop a second, local copy
     var lp = window.fosPushNotify;
     if (typeof lp === 'function' && !lp.__srv) {
-      var w2 = function () { try { if (typeof cloudSession !== 'undefined' && cloudSession && typeof window.fosQueuePush === 'function') return; } catch (e) { } return lp.apply(this, arguments); };
+      var w2 = function () { if (signedIn() && typeof window.fosQueuePush === 'function') return; return lp.apply(this, arguments); };
       w2.__srv = 1; window.fosPushNotify = w2;
     }
+    if (!wrapAlerts.__t) {
+      wrapAlerts.__t = setInterval(obxFlush, 20000);
+      ['online', 'focus', 'pageshow'].forEach(function (e) { window.addEventListener(e, function () { obxSoon(1500); }); });
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) obxSoon(1500); });
+      obxSoon(4000);
+    }
+  }
+
+  /* ════════ Transactions on phones: swipe a row ════════
+     Swipe right = Edit (blue). Swipe left = Delete (red), with the usual Undo. A short swipe springs back. */
+  function initSwipe() {
+    var tb = $('table-body'); if (!tb || tb.__sw) return; tb.__sw = 1;
+    var view = $('view-list'), panel = tb.closest('.glass-panel');
+    if (view && panel && !view.querySelector('.fos-sw-hint')) {
+      var h = document.createElement('div'); h.className = 'fos-sw-hint';
+      h.innerHTML = '<i class="fas fa-hand-point-right"></i> Swipe a row right to edit, left to delete.';
+      panel.parentNode.insertBefore(h, panel);
+    }
+    var phone = window.matchMedia('(max-width:600px)');
+    var row = null, x0 = 0, y0 = 0, dx = 0, mode = 0, label = null, moved = false;   // mode 0 = undecided, 1 = swiping, -1 = scrolling
+    function cells(fn) { if (row) Array.prototype.forEach.call(row.children, fn); }
+    function setX(x) { cells(function (c) { c.style.transform = x ? 'translateX(' + x + 'px)' : ''; }); }
+    function lim() { return Math.min(110, row.getBoundingClientRect().width * 0.3); }
+    function showLabel() {
+      if (!label) { label = document.createElement('div'); label.className = 'fos-sw-label'; document.body.appendChild(label); }
+      var r = row.getBoundingClientRect(), right = dx > 0;
+      label.innerHTML = right ? '<i class="fas fa-edit"></i> Edit' : 'Delete <i class="fas fa-trash"></i>';
+      label.style.top = (r.top + r.height / 2 - 9) + 'px';
+      label.style.left = right ? (r.left + 12) + 'px' : ''; label.style.right = right ? '' : (innerWidth - r.right + 12) + 'px';
+      label.style.opacity = Math.min(1, Math.abs(dx) / lim()).toFixed(2);
+      var past = Math.abs(dx) >= lim();
+      if (past && !row.__past && navigator.vibrate) { try { navigator.vibrate(8); } catch (e) { } }
+      row.__past = past;
+      row.classList.toggle('fos-sw-edit', right); row.classList.toggle('fos-sw-del', !right);
+    }
+    function clear(r) {
+      if (label) { label.remove(); label = null; }
+      if (!r) return;
+      r.classList.remove('fos-sw-on', 'fos-sw-edit', 'fos-sw-del'); r.classList.add('fos-sw-back');
+      Array.prototype.forEach.call(r.children, function (c) { c.style.transform = ''; });
+      setTimeout(function () { r.classList.remove('fos-sw-back'); }, 260);
+    }
+    tb.addEventListener('touchstart', function (e) {
+      if (!phone.matches || e.touches.length !== 1) return;
+      var r = e.target.closest('tr[data-id]'); if (!r || e.target.closest('input,select,textarea')) return;
+      row = r; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; mode = 0; moved = false; row.__past = false;
+    }, { passive: true });
+    tb.addEventListener('touchmove', function (e) {
+      if (!row) return;
+      var mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0;
+      if (mode === 0) { if (Math.abs(mx) < 10 && Math.abs(my) < 10) return; mode = Math.abs(mx) > Math.abs(my) * 1.2 ? 1 : -1; if (mode === 1) row.classList.add('fos-sw-on'); }
+      if (mode !== 1) return;
+      moved = true;
+      var L = lim(); dx = Math.abs(mx) > L ? Math.sign(mx) * (L + (Math.abs(mx) - L) * 0.35) : mx;   // a little resistance past the trigger point
+      setX(dx); showLabel();
+    }, { passive: true });
+    function end() {
+      if (!row) return;
+      var r = row, d = dx, go = mode === 1 && Math.abs(d) >= lim(); row = null;
+      if (!go) { clear(r); return; }
+      if (d > 0) {
+        clear(r);
+        var ed = r.querySelector('.edit-icon, [onclick*="editFinanceEntry"]'); if (ed) setTimeout(function () { ed.click(); }, 120);
+      } else {
+        if (label) { label.remove(); label = null; }
+        Array.prototype.forEach.call(r.children, function (c) { c.style.transition = 'transform .18s ease'; c.style.transform = 'translateX(-' + (innerWidth) + 'px)'; });
+        var del = r.querySelector('[onclick*="deleteItem"]');
+        setTimeout(function () { if (del) del.click(); else clear(r); }, 170);
+      }
+    }
+    tb.addEventListener('touchend', end, { passive: true });
+    tb.addEventListener('touchcancel', function () { var r = row; row = null; clear(r); }, { passive: true });
+    // a swipe never counts as a tap on the name link underneath
+    tb.addEventListener('click', function (e) { if (moved && e.isTrusted) { moved = false; e.stopPropagation(); e.preventDefault(); } }, true);
   }
 
   /* ════════ light / dark switch: instant ════════
@@ -54966,7 +55100,7 @@ body.light-mode .fos-fast-offer { background:#fff; color:#0f1d1a; }
     if (ov2 && 'MutationObserver' in window) new MutationObserver(function () { if (!ov2.classList.contains('hidden') && ov2.style.pointerEvents === 'none' && !ov2.getAnimations().length) ov2.style.pointerEvents = ''; }).observe(ov2, { attributes: true, attributeFilter: ['class'] });
   }
 
-  function boot() { wrapNetWorth(); movePlan(); wrapPasskey(); wrapDeviceLock(); label(); lockNote(); wrapAlerts(); wrapUnlock(); }
+  function boot() { wrapNetWorth(); movePlan(); wrapPasskey(); wrapDeviceLock(); label(); lockNote(); wrapAlerts(); wrapUnlock(); initSwipe(); }
   boot();
   window.addEventListener('load', function () { setTimeout(boot, 60); });
 })();
