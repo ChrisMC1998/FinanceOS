@@ -11,7 +11,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="fos-integrity" content="06e5df5d59523c309fae37a41aa72117596c8264fe5d20d4ea098f061256dadb">
+<meta name="fos-integrity" content="fdfa519f6df6f6bedcde19fb14d8f1630329178aa8cf5b6921ba83896b602965">
 <script id="fos-tamper-guard">
 /*! \u00a9 2026 MC Enterprise. Integrity check: detects a copy of this file that no longer matches the
     official release and locks it with a notice. This checks the FILE as served, not live memory --
@@ -24716,11 +24716,50 @@ function saveEntry(another) {
 }
 
 // ── RECURRING ENTRIES ─────────────────────────────────────────────────────
-// A bill is "active" when the LATEST entry for that type+name has Recurring ticked. For every month that has
-// passed since that entry, one copy is created (same day-of-month, clamped to month end), up to today.
-// Untick Recurring on the latest entry to stop a series. Auto-created entries carry auto:true.
+// Every recurring entry is its own bill, even when several share a name (four "Policy Bazzar" policies,
+// an ICICI loan and an ICICI card). A later entry continues a bill when it has the same type and name and
+// the same amount or category; the newest entry of each bill decides whether it keeps repeating.
+// Each month, on the same day (clamped to month end), one copy per bill is added, up to today.
+// Untick Recurring on the latest entry of a bill to stop it. Auto-created entries carry auto:true.
+function fosRecSeries() {
+  const byName = {};
+  (Array.isArray(db) ? db : []).forEach(r => { if (!r || !r.date || !r.type) return; const k = r.type + '|' + String(r.name || '').trim().toLowerCase(); (byName[k] = byName[k] || []).push(r); });
+  const out = [];
+  Object.values(byName).forEach(rows => {
+    rows.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+    const lines = [];                                   // one per bill: { last }
+    let i = 0;
+    while (i < rows.length) {
+      const day = String(rows[i].date).slice(0, 10), group = [];
+      while (i < rows.length && String(rows[i].date).slice(0, 10) === day) group.push(rows[i++]);
+      const pool = lines.filter(l => String(l.last.date).slice(0, 10) < day), used = new Set(), pairs = [];
+      group.forEach(r => pool.forEach(l => {
+        const a = Number(r.amount) || 0, b = Number(l.last.amount) || 0;
+        let s = 0;
+        if (a && b && Math.abs(a - b) <= Math.max(1, b * 0.005)) s += 4; else if (a && b && Math.abs(a - b) <= b * 0.1) s += 2;
+        if ((r.sub || '') && (r.sub || '') === (l.last.sub || '')) s += 2;
+        if (String(r.notes || '').trim() && String(r.notes || '').trim().toLowerCase() === String(l.last.notes || '').trim().toLowerCase()) s += 2;
+        if (s >= 2 || pool.length === 1) pairs.push({ r, l, s });   // with only one bill of that name, a later entry always continues it
+      }));
+      pairs.sort((x, y) => y.s - x.s || (x.l.last.date < y.l.last.date ? 1 : -1));
+      const done = new Set();
+      pairs.forEach(p => { if (done.has(p.r) || used.has(p.l)) return; done.add(p.r); used.add(p.l); p.l.last = p.r; });
+      group.forEach(r => { if (!done.has(r)) lines.push({ last: r }); });
+    }
+    lines.forEach(l => { if (l.last.recurring) out.push(l.last); });
+  });
+  return out;
+}
+function fosRecNext(last) {   // each call gives the next monthly date after `last`
+  const day = Number(String(last.date).slice(8, 10)) || 1;
+  let y = Number(String(last.date).slice(0, 4)), m = Number(String(last.date).slice(5, 7));
+  return function () {
+    m++; if (m > 12) { m = 1; y++; }
+    return y + '-' + _pad2(m) + '-' + _pad2(Math.min(day, new Date(y, m, 0).getDate()));
+  };
+}
 function fosRecId(last, d) {   // the same number on every device for the same bill and month
-  let h = 2166136261; const s = last.type + '|' + String(last.name).trim().toLowerCase() + '|' + d;
+  let h = 2166136261; const s = last.type + '|' + String(last.name).trim().toLowerCase() + '|' + Number(last.amount) + '|' + (last.sub || '') + '|' + d;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
   let id = 7000000000000 + (h % 999999999) * 1000 + (Number(d.slice(8, 10)) || 0);
   if ((db || []).some(x => x.id === id)) id = Date.now() + Math.floor(Math.random() * 1000);
@@ -24729,19 +24768,15 @@ function fosRecId(last, d) {   // the same number on every device for the same b
 function processRecurring() {
   try {
     if (!Array.isArray(db) || !db.length) return 0;
-    const today = localISO(), grp = {}, added = [];
-    db.forEach(r => { if (!r.date) return; const k = r.type + '|' + String(r.name).trim().toLowerCase(); (grp[k] = grp[k] || []).push(r); });
-    Object.values(grp).forEach(rows => {
-      rows.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
-      const last = rows[rows.length - 1];
-      if (!last.recurring) return;
-      const day = Number(last.date.slice(8, 10)) || 1;
-      let y = Number(last.date.slice(0, 4)), m = Number(last.date.slice(5, 7));
+    const today = localISO(), added = [];
+    const same = (x, last, d) => x.type === last.type && String(x.name).trim().toLowerCase() === String(last.name).trim().toLowerCase() && String(x.date).slice(0, 10) === d && Math.abs((Number(x.amount) || 0) - (Number(last.amount) || 0)) <= Math.max(1, (Number(last.amount) || 0) * 0.005);
+    fosRecSeries().forEach(last => {
+      if (String(last.date).slice(0, 10) > today) return;
+      const next = fosRecNext(last);
       for (let g = 0; g < 24; g++) {
-        m++; if (m > 12) { m = 1; y++; }
-        const d = y + '-' + _pad2(m) + '-' + _pad2(Math.min(day, new Date(y, m, 0).getDate()));
+        const d = next();
         if (d > today) break;
-        if (rows.some(x => String(x.date).slice(0, 10) === d) || added.some(x => x.date === d && x.type === last.type && String(x.name).trim().toLowerCase() === String(last.name).trim().toLowerCase())) continue;
+        if (db.some(x => same(x, last, d)) || added.some(x => same(x, last, d))) continue;   // already there (another device, or typed in)
         added.push({ id: fosRecId(last, d), name: last.name, amount: Number(last.amount), type: last.type, sub: last.sub || '', category: last.category, payee: last.payee, subcategory: last.subcategory, date: d, notes: last.notes || '', recurring: true, tags: (last.tags || []).slice(), pay: last.pay || '', auto: true });
       }
     });
@@ -55030,7 +55065,7 @@ body.light-mode .fos-fast-offer { background:#fff; color:#0f1d1a; }
     var view = $('view-list'), panel = tb.closest('.glass-panel');
     if (view && panel && !view.querySelector('.fos-sw-hint')) {
       var h = document.createElement('div'); h.className = 'fos-sw-hint';
-      h.innerHTML = '<i class="fas fa-hand-point-right"></i> Swipe a row right to edit, left to delete. Faded rows are upcoming recurring entries.';
+      h.innerHTML = '<i class="fas fa-hand-point-right"></i> Swipe a row right to edit, left to delete. Faded rows are recurring entries due in the next 10 days.';
       panel.parentNode.insertBefore(h, panel);
     }
     var phone = window.matchMedia('(max-width:600px), (max-width:1100px) and (pointer:coarse)');
@@ -55094,18 +55129,16 @@ body.light-mode .fos-fast-offer { background:#fff; color:#0f1d1a; }
   /* ════════ Recurring entries you can see coming ════════
      A recurring entry is added on its date each month (not earlier, so totals stay right). Until then the
      list shows the next one as a faded "Upcoming" row, so a bill set up last month is visible this month too. */
-  function upcomingRows() {
-    var out = []; var D; try { D = db; } catch (e) { return out; }
-    if (!Array.isArray(D)) return out;
-    var today = typeof fosTodayISO === 'function' ? fosTodayISO() : new Date().toISOString().slice(0, 10), grp = {};
-    D.forEach(function (r) { if (!r || !r.date) return; var k = r.type + '|' + String(r.name).trim().toLowerCase(); (grp[k] = grp[k] || []).push(r); });
-    Object.keys(grp).forEach(function (k) {
-      var rows = grp[k].sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }), last = rows[rows.length - 1];
-      if (!last.recurring || String(last.date).slice(0, 10) > today) return;   // a future one is already in the list
-      var day = Number(last.date.slice(8, 10)) || 1, y = Number(last.date.slice(0, 4)), m = Number(last.date.slice(5, 7)) + 1;
-      if (m > 12) { m = 1; y++; }
-      var d = y + '-' + String(m).padStart(2, '0') + '-' + String(Math.min(day, new Date(y, m, 0).getDate())).padStart(2, '0');
-      if (d > today) out.push({ last: last, date: d });
+  var UPC_DAYS = 10;
+  function upcomingRows() {   // recurring entries due in the next 10 days (each bill on its own)
+    var out = []; if (typeof fosRecSeries !== 'function' || typeof fosRecNext !== 'function') return out;
+    var today = typeof fosTodayISO === 'function' ? fosTodayISO() : new Date().toISOString().slice(0, 10);
+    var t = new Date(today + 'T12:00:00'); t.setDate(t.getDate() + UPC_DAYS);
+    var until = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+    fosRecSeries().forEach(function (last) {
+      if (String(last.date).slice(0, 10) > today) return;             // already in the list as a scheduled entry
+      var next = fosRecNext(last);
+      for (var g = 0; g < 3; g++) { var d = next(); if (d > until) break; if (d > today) out.push({ last: last, date: d }); }
     });
     return out;
   }
@@ -55120,8 +55153,6 @@ body.light-mode .fos-fast-offer { background:#fff; color:#0f1d1a; }
         var tag = typeof currentTagFilter !== 'undefined' ? currentTagFilter : null, q = typeof txnSearchQuery !== 'undefined' ? txnSearchQuery : '';
         var list = upcomingRows().filter(function (u) {
           var L = u.last;
-          if (fY !== 'all' && u.date.slice(0, 4) !== fY) return false;
-          if (fM !== 'all' && u.date.slice(5, 7) !== fM) return false;
           if (lf !== 'all' && L.type !== lf) return false;
           if (tag && (L.tags || []).indexOf(tag) < 0) return false;
           if (q && [L.name, L.payee, L.category, L.sub].join(' ').toLowerCase().indexOf(q) < 0) return false;
@@ -55136,7 +55167,7 @@ body.light-mode .fos-fast-offer { background:#fff; color:#0f1d1a; }
           var col = t === 'Income' ? 'var(--c-inc)' : t === 'Investment' ? 'var(--c-inv)' : t === 'Loan' ? 'var(--c-loan)' : 'var(--c-exp)';
           var pay = L.pay ? ' <span style="font-size:0.66rem;color:var(--text-muted)">· ' + e(typeof payLabel === 'function' ? payLabel(L.pay) : L.pay) + '</span>' : '';
           var dt = typeof fmtDate === 'function' ? fmtDate(u.date) : u.date;
-          return '<tr class="fos-upc" title="Recurring: added automatically on ' + e(dt) + '. Not counted in totals until then.">' +
+          return '<tr class="fos-upc" title="Recurring: due in the next 10 days. Added automatically on ' + e(dt) + '. Not counted in totals until then.">' +
             '<td></td><td style="font-weight:500">' + e(L.name) + ' <i class="fas fa-redo recur-icon"></i>' + pay + '</td>' +
             '<td><span class="badge ' + bc + '">' + e(t) + '</span></td>' +
             '<td style="color:var(--text-muted)">' + e(L.category || L.sub || '-') + '</td><td></td>' +
