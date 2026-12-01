@@ -11,7 +11,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="fos-integrity" content="fdfa519f6df6f6bedcde19fb14d8f1630329178aa8cf5b6921ba83896b602965">
+<meta name="fos-integrity" content="56bee80c5f88f97ad151931926b8a36138792099bf1fd148a80dc88ae02ca391">
 <script id="fos-tamper-guard">
 /*! \u00a9 2026 MC Enterprise. Integrity check: detects a copy of this file that no longer matches the
     official release and locks it with a notice. This checks the FILE as served, not live memory --
@@ -24765,28 +24765,19 @@ function fosRecId(last, d) {   // the same number on every device for the same b
   if ((db || []).some(x => x.id === id)) id = Date.now() + Math.floor(Math.random() * 1000);
   return id;
 }
-function processRecurring() {
+// Recurring bills are never added by themselves. Each one shows in Transactions as "Upcoming" for the
+// current month; on or after its date it shows a "Log entry" button. Only a logged entry counts in totals.
+function processRecurring() { return 0; }
+window.fosRecLog = function (key) {
   try {
-    if (!Array.isArray(db) || !db.length) return 0;
-    const today = localISO(), added = [];
-    const same = (x, last, d) => x.type === last.type && String(x.name).trim().toLowerCase() === String(last.name).trim().toLowerCase() && String(x.date).slice(0, 10) === d && Math.abs((Number(x.amount) || 0) - (Number(last.amount) || 0)) <= Math.max(1, (Number(last.amount) || 0) * 0.005);
-    fosRecSeries().forEach(last => {
-      if (String(last.date).slice(0, 10) > today) return;
-      const next = fosRecNext(last);
-      for (let g = 0; g < 24; g++) {
-        const d = next();
-        if (d > today) break;
-        if (db.some(x => same(x, last, d)) || added.some(x => same(x, last, d))) continue;   // already there (another device, or typed in)
-        added.push({ id: fosRecId(last, d), name: last.name, amount: Number(last.amount), type: last.type, sub: last.sub || '', category: last.category, payee: last.payee, subcategory: last.subcategory, date: d, notes: last.notes || '', recurring: true, tags: (last.tags || []).slice(), pay: last.pay || '', auto: true });
-      }
-    });
-    if (!added.length) return 0;
-    added.forEach(e => db.push(e));
+    const it = (window.__fosRecDue || {})[key]; if (!it) return;
+    const L = it.last, d = it.date;
+    const same = x => x.type === L.type && String(x.name).trim().toLowerCase() === String(L.name).trim().toLowerCase() && String(x.date).slice(0, 10) === d && Math.abs((Number(x.amount) || 0) - (Number(L.amount) || 0)) <= Math.max(1, (Number(L.amount) || 0) * 0.005);
+    if (!db.some(same)) db.push({ id: fosRecId(L, d), name: L.name, amount: Number(L.amount), type: L.type, sub: L.sub || '', category: L.category, payee: L.payee, subcategory: L.subcategory, date: d, notes: L.notes || '', recurring: true, tags: (L.tags || []).slice(), pay: L.pay || '' });
     _afterEntrySaved();
-    if (typeof showSettingsToast === 'function') showSettingsToast('Added ' + added.length + ' recurring ' + (added.length > 1 ? 'entries' : 'entry') + ': ' + [...new Set(added.map(a => a.name))].slice(0, 3).join(', '));
-    return added.length;
-  } catch (e) { console.error('Recurring entries failed:', e); return 0; }
-}
+    if (typeof showSettingsToast === 'function') showSettingsToast('Logged ' + L.name + ' for ' + (typeof fmtDate === 'function' ? fmtDate(d) : d));
+  } catch (e) { console.error('Log recurring entry failed:', e); }
+};
 window.addEventListener('load', () => setTimeout(processRecurring, 1500));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) processRecurring(); });
 setInterval(processRecurring, 3600000);
@@ -54701,7 +54692,11 @@ body.light-mode .fos-fast-offer { background:#fff; color:#0f1d1a; }
    in Add / Edit Entry, still searchable and still filterable. Edit and delete are a swipe on the row. */
 .fos-sw-hint { display:none; }
 .set-row:has(#tog-push-alerts) { display:none !important; }   /* one rule now: the Notification Centre decides what is pushed */
-#table-body tr.fos-upc td { opacity:.62; }
+#table-body tr.fos-upc:not(.fos-due) td { opacity:.62; }
+#table-body tr.fos-due td { background:rgba(245,158,11,.06); }
+#table-body .fos-log-btn { display:inline-flex; align-items:center; gap:4px; margin-left:4px; padding:3px 8px; border-radius:999px; border:1px solid rgba(245,158,11,.6);
+  background:rgba(245,158,11,.14); color:#f59e0b; font-size:.62rem; font-weight:700; cursor:pointer; white-space:nowrap; font-family:inherit; }
+#table-body .fos-log-btn:hover { background:rgba(245,158,11,.25); }
 #table-body tr.fos-upc .fos-upc-pill { display:inline-block; margin-left:4px; padding:1px 6px; border-radius:999px; font-size:.6rem; font-weight:700; letter-spacing:.4px;
   color:#38bdf8; border:1px solid rgba(56,189,248,.45); background:rgba(56,189,248,.1); }
 @media (max-width:600px), (max-width:1100px) and (pointer:coarse) {
@@ -54722,6 +54717,7 @@ body.light-mode .fos-fast-offer { background:#fff; color:#0f1d1a; }
   #view-list #table-body td:nth-child(2) { font-size:.8rem; line-height:1.3; overflow-wrap:anywhere; }
   #view-list #table-body td:nth-child(3) .badge { font-size:.6rem; padding:2px 6px; max-width:100%; overflow:hidden; text-overflow:ellipsis; display:inline-block; vertical-align:middle; }
   #view-list #table-body td:nth-child(6) { font-size:.64rem !important; line-height:1.3; }
+  #view-list #table-body td:nth-child(6) .fos-log-btn { margin:3px 0 0; padding:2px 6px; font-size:.56rem; }
   #view-list #table-body td:nth-child(6) span { font-size:.52rem !important; padding:1px 4px !important; margin-left:0 !important; letter-spacing:.3px !important; }
   #view-list #table-body td:nth-child(7) { font-size:.78rem; overflow-wrap:anywhere; }
   #view-list #table-body tr[data-id] { touch-action:pan-y; -webkit-user-select:none; user-select:none; }
@@ -55065,7 +55061,7 @@ body.light-mode .fos-fast-offer { background:#fff; color:#0f1d1a; }
     var view = $('view-list'), panel = tb.closest('.glass-panel');
     if (view && panel && !view.querySelector('.fos-sw-hint')) {
       var h = document.createElement('div'); h.className = 'fos-sw-hint';
-      h.innerHTML = '<i class="fas fa-hand-point-right"></i> Swipe a row right to edit, left to delete. Faded rows are recurring entries due in the next 10 days.';
+      h.innerHTML = '<i class="fas fa-hand-point-right"></i> Swipe a row right to edit, left to delete. Faded rows are this month\u2019s recurring bills. Tap Log entry once one is paid.';
       panel.parentNode.insertBefore(h, panel);
     }
     var phone = window.matchMedia('(max-width:600px), (max-width:1100px) and (pointer:coarse)');
@@ -55129,16 +55125,13 @@ body.light-mode .fos-fast-offer { background:#fff; color:#0f1d1a; }
   /* ════════ Recurring entries you can see coming ════════
      A recurring entry is added on its date each month (not earlier, so totals stay right). Until then the
      list shows the next one as a faded "Upcoming" row, so a bill set up last month is visible this month too. */
-  var UPC_DAYS = 10;
-  function upcomingRows() {   // recurring entries due in the next 10 days (each bill on its own)
+  function upcomingRows() {   // this month's recurring bills that are not logged yet (each bill on its own)
     var out = []; if (typeof fosRecSeries !== 'function' || typeof fosRecNext !== 'function') return out;
-    var today = typeof fosTodayISO === 'function' ? fosTodayISO() : new Date().toISOString().slice(0, 10);
-    var t = new Date(today + 'T12:00:00'); t.setDate(t.getDate() + UPC_DAYS);
-    var until = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+    var today = typeof fosTodayISO === 'function' ? fosTodayISO() : new Date().toISOString().slice(0, 10), ym = today.slice(0, 7);
     fosRecSeries().forEach(function (last) {
-      if (String(last.date).slice(0, 10) > today) return;             // already in the list as a scheduled entry
+      if (String(last.date).slice(0, 7) >= ym) return;               // already has this month's entry (or a scheduled one)
       var next = fosRecNext(last);
-      for (var g = 0; g < 3; g++) { var d = next(); if (d > until) break; if (d > today) out.push({ last: last, date: d }); }
+      for (var g = 0; g < 36; g++) { var d = next(); if (d.slice(0, 7) > ym) break; if (d.slice(0, 7) === ym) out.push({ last: last, date: d, due: d <= today }); }
     });
     return out;
   }
@@ -55151,14 +55144,17 @@ body.light-mode .fos-fast-offer { background:#fff; color:#0f1d1a; }
         var fM = ($('filter-month') || {}).value || 'all', fY = ($('filter-year') || {}).value || 'all';
         var lf = typeof currentListFilter !== 'undefined' ? currentListFilter : 'all';
         var tag = typeof currentTagFilter !== 'undefined' ? currentTagFilter : null, q = typeof txnSearchQuery !== 'undefined' ? txnSearchQuery : '';
+        var tY = (typeof fosTodayISO === 'function' ? fosTodayISO() : new Date().toISOString()).slice(0, 4), tM = (typeof fosTodayISO === 'function' ? fosTodayISO() : new Date().toISOString()).slice(5, 7);
+        if ((fY !== 'all' && fY !== tY) || (fM !== 'all' && fM !== tM)) return r;   // upcoming bills belong to this month only
         var list = upcomingRows().filter(function (u) {
           var L = u.last;
           if (lf !== 'all' && L.type !== lf) return false;
           if (tag && (L.tags || []).indexOf(tag) < 0) return false;
           if (q && [L.name, L.payee, L.category, L.sub].join(' ').toLowerCase().indexOf(q) < 0) return false;
           return true;
-        }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+        }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
         if (!list.length) return r;
+        var reg = window.__fosRecDue = {};
         var es = tb.querySelector('.empty-state'); if (es) { var tr0 = es.closest('tr'); if (tr0) tr0.remove(); }
         var e = function (x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
         var html = list.map(function (u) {
@@ -55167,11 +55163,13 @@ body.light-mode .fos-fast-offer { background:#fff; color:#0f1d1a; }
           var col = t === 'Income' ? 'var(--c-inc)' : t === 'Investment' ? 'var(--c-inv)' : t === 'Loan' ? 'var(--c-loan)' : 'var(--c-exp)';
           var pay = L.pay ? ' <span style="font-size:0.66rem;color:var(--text-muted)">· ' + e(typeof payLabel === 'function' ? payLabel(L.pay) : L.pay) + '</span>' : '';
           var dt = typeof fmtDate === 'function' ? fmtDate(u.date) : u.date;
-          return '<tr class="fos-upc" title="Recurring: due in the next 10 days. Added automatically on ' + e(dt) + '. Not counted in totals until then.">' +
+          var key = L.id + '@' + u.date; reg[key] = u;
+          var tag = u.due ? '<button type="button" class="fos-log-btn" onclick="fosRecLog(\'' + e(key) + '\')"><i class="fas fa-check"></i> Log entry</button>' : '<span class="fos-upc-pill">UPCOMING</span>';
+          return '<tr class="fos-upc' + (u.due ? ' fos-due' : '') + '" title="' + (u.due ? 'Recurring bill due ' + e(dt) + '. Tap Log entry once it is paid. It counts in your totals only after you log it.' : 'Recurring bill due ' + e(dt) + '. Not counted until you log it.') + '">' +
             '<td></td><td style="font-weight:500">' + e(L.name) + ' <i class="fas fa-redo recur-icon"></i>' + pay + '</td>' +
             '<td><span class="badge ' + bc + '">' + e(t) + '</span></td>' +
             '<td style="color:var(--text-muted)">' + e(L.category || L.sub || '-') + '</td><td></td>' +
-            '<td style="color:var(--text-muted);font-family:\'DM Mono\',monospace;font-size:0.75rem">' + e(dt) + ' <span class="fos-upc-pill">UPCOMING</span></td>' +
+            '<td style="color:var(--text-muted);font-family:\'DM Mono\',monospace;font-size:0.75rem">' + e(dt) + ' ' + tag + '</td>' +
             '<td style="text-align:right;font-family:\'DM Mono\',monospace;color:' + col + ';font-weight:600">' + (t === 'Income' ? '+' : '-') + e(typeof fmt === 'function' ? fmt(L.amount) : L.amount) + '</td><td></td></tr>';
         }).join('');
         tb.insertAdjacentHTML('afterbegin', html);
