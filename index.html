@@ -11,7 +11,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="fos-integrity" content="0ddb3c5e88819c031e3865d93f264f9be7591a76ff09c8b9839a3ed407f64559">
+<meta name="fos-integrity" content="650a7d0651d6c19afa0ad48c7b392d5d618ff339d9d7baadbe4476f9c7a2e96a">
 <script id="fos-tamper-guard">
 /*! \u00a9 2026 MC Enterprise. Integrity check: detects a copy of this file that no longer matches the
     official release and locks it with a notice. This checks the FILE as served, not live memory --
@@ -5547,7 +5547,12 @@ body.light-mode .recv-row { border-top-color:rgba(15,23,42,0.1); }
     ['indigo', 'Royal Indigo', '#7C83FF', 237, 34],
     ['forest', 'Forest', '#4ADE80', 140, 26],
     ['copper', 'Copper', '#F2925A', 22, 26],
-    ['aurora', 'Aurora', '#3FDCD3', 250, 32, '#8B6CFF']
+    ['aurora', 'Aurora', '#3FDCD3', 250, 32, '#8B6CFF'],
+    ['gold', 'Royal Gold', '#E9B949', 40, 24],
+    ['orchid', 'Orchid', '#E06BE0', 300, 26],
+    ['lime', 'Neon Lime', '#A3E635', 85, 20],
+    ['sunset', 'Sunset', '#FF8A4C', 12, 28, '#FF4F8B'],
+    ['galaxy', 'Galaxy', '#6C8CFF', 255, 34, '#C56CFF']
   ];
   var LIGHT = [
     ['mint', 'Mint', '#0A8F78', 168, 40],
@@ -5559,7 +5564,12 @@ body.light-mode .recv-row { border-top-color:rgba(15,23,42,0.1); }
     ['sage', 'Sage', '#3D7A4E', 135, 30],
     ['pearl', 'Pearl Grey', '#4B5A6E', 215, 14],
     ['lemon', 'Lemon', '#7D6B00', 52, 75],
-    ['ice', 'Ice', '#0B7793', 192, 60]
+    ['ice', 'Ice', '#0B7793', 192, 60],
+    ['cobalt', 'Cobalt', '#2F4FD8', 228, 70],
+    ['grape', 'Grape', '#8A2BB5', 285, 55],
+    ['olive', 'Olive', '#5B751C', 80, 45],
+    ['coral', 'Coral', '#C2412F', 8, 72],
+    ['mocha', 'Mocha', '#7A5236', 25, 32]
   ];
   function rgb(h) { h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
   function hex(a) { return '#' + a.map(function (v) { v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? '0' : '') + v.toString(16); }).join('').toUpperCase(); }
@@ -9482,12 +9492,12 @@ function _passAppLockGateOnce() {
           </div>
           <div class="fx8-pcard" style="--ic:var(--c-inc)">
             <i class="fas fa-arrow-trend-up kpi-ico" aria-hidden="true"></i>
-            <div class="kpi-label">Total Gain/Loss</div>
+            <div class="kpi-label">Gain / loss</div>
             <div class="kpi-value" id="dash-port-gain" style="font-size:1.2rem">₹0</div>
           </div>
           <div class="fx8-pcard" style="--ic:var(--c-inc)">
             <i class="fas fa-percent kpi-ico" aria-hidden="true"></i>
-            <div class="kpi-label">Portfolio ROI %</div>
+            <div class="kpi-label">Portfolio ROI</div>
             <div class="kpi-value" id="dash-port-roi" style="font-size:1.2rem">0%</div>
           </div>
         </div>
@@ -9594,7 +9604,7 @@ function _passAppLockGateOnce() {
       <!-- EXPENSE CATEGORY BREAKDOWN (interactive doughnut: category → subcategory → payee) -->
       <div class="fhs-row">
       <div class="glass-panel txa-host" id="dash-expbreak-panel" style="margin-top:1.3rem;margin-bottom:0">
-        <div class="panel-title fxb-title"><span><i class="fas fa-chart-pie" style="margin-right:7px;color:var(--brand,rgb(var(--tn-a-rgb)))"></i>Expense Category Breakdown</span><small>Click a slice or category to inspect · drill into subcategories &amp; payees</small></div>
+        <div class="panel-title fxb-title"><span><i class="fas fa-chart-pie" style="margin-right:7px;color:var(--brand,rgb(var(--tn-a-rgb)))"></i>Expense Category Breakdown</span><small>Tap a slice to drill into subcategories and payees</small></div>
         <div id="dash-expbreak"></div>
       </div>
       <div class="fhs-side">
@@ -9613,7 +9623,7 @@ function _passAppLockGateOnce() {
 
       <!-- RECURRING PAYMENTS NOT ENTERED YET (learned from past months) -->
       <div class="glass-panel txa-host" id="dash-rem-panel" style="margin-top:1.3rem;display:none">
-        <div class="panel-title fhs-title"><span><i class="fas fa-bell" style="margin-right:7px;color:var(--brand,rgb(var(--tn-a-rgb)))"></i>Recurring Payments &mdash; Not Entered Yet</span><small id="dash-rem-scope"></small></div>
+        <div class="panel-title fhs-title"><span><i class="fas fa-bell" style="margin-right:7px;color:var(--brand,rgb(var(--tn-a-rgb)))"></i>Bills not entered yet</span><small id="dash-rem-scope"></small></div>
         <div id="dash-rem"></div>
       </div>
       <script>
@@ -9958,7 +9968,7 @@ function _passAppLockGateOnce() {
               </select>
             </div>
             <div class="input-group">
-              <label>Ups and downs (volatility % p.a.)</label>
+              <label>Volatility (% a year)</label>
               <input type="number" id="sc-vol" class="input-field" value="15" min="0" max="150" step="0.5" oninput="calcScenario()">
               <div class="scn-hint">How much a typical year swings. 0 = guaranteed return.</div>
             </div>
@@ -9986,7 +9996,7 @@ function _passAppLockGateOnce() {
         </details>
 
         <div style="font-size:0.66rem;color:var(--text-muted);opacity:0.75;margin:10px 0">
-          <i class="fas fa-circle-info" style="margin-right:4px"></i>Returns are illustrative assumptions for scenario modelling. The range comes from 1,000 simulated markets with the volatility above. Actual returns may vary.
+          <i class="fas fa-circle-info" style="margin-right:4px"></i>Illustrative returns. The range comes from 1,000 simulated markets using the volatility above; actual returns will differ.
         </div>
         <div class="calc-preview scn-kpis">
           <div class="calc-item"><div class="calc-item-label">Total Invested</div><div class="calc-item-val" id="sc-invested">₹0</div></div>
@@ -10007,14 +10017,14 @@ function _passAppLockGateOnce() {
           <div style="height:320px"><canvas id="sc-growth-chart"></canvas></div>
         </div>
         <div class="glass-panel" style="margin-bottom:0">
-          <div class="panel-title">Where the Final Value Comes From</div>
+          <div class="panel-title">What makes up the final value</div>
           <div style="height:320px"><canvas id="sc-donut-chart"></canvas></div>
         </div>
       </div>
 
       <!-- Compare asset types -->
       <div class="glass-panel" style="margin-top:1.3rem">
-        <div class="panel-title">Same Plan, Different Asset Types</div>
+        <div class="panel-title">Same plan, other asset types</div>
         <div class="scn-hint" style="margin:-6px 0 10px">Your amounts and years, each asset's default return, volatility, fees and tax. Bars show the middle (most likely) outcome after fees and tax; the thin line is the weak-to-strong market range. Tap one to switch to it.</div>
         <div id="sc-compare"></div>
       </div>
@@ -10123,7 +10133,7 @@ function _passAppLockGateOnce() {
         <div class="ana-head" style="display:flex;justify-content:space-between;align-items:center">
           <div>
             <div class="panel-title" style="margin-bottom:3px">Advanced Analytics</div>
-            <div style="font-size:0.74rem;color:var(--text-muted)">Deep insights into your financial patterns</div>
+            <div style="font-size:0.74rem;color:var(--text-muted)">Patterns and trends across your money</div>
           </div>
           <div class="ana-filters" style="display:flex;gap:8px;align-items:center">
             <select class="filter-select" id="trend-range" onchange="renderAnalytics()" style="font-size:0.73rem">
@@ -10213,17 +10223,17 @@ function _passAppLockGateOnce() {
 
       <!-- Financial Insights -->
       <div class="glass-panel span-full" style="margin-bottom:1.3rem">
-        <div class="panel-title" style="margin-bottom:1rem">Financial Insights &amp; Recommendations</div>
+        <div class="panel-title" style="margin-bottom:1rem">Insights &amp; recommendations</div>
         <div id="insights-container" data-no-count style="display:grid;grid-template-columns:1fr 1fr;gap:1rem"></div>
       </div>
 
       <!-- Expense Breakdown + Payee Insights -->
       <div class="glass-panel span-full txa-host" id="ana-expbreak-panel" style="margin-top:1.3rem">
-        <div class="panel-title fxb-title"><span><i class="fas fa-chart-pie" style="margin-right:7px;color:var(--brand,rgb(var(--tn-a-rgb)))"></i>Expense Breakdown — Category · Subcategory · Payee</span><small>Same period as the charts above · click a slice to drill down</small></div>
+        <div class="panel-title fxb-title"><span><i class="fas fa-chart-pie" style="margin-right:7px;color:var(--brand,rgb(var(--tn-a-rgb)))"></i>Expense breakdown</span><small>Same period as above · tap a slice to drill down</small></div>
         <div id="ana-expbreak"></div>
       </div>
       <div class="glass-panel span-full txa-host" id="ana-payee-panel" style="margin-top:1.3rem">
-        <div class="panel-title fxb-title"><span><i class="fas fa-store" style="margin-right:7px;color:#f472b6"></i>Payee Insights — where your money goes</span><small id="ana-payee-scope"></small></div>
+        <div class="panel-title fxb-title"><span><i class="fas fa-store" style="margin-right:7px;color:#f472b6"></i>Top payees</span><small id="ana-payee-scope"></small></div>
         <div id="ana-payee-insights"></div>
       </div>
       <!-- Retired charts (removed from the page; hidden containers keep the legacy render code safe) -->
@@ -10265,7 +10275,7 @@ function _passAppLockGateOnce() {
       <div class="analytics-grid" style="margin-bottom:1.3rem">
         <div class="glass-panel" style="margin-bottom:0">
           <div class="panel-title">Monthly Net Worth Change</div>
-          <div class="nw-sub">How much your net worth rose or fell each month, and what drove it. Hover a month for the details.</div>
+          <div class="nw-sub">Monthly change in net worth and what drove it. Hover a month for details.</div>
           <div class="nwd-sum" id="nw-delta-sum" data-no-count></div>
           <div style="height:260px"><canvas id="chart-nw-delta"></canvas></div>
         </div>
@@ -10298,19 +10308,19 @@ function _passAppLockGateOnce() {
           <div class="port-kpi-val" id="pk-value" style="color:var(--c-inc)">₹0</div>
         </div>
         <div class="port-kpi-card">
-          <div class="kpi-label">Total Gain/Loss</div>
+          <div class="kpi-label">Gain / loss</div>
           <div class="port-kpi-val" id="pk-gain">₹0</div>
         </div>
         <div class="port-kpi-card">
-          <div class="kpi-label">Portfolio ROI %</div>
+          <div class="kpi-label">Portfolio ROI</div>
           <div class="port-kpi-val" id="pk-roi">0%</div>
         </div>
         <div class="port-kpi-card">
-          <div class="kpi-label">Avg per Holding %</div>
+          <div class="kpi-label">Avg return</div>
           <div class="port-kpi-val" id="pk-profit">0%</div>
         </div>
         <div class="port-kpi-card">
-          <div class="kpi-label">Total Qty/Units</div>
+          <div class="kpi-label">Units held</div>
           <div class="port-kpi-val" id="pk-qty" style="color:var(--text-mid)">0</div>
         </div>
       </div>
@@ -10360,7 +10370,7 @@ function _passAppLockGateOnce() {
           <div style="height:190px"><canvas id="port-status-donut"></canvas></div>
         </div>
         <div class="glass-panel" style="margin-bottom:0">
-          <div class="panel-title">Unrealized vs Realized Gain/Loss</div>
+          <div class="panel-title">Unrealised vs realised gains</div>
           <div class="pst-sum" id="port-gain-sum" data-no-count></div>
           <div id="port-gain-wrap" style="height:220px"><canvas id="port-status-gain-bar"></canvas></div>
         </div>
@@ -10437,7 +10447,7 @@ function _passAppLockGateOnce() {
         <button type="button" class="btn-add mob-port-add-btn" onclick="openPortModal()" aria-label="Add Portfolio Entry"><i class="fas fa-plus"></i> Add Entry</button>
       </div>
      <div class="glass-panel span-full" style="margin-bottom:1.3rem">
-        <div class="panel-title">Appreciation Timeline (by Purchase Date)</div>
+        <div class="panel-title">Growth by purchase date</div>
         <div style="height:250px"><canvas id="port-timeline"></canvas></div>
       </div>
 
@@ -10465,12 +10475,12 @@ function _passAppLockGateOnce() {
 
       <div class="analytics-grid" style="margin-bottom:1.3rem">
         <div class="glass-panel" style="margin-bottom:0">
-          <div class="panel-title">Sold Holdings — Realized Value</div>
+          <div class="panel-title">Sold holdings · realised value</div>
           <div class="pst-sum" id="port-sold-sum" data-no-count></div>
           <div id="port-sold-wrap" style="height:220px;position:relative"><canvas id="port-sold-value-bar"></canvas></div>
         </div>
         <div class="glass-panel" style="margin-bottom:0">
-          <div class="panel-title">Active vs Sold — Invested Capital</div>
+          <div class="panel-title">Active vs sold capital</div>
           <div class="pir" id="port-invest-ring" data-fr-group data-no-count></div>
         </div>
       </div>
@@ -10498,7 +10508,7 @@ function _passAppLockGateOnce() {
   <div style="display:none"><canvas id="chart-port-liquidity"></canvas></div>
 </div>
        <div class="glass-panel" style="margin-bottom:0">
-  <div class="panel-title">SYSTEMIC EXPOSURE (ACTUAL VS IDEAL) <i class="fas fa-crosshairs" style="margin-left:6px; color:#38bdf8; font-size: 0.85rem;"></i></div>
+  <div class="panel-title">Exposure vs ideal <i class="fas fa-crosshairs" style="margin-left:6px; color:#38bdf8; font-size: 0.85rem;"></i></div>
   <div style="height:280px"><canvas id="chart-port-exposure"></canvas></div>
 </div>
       </div>
@@ -19783,8 +19793,8 @@ function renderPortInsights(data, typeKeys, byTypeVal) {
       ${tile('Holdings', `${active.length} active`, `${sold.length} sold`)}
     </div>
     <div class="pins-pl">
-      <div class="pins-pl-metric"><div class="pins-cap">Unrealized P/L</div><div class="pins-pl-val" style="color:${col(unreal)}">${money(unreal)}</div></div>
-      <div style="text-align:right" data-no-count><div class="pins-cap">Realized P/L</div><div class="pins-pl-val" style="color:${col(real)}">${money(real)}</div></div>
+      <div class="pins-pl-metric"><div class="pins-cap">Unrealised P/L</div><div class="pins-pl-val" style="color:${col(unreal)}">${money(unreal)}</div></div>
+      <div style="text-align:right" data-no-count><div class="pins-cap">Realised P/L</div><div class="pins-pl-val" style="color:${col(real)}">${money(real)}</div></div>
     </div>`;
 }
 
@@ -20036,6 +20046,7 @@ function renderPortOverview() {
             pointLabels: {
               color: chartTextColor(),
               font: { family: 'DM Sans', size: 10, weight: '700' },
+              callback: l => String(l).split('\n'),
               padding: 8
             },
             ticks: { display: false, stepSize: 25 }
@@ -20299,7 +20310,7 @@ function renderPortStatusCharts() {
         options: {
           indexAxis: 'y', responsive: true, maintainAspectRatio: false, layout: { padding: { right: 62 } },
           plugins: { legend: { position: 'bottom', labels: { color: chartTextColor(), boxWidth: 10, boxHeight: 10, usePointStyle: true, pointStyle: 'rectRounded', font: { size: 11 } } },
-            tooltip: Object.assign({}, tip, { callbacks: { label: c => ' ' + c.dataset.label + ': ' + fmt(c.parsed.x), footer: it => { const i = it[0].dataIndex, gl = i === 0 ? activeGain : soldGain, inv = i === 0 ? activeInv : soldInv; return (i === 0 ? 'Unrealized ' : 'Realized ') + sgn(gl) + ' (' + pct(gl, inv) + ')'; } } }) },
+            tooltip: Object.assign({}, tip, { callbacks: { label: c => ' ' + c.dataset.label + ': ' + fmt(c.parsed.x), footer: it => { const i = it[0].dataIndex, gl = i === 0 ? activeGain : soldGain, inv = i === 0 ? activeInv : soldInv; return (i === 0 ? 'Unrealised ' : 'Realised ') + sgn(gl) + ' (' + pct(gl, inv) + ')'; } } }) },
           scales: { x: { ticks: { color: chartTextColor(), callback: v => K(v), maxTicksLimit: 5 }, grid: { color: chartGridColor() }, border: { display: false } }, y: { ticks: { color: chartTextColor(), font: { weight: '700' } }, grid: { display: false }, border: { display: false } } }
         }
       });
@@ -20318,8 +20329,8 @@ function renderPortStatusCharts() {
     setChartEmpty(gainBarEl, empty, '<div class="empty-state" style="padding-top:2rem"><i class="fas fa-scale-balanced"></i><p>No holdings yet</p></div>');
     const gs = document.getElementById('port-gain-sum');
     if (gs) gs.innerHTML = empty ? '' :
-      '<div class="pst-chip" style="--c:#2dd4bf"><em>Unrealized</em><b style="color:' + (activeGain >= 0 ? '#4ade80' : '#f87171') + '">' + sgn(activeGain) + '</b><span>on paper · ' + pct(activeGain, activeInv) + '</span></div>' +
-      '<div class="pst-chip" style="--c:#a78bfa"><em>Realized</em><b style="color:' + (soldGain >= 0 ? '#4ade80' : '#f87171') + '">' + sgn(soldGain) + '</b><span>locked in · ' + pct(soldGain, soldInv) + '</span></div>' +
+      '<div class="pst-chip" style="--c:#2dd4bf"><em>Unrealised</em><b style="color:' + (activeGain >= 0 ? '#4ade80' : '#f87171') + '">' + sgn(activeGain) + '</b><span>on paper · ' + pct(activeGain, activeInv) + '</span></div>' +
+      '<div class="pst-chip" style="--c:#a78bfa"><em>Realised</em><b style="color:' + (soldGain >= 0 ? '#4ade80' : '#f87171') + '">' + sgn(soldGain) + '</b><span>locked in · ' + pct(soldGain, soldInv) + '</span></div>' +
       '<div class="pst-chip" style="--c:#fbbf24"><em>Total</em><b style="color:' + (activeGain + soldGain >= 0 ? '#4ade80' : '#f87171') + '">' + sgn(activeGain + soldGain) + '</b><span>' + pct(activeGain + soldGain, activeInv + soldInv) + ' on all capital</span></div>';
     const wrap = document.getElementById('port-gain-wrap'); if (wrap) wrap.style.height = Math.max(170, Math.min(420, 52 + types.length * 34)) + 'px';
     if (!empty) {
@@ -20328,13 +20339,13 @@ function renderPortStatusCharts() {
       charts['port-status-gain-bar'] = new Chart(gainBarEl, {
         type: 'bar',
         data: { labels: types.map(nameOf), datasets: [
-          { label: 'Unrealized (held)', data: types.map(t => Math.round(byT[t].u)), backgroundColor: types.map(t => col(byT[t].u, 'rgba(45,212,191,.85)', 'rgba(248,113,113,.75)')), borderRadius: 5, barPercentage: .82, categoryPercentage: .78 },
-          { label: 'Realized (sold)', data: types.map(t => Math.round(byT[t].r)), backgroundColor: types.map(t => col(byT[t].r, 'rgba(167,139,250,.9)', 'rgba(244,114,182,.75)')), borderRadius: 5, barPercentage: .82, categoryPercentage: .78 }
+          { label: 'Unrealised (held)', data: types.map(t => Math.round(byT[t].u)), backgroundColor: types.map(t => col(byT[t].u, 'rgba(45,212,191,.85)', 'rgba(248,113,113,.75)')), borderRadius: 5, barPercentage: .82, categoryPercentage: .78 },
+          { label: 'Realised (sold)', data: types.map(t => Math.round(byT[t].r)), backgroundColor: types.map(t => col(byT[t].r, 'rgba(167,139,250,.9)', 'rgba(244,114,182,.75)')), borderRadius: 5, barPercentage: .82, categoryPercentage: .78 }
         ] },
         plugins: [glow('rgba(45,212,191,.35)')],
         options: {
           indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { position: 'bottom', labels: { color: chartTextColor(), boxWidth: 10, boxHeight: 10, usePointStyle: true, pointStyle: 'rectRounded', font: { size: 11 }, generateLabels: ch => [{ text: 'Unrealized (still held)', fillStyle: 'rgba(45,212,191,.85)', strokeStyle: 'transparent', fontColor: chartTextColor(), datasetIndex: 0, hidden: !ch.isDatasetVisible(0), pointStyle: 'rectRounded' }, { text: 'Realized (sold)', fillStyle: 'rgba(167,139,250,.9)', strokeStyle: 'transparent', fontColor: chartTextColor(), datasetIndex: 1, hidden: !ch.isDatasetVisible(1), pointStyle: 'rectRounded' }] } },
+          plugins: { legend: { position: 'bottom', labels: { color: chartTextColor(), boxWidth: 10, boxHeight: 10, usePointStyle: true, pointStyle: 'rectRounded', font: { size: 11 }, generateLabels: ch => [{ text: 'Unrealised (still held)', fillStyle: 'rgba(45,212,191,.85)', strokeStyle: 'transparent', fontColor: chartTextColor(), datasetIndex: 0, hidden: !ch.isDatasetVisible(0), pointStyle: 'rectRounded' }, { text: 'Realised (sold)', fillStyle: 'rgba(167,139,250,.9)', strokeStyle: 'transparent', fontColor: chartTextColor(), datasetIndex: 1, hidden: !ch.isDatasetVisible(1), pointStyle: 'rectRounded' }] } },
             tooltip: Object.assign({}, tip, { filter: c => c.raw !== 0, callbacks: { label: c => ' ' + c.dataset.label + ': ' + sgn(c.raw) } }) },
           scales: { x: { ticks: { color: chartTextColor(), callback: v => K(v), maxTicksLimit: 6 }, grid: { color: c => c.tick && c.tick.value === 0 ? (isLight ? 'rgba(15,23,42,.4)' : 'rgba(226,232,240,.4)') : chartGridColor() }, border: { display: false } },
             y: { ticks: { color: chartTextColor(), font: { size: 11, weight: '600' } }, grid: { display: false }, border: { display: false } } }
@@ -20361,8 +20372,8 @@ function renderPortStatusCharts() {
       const avgHeld = held.length ? held.reduce((a, r) => a + r.months, 0) / held.length : null;
       const best = rows.reduce((a, r) => (r.inv > 0 && (!a || r.g / r.inv > a.g / a.inv)) ? r : a, null);
       if (ssum) ssum.innerHTML =
-        '<div class="pst-chip" style="--c:#a78bfa"><em>Realized value</em><b>' + K(soldVal) + '</b><span>from ' + rows.length + ' sale' + (rows.length === 1 ? '' : 's') + ' · put in ' + K(soldInv) + '</span></div>' +
-        '<div class="pst-chip" style="--c:' + (soldGain >= 0 ? '#34d399' : '#f87171') + '"><em>Realized gain / loss</em><b style="color:' + (soldGain >= 0 ? '#34d399' : '#f87171') + '">' + (soldGain >= 0 ? '+' : '−') + K(Math.abs(soldGain)).replace('−', '') + '</b><span>' + pct(soldGain, soldInv) + ' on what you sold</span></div>' +
+        '<div class="pst-chip" style="--c:#a78bfa"><em>Realised value</em><b>' + K(soldVal) + '</b><span>from ' + rows.length + ' sale' + (rows.length === 1 ? '' : 's') + ' · put in ' + K(soldInv) + '</span></div>' +
+        '<div class="pst-chip" style="--c:' + (soldGain >= 0 ? '#34d399' : '#f87171') + '"><em>Realised gain / loss</em><b style="color:' + (soldGain >= 0 ? '#34d399' : '#f87171') + '">' + (soldGain >= 0 ? '+' : '−') + K(Math.abs(soldGain)).replace('−', '') + '</b><span>' + pct(soldGain, soldInv) + ' on what you sold</span></div>' +
         '<div class="pst-chip" style="--c:#38bdf8"><em>Sold at a profit</em><b>' + wins + ' of ' + rows.length + '</b><span>' + (avgHeld != null ? 'held ' + (avgHeld >= 12 ? (avgHeld / 12).toFixed(1) + ' yrs' : Math.round(avgHeld) + ' mo') + ' on average' : best ? 'best: ' + best.n : '') + '</span></div>';
       if (swrap) swrap.style.height = (60 + shown.length * 30) + 'px';
       const GOOD = '#34d399', BAD = '#f87171';
@@ -20410,7 +20421,7 @@ function renderPortStatusCharts() {
       const ring = fosRing({ size: 220, label: 'Invested capital: active ' + fmt(activeInv) + ', sold ' + fmt(soldInv), core: 'rgba(167,139,250,.16)', rings: [
         { r: 94, w: 15, full: tot, segs: A }, { r: 72, w: 10, full: tot, segs: Sd }],
         center: { k: 'Capital put in', v: K(activeInv + soldInv), s: Math.round(activeInv / tot * 100) + '% still invested · ' + Math.round(soldInv / tot * 100) + '% sold', col: '#a78bfa' } });
-      const row = x => fosRingRow({ key: x.key, c: x.c, t: x.t.replace(' · sold', ''), vs: fmt(x.v), pct: (x.v / tot * 100).toFixed(1) + '%', bar: x.v / tot * 100, sub: (x.key[0] === 's' ? 'Realized ' : 'Unrealized ') + (x.g >= 0 ? '+' : '−') + fmt(Math.abs(x.g)) });
+      const row = x => fosRingRow({ key: x.key, c: x.c, t: x.t.replace(' · sold', ''), vs: fmt(x.v), pct: (x.v / tot * 100).toFixed(1) + '%', bar: x.v / tot * 100, sub: (x.key[0] === 's' ? 'Realised ' : 'Unrealised ') + (x.g >= 0 ? '+' : '−') + fmt(Math.abs(x.g)) });
       ringHost.innerHTML = '<div>' + ring + '<div class="fr-legend"><span><i style="background:linear-gradient(90deg,#a78bfa,#38bdf8)"></i>Outer: still invested</span><span><i style="background:linear-gradient(90deg,#f472b6,#fbbf24);height:3px"></i>Inner: sold</span></div></div>' +
         '<div class="fr-rows"><div class="fr-sec">Still invested · ' + K(activeInv) + ' · ' + pct(activeGain, activeInv) + '</div>' + (A.map(row).join('') || '<div class="ana-note">Nothing active.</div>') +
         '<div class="fr-sec">Sold · ' + K(soldInv) + ' put in → ' + K(soldVal) + ' back · ' + pct(soldGain, soldInv) + '</div>' + (Sd.map(row).join('') || '<div class="ana-note">Nothing sold yet.</div>') + '</div>';
@@ -36865,7 +36876,7 @@ body.light-mode .fr-tick.major { stroke:rgba(15,23,42,.34); }
         '<div class="txa-lbl" style="margin:12px 0 6px">New payees in ' + lab(cmp.m) + '</div>' + (nw.length ? '<div class="txa-note"><b>' + nw.length + '</b> new: ' + nw.slice(0, 5).map(function (x) { return esc(x.n) + ' (' + fmt(x.b) + ')'; }).join(', ') + (nw.length > 5 ? ' …' : '') + '</div>' : '<div class="txa-note">None — all familiar payees.</div>') +
         '<div class="txa-note" style="margin-top:10px;opacity:.75">Tip: pick a month or year with the “Only” filter at the top to compare the whole page with the period before.</div>';
     } else mv = '<div class="txa-note">Add a few expenses with a payee to compare months here.</div>';
-    host.innerHTML = kp + '<div class="fxb-two"><div><div class="txa-lbl" style="margin:0 0 8px">Where your money goes — top payees <span class="fxb-hint">click to drill down</span></div><div class="txa-rank" data-no-count>' + list + '</div></div><div>' + mv + '</div></div>';
+    host.innerHTML = kp + '<div class="fxb-two"><div><div class="txa-lbl" style="margin:0 0 8px">Where your money goes <span class="fxb-hint">click to drill down</span></div><div class="txa-rank" data-no-count>' + list + '</div></div><div>' + mv + '</div></div>';
   }
 
   var PCMP = { m: null };
@@ -38900,7 +38911,7 @@ function paintLH(){var el=$('pol-lh');if(!el)return;if(!db.length){el.style.disp
   var rows=A.map(function(x){return '<div class="lh-row'+(x.done?' on':'')+'"><span class="lh-ic"><i class="fas '+(x.done?'fa-check':x.ic)+'"></i></span><div class="lh-b"><b>'+x.name+'</b><small>'+(x.done?'Unlocked '+x.on:x.how+' · reveals '+x.tease+(x.best?' · best streak so far '+x.best:''))+'</small>'+(x.done?'':'<span class="pol-pb"><i style="width:'+Math.round(x.p*100)+'%"></i></span>')+'</div><span class="lh-s">'+(x.done?'✓ Unlocked':x.cur+' / '+x.need+' '+x.unit+'s')+'</span></div>'}).join('');
   var b='';try{if(A[0].done)b+=lhPulse();if(A[1].done)b+=lhHalf();if(A[2].done)b+=lhYear()}catch(e){console.error('long-haul:',e)}
   el.style.display='';
-  el.innerHTML='<div class="pol-h" style="margin-bottom:4px"><i class="fas fa-route"></i> Consistency journey — keep the streak alive</div>'+rows+(b?'<div class="pol-two" style="margin-top:12px">'+b+'</div>':'')+'<div style="margin-top:8px;font-size:.68rem;opacity:.7">A streak is a week with 2+ entries, or a month with income and expenses logged. Once unlocked, an insight stays unlocked.</div>'}
+  el.innerHTML='<div class="pol-h" style="margin-bottom:4px"><i class="fas fa-route"></i> Consistency journey</div>'+rows+(b?'<div class="pol-two" style="margin-top:12px">'+b+'</div>':'')+'<div style="margin-top:8px;font-size:.68rem;opacity:.7">A streak is a week with 2+ entries, or a month with income and expenses logged. Unlocked insights stay unlocked.</div>'}
 
 /* ── 5. month-end summary card ── */
 var ME={m:null};
@@ -39045,7 +39056,7 @@ function paint(){var el=$('pol-smart');if(!el)return;
   H.push('<div class="pol-h">Goals <a class="pol-lnk2" onclick="polNewGoal()">+ auto goal</a><a class="pol-lnk2" onclick="polOpenGoals()">manage</a></div>'+
     (gs.length?gs.map(function(g){var c=finaiGoalCalc(g);return '<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;font-size:.8rem"><span>'+esc(g.name)+(g.auto?' <small style="opacity:.65">⚡ auto</small>':'')+'</span><span style="font-family:\'DM Mono\',monospace">'+fmt(c.saved)+' / '+fmt(c.target)+' · '+Math.round(c.pct)+'%</span></div><div style="height:6px;border-radius:4px;background:rgba(128,128,128,.2);overflow:hidden"><div style="height:100%;width:'+c.pct.toFixed(1)+'%;background:var(--accent)"></div></div>'+
       (g.auto&&!c.done?'<small style="color:var(--text-muted)">'+(c.months!==null?'at your recent surplus of '+fmt(c.monthly)+'/month → about '+c.months+' month'+(c.months>1?'s':''):'no surplus in the last 3 months yet')+'</small>':'')+'</div>'}).join(''):
-      '<div class="pol-hint">Set a savings target that tracks itself: saved = income − expenses − loans − investments from the day you start.</div>'));
+      '<div class="pol-hint">A savings target that tracks itself from the day you start.</div>'));
   var T=trends(S);
   if(T.length)H.push('<div class="pol-h" style="margin-top:12px">Trend watch</div><ul>'+T.map(function(e){var pc=Math.round(Math.abs(e.to-e.from)/e.from*100),l=e.o.sub?lk('s',e.o.name,e.o.cat):lk('c',e.o.name);
     return '<li>'+l+(e.o.sub?' <small style="opacity:.65">('+esc(e.o.cat)+')</small>':'')+(e.dir>0?' has grown <b>'+e.n+' months in a row</b>':' has <b style="color:#34d399">fallen '+e.n+' months in a row</b>')+' — '+fmt(e.from)+' → '+fmt(e.to)+' (<span style="color:'+(e.dir>0?'#f87171':'#34d399')+'">'+(e.dir>0?'+':'−')+pc+'%</span>)</li>'}).join('')+'</ul>');
@@ -43215,9 +43226,9 @@ body.light-mode #adm-root{--fs-ok:#059669;--fs-bad:#dc2626;--fs-warn:#b45309}
         <select id="pi-tg-add" class="input-field"><option value="">+ Add a class…</option>${free.map(k => `<option value="${k}">${_esc(ASSET_CATALOG[k].label)}</option>`).join('')}</select><button class="pi-tab" onclick="piTgtAdd($('pi-tg-add').value)">Add</button>
         <label>Tolerance ± <input type="number" class="pi-tin" min="0" step="0.5" value="${bd}" onchange="piTgtOpt('fos_port_tgtband',this.value)"> pp</label>
         <label>New money <input type="number" class="pi-tin" style="width:90px" min="0" step="any" value="${nm || ''}" placeholder="0" onchange="piTgtOpt('fos_port_tgtnew',this.value)"></label>
-        <button class="pi-tab" onclick="piTgtNorm()">Normalize to 100%</button><button class="pi-tab" onclick="piTgtClear()">Clear</button></div>`
+        <button class="pi-tab" onclick="piTgtNorm()">Scale to 100%</button><button class="pi-tab" onclick="piTgtClear()">Clear</button></div>`
       + (has && Math.abs(sumT - 100) > 0.05 ? `<div class="pi-hint" style="color:#f59e0b">Targets add up to ${sumT.toFixed(1)}% — they should total 100%.</div>` : '')
-      + (has ? '<div style="height:200px;margin:.6rem 0"><canvas id="pi-tgt"></canvas></div>' : '<div class="pi-sub">Set a target % per class (for example Stocks 50, Gold 20). Drift and the amounts to add or trim appear here.</div>')
+      + (has ? '<div style="height:200px;margin:.6rem 0"><canvas id="pi-tgt"></canvas></div>' : '<div class="pi-sub">Set a target % per class (e.g. Stocks 50, Gold 20) to see drift and what to add or trim.</div>')
       + tbl(['Class', 'Current', 'Target %', 'Drift', 'To reach target', 'New-money plan'], rows, true)
       + '<div class="pi-sub">“To reach target” assumes you rebalance within the current total. “New-money plan” spreads the amount you enter across underweight classes without selling anything.</div>');
   }
@@ -43261,24 +43272,24 @@ body.light-mode #adm-root{--fs-ok:#059669;--fs-bad:#dc2626;--fs-warn:#b45309}
     })());
     // realized vs unrealized
     const lt = (r) => yrs(new Date(r.e.date), r.sold && r.e.sellDate ? new Date(r.e.sellDate) : today()) >= 1, sum = (a, f) => a.reduce((s, r) => s + f(r), 0);
-    h += panel('Realized vs unrealized', tbl(['','Holdings','Cost','Value','Profit / loss','Short-term (<1y)','Long-term (1y+)'], [
-      ['Realized (sold)', sold.length, fmt(sum(sold, r => r.c.totalInvestment)), fmt(sum(sold, r => r.c.currentValue)), `<b class="${cls(rea)}">${fmt(rea)}</b>`, fmt(sum(sold.filter(r => !lt(r)), r => r.c.gainLoss)), fmt(sum(sold.filter(lt), r => r.c.gainLoss))],
-      ['Unrealized (held)', act.length, fmt(sum(act, r => r.c.totalInvestment)), fmt(tot), `<b class="${cls(unr)}">${fmt(unr)}</b>`, fmt(sum(act.filter(r => !lt(r)), r => r.c.gainLoss)), fmt(sum(act.filter(lt), r => r.c.gainLoss))]], true) + '<div class="pi-sub">Holding-period split is informational; it is not tax advice.</div>');
+    h += panel('Realised vs unrealised', tbl(['','Holdings','Cost','Value','Profit / loss','Short-term (<1y)','Long-term (1y+)'], [
+      ['Realised (sold)', sold.length, fmt(sum(sold, r => r.c.totalInvestment)), fmt(sum(sold, r => r.c.currentValue)), `<b class="${cls(rea)}">${fmt(rea)}</b>`, fmt(sum(sold.filter(r => !lt(r)), r => r.c.gainLoss)), fmt(sum(sold.filter(lt), r => r.c.gainLoss))],
+      ['Unrealised (held)', act.length, fmt(sum(act, r => r.c.totalInvestment)), fmt(tot), `<b class="${cls(unr)}">${fmt(unr)}</b>`, fmt(sum(act.filter(r => !lt(r)), r => r.c.gainLoss)), fmt(sum(act.filter(lt), r => r.c.gainLoss))]], true) + '<div class="pi-sub">Holding-period split is informational; it is not tax advice.</div>');
     // income
     const rc = receivedByKind(all), kinds = [...new Set(Object.keys(inc).concat(Object.keys(rc.y12), Object.keys(rc.all)))], tsum = o => Object.values(o).reduce((x, y) => x + y, 0), hasInc = kinds.length > 0 && (incT > 0 || tsum(rc.y12) > 0 || tsum(rc.all) > 0);
-    h += panel('Passive income — estimated vs received', (hasInc ? `<div class="pi-two"><div style="height:200px"><canvas id="pi-inc"></canvas></div>${tbl(['Source','Estimated / yr','Received (12m)','Received (all)'], kinds.map(k => [k, fmt(inc[k] || 0), fmt(rc.y12[k] || 0), fmt(rc.all[k] || 0)]).concat(kinds.length ? [['<b>Total</b>', `<b>${fmt(incT)}</b>`, `<b>${fmt(tsum(rc.y12))}</b>`, `<b>${fmt(tsum(rc.all))}</b>`]] : []))}</div>` : noData('No data available to present', 'The chart is working, but there is no passive income to plot yet. Add yield, rate or rent fields on a holding, or log income received, and it will appear here.')) + `<div class="pi-sub">Estimates come from yield, rate and rent fields. “Received” is what you logged on each holding (open a holding → Income received) and is included in XIRR, CAGR and total return.</div>`);
+    h += panel('Passive income', (hasInc ? `<div class="pi-two"><div style="height:200px"><canvas id="pi-inc"></canvas></div>${tbl(['Source','Estimated / yr','Received (12m)','Received (all)'], kinds.map(k => [k, fmt(inc[k] || 0), fmt(rc.y12[k] || 0), fmt(rc.all[k] || 0)]).concat(kinds.length ? [['<b>Total</b>', `<b>${fmt(incT)}</b>`, `<b>${fmt(tsum(rc.y12))}</b>`, `<b>${fmt(tsum(rc.all))}</b>`]] : []))}</div>` : noData('No data available to present', 'The chart is working, but there is no passive income to plot yet. Add yield, rate or rent fields on a holding, or log income received, and it will appear here.')) + `<div class="pi-sub">Estimates come from yield, rate and rent fields. “Received” is what you logged on each holding (open a holding → Income received) and is included in XIRR, CAGR and total return.</div>`);
     // liquidity + maturity
     const tiers = TIERS.map(() => 0); act.forEach(r => { const d = LIQ[r.t] || 30, i = TIERS.findIndex(t => d <= t[1]); tiers[i] += r.c.currentValue; });
     const now = localISO(), mat = act.filter(r => r.e.meta && r.e.meta.maturityDate && r.e.meta.maturityDate >= now).sort((a, b) => a.e.meta.maturityDate < b.e.meta.maturityDate ? -1 : 1);
     h += `<div class="pi-two">${panel('Liquidity ladder', '<div style="height:200px"><canvas id="pi-liq"></canvas></div>', 'margin-bottom:0')}${panel('Maturity schedule', mat.length ? tbl(['Holding','Matures','Value'], mat.slice(0, 8).map(r => [_esc(r.e.subType || assetTypeLabel(r.t)), fmtDate(r.e.meta.maturityDate) + (r.e.meta.maturityDate <= localISO(new Date(Date.now() + 90 * DAY)) ? ' <span class="pi-dn">· soon</span>' : ''), fmt(r.c.currentValue)])) : noData('No data available to present', 'No maturity dates are recorded yet. Add a maturity date on a bond, deposit or retirement holding and it will be listed here.'), 'margin-bottom:0')}</div><div style="height:1.1rem"></div>`;
     // history
     const hs = history(all);
-    h += panel('Historical valuation & performance', '<div style="height:260px"><canvas id="pi-hist"></canvas></div>' + (() => {
+    h += panel('Valuation history', '<div style="height:260px"><canvas id="pi-hist"></canvas></div>' + (() => {
       const L = hs[hs.length - 1], rowsH = [['1 month', 30], ['3 months', 91], ['6 months', 182], ['1 year', 365]].map(([n, d]) => {
         const t = localISO(new Date(Date.now() - d * DAY)), P = [...hs].reverse().find(x => x.D <= t);
         if (!P || !P.V) return [n, '—', '—']; const adj = (L.V - P.V - (L.I - P.I)) / P.V * 100; return [n, fmt(P.V), `<span class="${cls(adj)}">${pc(adj)}</span>`];
       });
-      return tbl(['Period back','Value then','Return since (net of new money)'], rowsH, true) + '<div class="pi-sub">Built from each holding’s valuation history; a holding with no earlier valuations is held at purchase value until its first update.</div>';
+      return tbl(['Period back','Value then','Return (net of new money)'], rowsH, true) + '<div class="pi-sub">Built from each holding’s valuation history; a holding with no earlier valuations is held at purchase value until its first update.</div>';
     })());
     root.innerHTML = h;
     if (G.length) mk('pi-alloc', { type: 'doughnut', data: { labels: G.map(x => x.k), datasets: [{ data: G.map(x => x.v), backgroundColor: COL, borderWidth: 0 }] }, options: { maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'right', labels: { boxWidth: 10 } } } } });
@@ -43479,7 +43490,7 @@ body.light-mode #adm-root{--fs-ok:#059669;--fs-bad:#dc2626;--fs-warn:#b45309}
     if (!p.pu && !pi.dataset.t) pi.value = Number(((Number(p.rec.currentPrice) || 0) * p.f).toFixed(2));   // total-amount classes: default to the share's current value
     if (!(p.f > 0) || !(p.price >= 0)) { $('ps-prev').textContent = ''; return; }
     const s = soldPart(p.rec, p.f, p.date || localISO(), p.price), c = portCalc(s), left = p.q ? Math.max(0, totQty(p.rec) - p.v) : (1 - p.f) * 100;
-    $('ps-prev').innerHTML = `Realized: <b style="color:${c.gainLoss >= 0 ? '#34d399' : '#f43f5e'}">${fmt(c.gainLoss)} (${c.roi.toFixed(1)}%)</b> on cost ${fmt(c.totalInvestment)} · Remaining: ${p.full ? 'none — fully sold' : p.q ? Number(left.toFixed(4)) + ' ' + _esc(p.rec.unit || '') : left.toFixed(0) + '%'}`;
+    $('ps-prev').innerHTML = `Realised: <b style="color:${c.gainLoss >= 0 ? '#34d399' : '#f43f5e'}">${fmt(c.gainLoss)} (${c.roi.toFixed(1)}%)</b> on cost ${fmt(c.totalInvestment)} · Remaining: ${p.full ? 'none — fully sold' : p.q ? Number(left.toFixed(4)) + ' ' + _esc(p.rec.unit || '') : left.toFixed(0) + '%'}`;
   };
   window.psConfirm = function () {
     const p = parse(), err = $('ps-err'); err.textContent = '';
@@ -44635,7 +44646,7 @@ body.light-mode .fx-mark { background:#0f172a; box-shadow:none; }
     set(host, '<div class="fx-split">' + ring + '<div><div class="fr-rows">' + rowsFor(segs, tot) + '</div><div class="fx-legend"><span><i style="background:#f97316"></i>Outer: balance</span><span><i style="background:#fbbf24;height:3px"></i>Inner: monthly EMI</span></div></div></div>');
   }
 
-  /* ═════ Scenario › Where the Final Value Comes From ═════ */
+  /* ═════ Scenario › What makes up the final value ═════ */
   function scenario() {
     var host = box(['sc-donut-chart'], 'fx-scn-src'); if (!host) return;
     var ch = charts && charts['sc-donut']; if (!ch || !ch.data) { set(host, empty('fa-chart-pie', 'Run a scenario to see this')); return; }
@@ -45011,7 +45022,7 @@ body.light-mode .fx6-step small { text-shadow:none; }
       afterDatasetsDraw: function (ch) { if (GLOW[ch.canvas && ch.canvas.id]) ch.ctx.restore(); } });
   }
 
-  /* ═════ Port Analytics › Appreciation Timeline (by Purchase Date) ═════ */
+  /* ═════ Port Analytics › Growth by purchase date ═════ */
   function timeline() {
     var ch = typeof charts !== 'undefined' && charts['port-timeline'], P = window.__fosPA; if (!ch || !P || !P.sorted) return;
     var S = P.sorted, V = ch.data.datasets[0], I = ch.data.datasets[1]; if (!V || !I || S.length !== V.data.length) return;
@@ -46523,7 +46534,7 @@ body.light-mode .fa-fl{background:#fff}
   { id: 'port-core', grp: 'Portfolio OS', ic: '📈', t: 'Summary, Holdings & Analytics', m: 6, sum: 'The three core pages: totals, the full register, and deep performance charts.', steps: [
     { v: 'port-overview', g: 'portfolio', t: 'Summary: the six KPIs', s: [por('overview'), '#view-port-overview'], w: '*Total Invested* is what you paid. *Current Value* is worth today. *Total Gain/Loss* is the difference. *Portfolio ROI %* is gain ÷ invested. *Avg per Holding %* is the average return per position. *Total Qty/Units* is how much you hold.', r: 'Your overall position at a glance.', p: 'ROI % = Gain/Loss ÷ Total Invested × 100.' },
     { v: 'port-overview', g: 'portfolio', t: 'Breakdown, Health Radar & Insights', s: ['#view-port-overview'], w: '*Asset Value Breakdown* shows how your money splits across asset types. *Portfolio Health Radar* scores 5 dimensions at once. *Portfolio Insights* are plain-language "at a glance" notes.', r: 'See concentration risk (too much in one asset) instantly.', d: 'A lopsided radar means your portfolio leans hard in one direction.' },
-    { v: 'port-overview', g: 'portfolio', t: 'Performance charts', s: ['#view-port-overview'], w: 'ROI% by Asset Type, Gain/Loss by Asset, Best Performers, Active vs Sold, Unrealized vs Realized Gain/Loss and a monthly Buy / Sell Rhythm.', r: 'Which assets earn their place, and whether you buy and sell with discipline.' },
+    { v: 'port-overview', g: 'portfolio', t: 'Performance charts', s: ['#view-port-overview'], w: 'ROI% by Asset Type, Gain/Loss by Asset, Best Performers, Active vs Sold, Unrealised vs realised gains and a monthly Buy / Sell Rhythm.', r: 'Which assets earn their place, and whether you buy and sell with discipline.' },
     { v: 'port-table', g: 'portfolio', t: 'Holdings Table', s: [por('table'), '#view-port-table'], w: 'The Holdings Register: asset, sub-type, date, qty, unit, buy price, total invested, current price, current value, ROI %, profit %, gain/loss and status. All sortable.', r: 'The single source of truth for every position. A "Summary by Asset Type" below groups the averages and totals.', d: 'Sort by ROI % to find winners and laggards.' },
     { v: 'port-analytics', g: 'portfolio', t: 'Port. Analytics', s: [por('analytics'), '#view-port-analytics'], w: 'Appreciation Timeline, ROI distribution scatter, Gain/Loss Waterfall, Investment vs Current Value, Profit% distribution and Sold vs Active capital.', r: 'See how value built up over time and where gains and losses came from.' },
     { v: 'port-analytics', g: 'portfolio', t: 'Advanced Portfolio Diagnostics', s: ['#view-port-analytics'], w: '*Sector ROI Velocity* shows how quickly each sector earns. *Capital Gains Engine* breaks down realized vs unrealized gains. *Liquidity Matrix* shows how quickly you could turn assets to cash. *Systemic Exposure* compares your actual mix with an ideal one for your age bracket (set in Settings > Account).', r: 'Rebalancing signals backed by your own numbers.' }
@@ -46573,7 +46584,7 @@ body.light-mode .fa-fl{background:#fff}
     ['Net Balance', 'Income minus outflows for the period.'], ['Savings Rate', 'Share of income you kept: (income − spend) ÷ income.'],
     ['EMI', 'Equated Monthly Instalment: the fixed loan payment each month.'], ['Credit Utilization', 'Used amount ÷ credit limit. Lower is healthier.'],
     ['Net Worth', 'Everything you own minus everything you owe.'], ['ROI %', 'Return on investment: gain ÷ amount invested × 100.'],
-    ['Unrealized gain', 'Profit on paper: you still hold the asset.'], ['Realized gain', 'Profit locked in by selling. This is what tax looks at.'],
+    ['Unrealised gain', 'Profit on paper: you still hold the asset.'], ['Realised gain', 'Profit locked in by selling. This is what tax looks at.'],
     ['SIP', 'Systematic Investment Plan: investing a fixed amount on a schedule.'], ['Cumulative', 'Running total up to and including a period.'],
     ['Liquidity', 'How fast an asset can be turned into cash.'], ['Leverage', 'Debt compared with assets. Higher means more borrowed.']
   ];
@@ -51936,7 +51947,7 @@ body.light-mode .fai-pri.p3 { color:#b91c1c; } body.light-mode .fai-pri.p2 { col
   function hello() {
     var name = ''; try { var u = JSON.parse(localStorage.getItem('fos_current_user') || '{}'); name = (u.name || u.full_name || '').split(' ')[0] || ''; } catch (e) { }
     return '<div class="fai-hello"><div class="fai-avatar"><svg class="fos-ai" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><use href="#fos-ai"/></svg></div>' +
-      '<h3>Hi' + (name ? ' ' + esc(name) : '') + ', what would you like to know?</h3><p>Ask about your spending, savings, loans, cards, investments or a purchase you’re planning — in your own words. I’ll answer from your records and show my working.</p></div>';
+      '<h3>Hi' + (name ? ' ' + esc(name) : '') + ', what would you like to know?</h3><p>Ask about spending, savings, loans, cards, investments or a planned purchase. Answers come from your records, with the working shown.</p></div>';
   }
   function renderThread(scroll) {
     var box = $('fai-thread'); if (!box) return;
@@ -55491,10 +55502,10 @@ body.light-mode .fos-fast-offer { background:#fff; color:#0f1d1a; }
       '</div></div>' +
       (T.length ? '<div class="glass-panel bp-card"><div class="bp-head"><div><h3><i class="fas fa-lightbulb" style="color:#fbbf24;margin-right:6px"></i>Smart suggestions</h3><div class="bp-sub">Based on your last 6 months of spending.</div></div></div><div class="bp-tips">' +
         T.map(function (x) { return '<div class="bp-tip"><i class="fas ' + x.ic + ' bp-ic" style="color:' + x.col + ';background:rgba(127,127,127,.12)"></i><div class="bp-tx">' + x.html + '</div>' + x.btn + '</div>'; }).join('') + '</div></div>' : '') +
-      '<div class="glass-panel bp-card"><div class="bp-head"><div><h3>Your budgets</h3><div class="bp-sub">The line on each bar shows where you should be by today. Change an amount and it saves straight away.</div></div>' +
+      '<div class="glass-panel bp-card"><div class="bp-head"><div><h3>Your budgets</h3><div class="bp-sub">The tick on each bar shows where you should be today. Changes save instantly.</div></div>' +
       '<input class="bp-search" type="search" placeholder="Find a category…" value="' + E(q) + '" aria-label="Find a category"></div>' +
       '<div class="bp-list" id="bp-set-list">' + (set.length ? set.map(function (c) { return rowSet(c, M); }).join('') : '<div class="bp-empty">No budgets yet. Pick a category below, or use the smart suggestions above.</div>') + '</div></div>' +
-      '<div class="glass-panel bp-card"><div class="bp-head"><div><h3>No budget yet</h3><div class="bp-sub">Categories you spend in, biggest first. The amount on each button is a suggestion from your usual month.</div></div></div>' +
+      '<div class="glass-panel bp-card"><div class="bp-head"><div><h3>No budget yet</h3><div class="bp-sub">Biggest first. Each button suggests an amount from your usual month.</div></div></div>' +
       '<div class="bp-list" id="bp-unset-list">' + (unset.length ? unset.map(rowUnset).join('') : '<div class="bp-empty">Every category you spend in has a budget.</div>') + '</div></div>' +
       '</div>';
     filter();
@@ -55650,6 +55661,625 @@ body.light-mode .fos-fast-offer { background:#fff; color:#0f1d1a; }
   }, 1500);
   mount(); window.addEventListener('load', function () { setTimeout(mount, 100); });
   var sg = window.switchGenSection; if (typeof sg === 'function' && !sg.__tn) { var w = function () { var r = sg.apply(this, arguments); mount(); render(); return r; }; w.__tn = 1; window.switchGenSection = w; }
+})();
+</script>
+<style id="fos-dash-v2-css">
+/* ═══ Dashboard layout v2: attention strip, compact tables, folding long lists ═══
+   PC / laptop = wider than 1100px. Phone / tablet = 1100px and narrower. Numbers come from the existing panels. */
+#fd-attn { margin:0 0 1.3rem; display:flex; align-items:center; gap:14px; padding:12px 14px; border-radius:16px; border:1px solid var(--glass-border, rgba(255,255,255,.08)); background:linear-gradient(120deg, rgba(var(--brand-rgb,32,205,181),.10), rgba(var(--brand-rgb,32,205,181),.02) 55%, transparent), rgba(255,255,255,.015); }
+#fd-attn .fa-h { flex:0 0 auto; display:flex; flex-direction:column; gap:2px; padding-right:14px; border-right:1px solid var(--glass-border, rgba(255,255,255,.08)); }
+#fd-attn .fa-h b { font-size:.86rem; color:var(--text-main); font-weight:700; white-space:nowrap; }
+#fd-attn .fa-h span { font-size:.68rem; color:var(--text-muted); white-space:nowrap; }
+#fd-attn .fa-l { flex:1 1 auto; min-width:0; display:flex; gap:8px; flex-wrap:wrap; }
+#fd-attn .fa-c { --c:var(--brand,#20CDB5); display:inline-flex; align-items:center; gap:8px; padding:7px 12px 7px 8px; border-radius:999px; border:1px solid color-mix(in srgb, var(--c) 34%, transparent); background:color-mix(in srgb, var(--c) 9%, transparent); color:var(--text-main); font:600 .76rem/1.1 'DM Sans',system-ui,sans-serif; cursor:pointer; white-space:nowrap; transition:transform .15s ease, background .15s ease; }
+#fd-attn .fa-c:hover { transform:translateY(-1px); background:color-mix(in srgb, var(--c) 16%, transparent); }
+#fd-attn .fa-c:focus-visible { outline:2px solid var(--c); outline-offset:2px; }
+#fd-attn .fa-c i { width:22px; height:22px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:.66rem; font-style:normal; background:color-mix(in srgb, var(--c) 20%, transparent); color:var(--c); }
+#fd-attn .fa-c em { font-style:normal; font-family:'DM Mono',monospace; font-weight:700; color:var(--c); }
+#fd-attn .fa-c.r { --c:#f87171; } #fd-attn .fa-c.a { --c:#fbbf24; } #fd-attn .fa-c.g { --c:#34d399; } #fd-attn .fa-c.v { --c:#a78bfa; }
+body.light-mode #fd-attn { background:linear-gradient(120deg, rgba(var(--brand-rgb,10,143,120),.09), rgba(255,255,255,.7) 60%), #fff; border-color:#e2e8f0; }
+body.light-mode #fd-attn .fa-c.a { --c:#b45309; } body.light-mode #fd-attn .fa-c.r { --c:#dc2626; } body.light-mode #fd-attn .fa-c.g { --c:#059669; }
+.fd-flash { animation:fdFlash 1.4s ease; }
+@keyframes fdFlash { 0%,100% { box-shadow:none; } 30% { box-shadow:0 0 0 2px var(--brand,rgb(var(--tn-a-rgb))), 0 0 30px rgba(var(--brand-rgb,32,205,181),.25); } }
+
+/* "show all" bar under a folded list */
+.fd-more { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin-top:8px; padding:9px 12px; border-radius:12px; border:1px dashed var(--glass-border, rgba(255,255,255,.14)); background:transparent; color:var(--brand,rgb(var(--tn-a-rgb))); font:700 .74rem/1 'DM Sans',system-ui,sans-serif; cursor:pointer; transition:background .15s; }
+.fd-more:hover { background:rgba(var(--brand-rgb,32,205,181),.07); }
+.fd-more small { color:var(--text-muted); font-weight:600; }
+.fd-x { display:none !important; }
+
+/* ── Recurring bills: one tidy table instead of a stack of cards ── */
+#view-dashboard #dash-rem > .frm-list, #view-dashboard #dash-rem .frm-later > .frm-list { gap:0; border:1px solid var(--txa-border, rgba(255,255,255,.08)); border-radius:14px; overflow:hidden; background:var(--txa-card, rgba(255,255,255,.02)); }
+#view-dashboard #dash-rem .frm-row { border:0; border-radius:0; border-top:1px solid var(--txa-border, rgba(255,255,255,.07)); background:transparent; box-shadow:inset 3px 0 0 var(--c,#64748b); padding:11px 14px 11px 17px; transition:background .15s; }
+#view-dashboard #dash-rem .frm-row:first-child { border-top:0; }
+#view-dashboard #dash-rem .frm-row:hover { background:rgba(255,255,255,.025); }
+body.light-mode #view-dashboard #dash-rem .frm-row:hover { background:rgba(15,23,42,.025); }
+#view-dashboard #dash-rem .frm-main span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#view-dashboard #dash-rem .frm-act button { padding:5px 11px; }
+#view-dashboard #dash-rem .frm-act button:not(.pri) { border-color:transparent; }
+#view-dashboard #dash-rem .frm-act button:not(.pri):hover { border-color:var(--txa-border, rgba(255,255,255,.12)); }
+body.light-mode #view-dashboard #dash-rem .frm-act button.pri { color:#fff; }
+.fd-hint { font-size:.68rem; color:var(--text-muted); margin:-4px 0 10px; }
+
+/* ── Budget status: compact rows, most-used first ── */
+#view-dashboard #budget-alerts-container .fx10-bgrid { grid-template-columns:repeat(2, minmax(0,1fr)); gap:0 28px; padding:4px 16px; border:1px solid var(--glass-border, rgba(255,255,255,.08)); border-radius:16px; background:rgba(255,255,255,.015); }
+#view-dashboard #budget-alerts-container .fx10-bc { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"h a" "t t" "f f"; align-items:center; column-gap:12px; padding:11px 0 10px 12px; border:0; border-bottom:1px solid var(--glass-border, rgba(255,255,255,.07)); border-radius:0; background:none; }
+#view-dashboard #budget-alerts-container .fx10-bc::before { top:12px; bottom:12px; }
+#view-dashboard #budget-alerts-container .fx10-bc .h { grid-area:h; justify-content:flex-start; min-width:0; }
+#view-dashboard #budget-alerts-container .fx10-bc .a { grid-area:a; margin:0; justify-content:flex-end; }
+#view-dashboard #budget-alerts-container .fx10-bc .a b { font-size:.9rem; }
+#view-dashboard #budget-alerts-container .fx10-bc .t { grid-area:t; height:5px; margin-top:8px; }
+#view-dashboard #budget-alerts-container .fx10-bc .f { grid-area:f; margin-top:6px; font-size:.66rem; }
+#view-dashboard #budget-alerts-container .fx10-bc .chip { font-size:.56rem; padding:2px 7px; }
+body.light-mode #view-dashboard #budget-alerts-container .fx10-bgrid { background:#fff; border-color:#e2e8f0; }
+body.light-mode #view-dashboard #budget-alerts-container .fx10-bc { background:none; border-color:#eef2f6; }
+.fd-bfoot { display:flex; gap:8px; margin-top:8px; }
+.fd-bfoot .fd-more { margin-top:0; }
+.fd-bfoot .fd-more.solid { border-style:solid; color:var(--text-main); }
+
+/* ── Upcoming EMIs: full names, aligned rows ── */
+#view-dashboard #emi-strip-cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:8px; }
+#view-dashboard #emi-strip-cards .emi-card { min-width:0; flex:none; padding:10px 14px; border-radius:12px; }
+#view-dashboard #emi-strip-cards .emi-card-name { white-space:normal; overflow:visible; line-height:1.25; }
+#view-dashboard #emi-strip-cards .emi-card-due { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+/* ── Live market: smaller tiles ── */
+#view-dashboard #market-pulse-grid { grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)) !important; gap:10px !important; }
+#view-dashboard #market-pulse-grid .market-card { padding:12px 14px 10px !important; border-radius:14px; }
+#view-dashboard #market-pulse-grid .mc-price { font-size:1.18rem !important; }
+#view-dashboard #market-pulse-grid .mc-icon-wrap { width:30px !important; height:30px !important; font-size:.8rem; }
+#view-dashboard #market-pulse-grid .mc-spark { height:30px !important; margin:6px -4px 0 !important; }
+#view-dashboard #market-pulse-grid .mc-spark canvas { width:100% !important; height:100% !important; }
+#view-dashboard #market-pulse-grid .mc-footer { margin-top:6px !important; padding-top:6px !important; }
+#view-dashboard #market-pulse-grid .mc-footer > span:first-child { display:none; }
+#view-dashboard #market-pulse-grid .mc-footer { justify-content:flex-end !important; }
+
+/* ── PC / laptop ── */
+@media (min-width:1101px) {
+  #view-dashboard #dash-rem .frm-row { grid-template-columns:minmax(0,1fr) auto minmax(118px,auto); grid-template-areas:"main act amt"; column-gap:18px; }
+  #view-dashboard #dash-rem .frm-main { grid-area:main; }
+  #view-dashboard #dash-rem .frm-act { grid-area:act; grid-column:auto; flex-wrap:nowrap; justify-content:flex-end; gap:4px; }
+  #view-dashboard #dash-rem .frm-amt { grid-area:amt; }
+  #view-dashboard #dash-rem .frm-act button { font-size:.68rem; padding:5px 10px; }
+  .fd-hint { display:none; }
+}
+@media (min-width:1101px) and (max-width:1300px) {
+  #view-dashboard #dash-rem .frm-act button:not(.pri) { padding:5px 7px; }
+}
+@media (hover:hover) and (min-width:1101px) {
+  #view-dashboard #dash-rem .frm-act button:not(.pri) { opacity:.72; }
+  #view-dashboard #dash-rem .frm-row:hover .frm-act button, #view-dashboard #dash-rem .frm-row:focus-within .frm-act button { opacity:1; }
+}
+
+/* ── Phone / tablet ── */
+@media (max-width:1100px) {
+  #view-dashboard.active { display:flex; flex-direction:column; }
+  #view-dashboard.active > * { flex-shrink:0; min-width:0; }
+  #view-dashboard.active > .mob-kpi { order:-3; }
+  #view-dashboard.active > .mob-snap { order:-2; }
+  #view-dashboard.active > #fd-attn { order:-4; }
+  #fd-attn { flex-direction:column; align-items:stretch; gap:10px; padding:12px; }
+  #fd-attn .fa-h { flex-direction:row; align-items:baseline; justify-content:space-between; padding:0 2px; border:0; }
+  #fd-attn .fa-l { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin:0 -12px; padding:0 12px 2px; scroll-snap-type:x proximity; }
+  #fd-attn .fa-l::-webkit-scrollbar { display:none; }
+  #fd-attn .fa-c { scroll-snap-align:start; padding:9px 13px 9px 9px; }
+
+  #view-dashboard #dash-rem .frm-row { grid-template-columns:minmax(0,1fr) auto; cursor:pointer; padding:12px 14px 12px 17px; -webkit-tap-highlight-color:transparent; }
+  #view-dashboard #dash-rem .frm-act { display:none; padding-top:4px; }
+  #view-dashboard #dash-rem .frm-row.fd-open { background:rgba(var(--brand-rgb,32,205,181),.05); }
+  #view-dashboard #dash-rem .frm-row.fd-open .frm-act { display:flex; }
+  #view-dashboard #dash-rem .frm-act button { padding:8px 13px; font-size:.74rem; }
+  #view-dashboard #dash-rem .frm-act button:not(.pri) { border-color:var(--txa-border, rgba(255,255,255,.12)); }
+
+  #view-dashboard #budget-alerts-container .fx10-bgrid { grid-template-columns:minmax(0,1fr); padding:2px 14px; }
+  #view-dashboard #emi-strip-cards { grid-template-columns:minmax(0,1fr); gap:0; border:1px solid var(--glass-border, rgba(255,255,255,.08)); border-radius:14px; overflow:hidden; }
+  #view-dashboard #emi-strip-cards .emi-card { border:0; border-radius:0; border-top:1px solid var(--glass-border, rgba(255,255,255,.07)); background:transparent; box-shadow:inset 3px 0 0 rgba(96,165,250,.6); }
+  #view-dashboard #emi-strip-cards .emi-card:first-child { border-top:0; }
+  #view-dashboard #emi-strip-cards .emi-card.due-today { box-shadow:inset 3px 0 0 #ef4444; background:rgba(239,68,68,.05); }
+  #view-dashboard #emi-strip-cards .emi-card.due-soon { box-shadow:inset 3px 0 0 #f59e0b; }
+
+  /* market tiles become a swipeable row */
+  #view-dashboard #market-pulse-grid { display:flex !important; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; margin:0 -4px; padding:2px 4px 6px; }
+  #view-dashboard #market-pulse-grid::-webkit-scrollbar { display:none; }
+  #view-dashboard #market-pulse-grid .market-card { flex:0 0 168px; scroll-snap-align:start; }
+  #view-dashboard #market-pulse-grid .mc-cat { font-size:.56rem !important; }
+
+  /* long panels fold with a fade */
+  .fd-fold { max-height:440px; overflow:hidden; -webkit-mask-image:linear-gradient(180deg,#000 72%,transparent); mask-image:linear-gradient(180deg,#000 72%,transparent); }
+}
+@media (max-width:1100px) and (min-width:601px) {
+  #view-dashboard #budget-alerts-container .fx10-bgrid { grid-template-columns:repeat(2, minmax(0,1fr)); gap:0 22px; }
+  #view-dashboard #emi-strip-cards { grid-template-columns:repeat(2, minmax(0,1fr)); }
+  #view-dashboard #emi-strip-cards .emi-card:nth-child(2) { border-top:0; }
+  #view-dashboard #emi-strip-cards .emi-card:nth-child(2n) { border-left:1px solid var(--glass-border, rgba(255,255,255,.07)); }
+  .fd-fold { max-height:520px; }
+}
+@media (prefers-reduced-motion:reduce) { #fd-attn .fa-c, .fd-flash { transition:none; animation:none; } }
+</style>
+<script id="fos-dash-v2">
+(function () {
+  'use strict';
+  var MOB = window.matchMedia('(max-width:1100px)');
+  var $ = function (id) { return document.getElementById(id); };
+  var open = { rem: false, bud: false, emi: false }, unfold = {};
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function view() { return $('view-dashboard'); }
+  function active() { var v = view(); return !!(v && v.classList.contains('active')); }
+  function sectionOf(el) { var v = view(); while (el && el.parentElement && el.parentElement !== v) el = el.parentElement; return el && el.parentElement === v ? el : null; }
+  function visible(el) { return !!(el && el.offsetParent !== null && el.getClientRects().length); }
+  function monthName(off) { var d = new Date(); d.setMonth(d.getMonth() + (off || 0)); return d.toLocaleString('en-IN', { month: 'long' }); }
+
+  /* ── 1. "Needs attention" strip ── */
+  function chips() {
+    var out = [], q = function (s) { return document.querySelectorAll(s); };
+    var due = q('#dash-rem .frm-row.due').length, soon = q('#dash-rem .frm-row.soon').length;
+    if (visible($('dash-rem-panel'))) {
+      if (due) out.push({ c: 'r', i: '!', t: due === 1 ? 'bill due' : 'bills due', n: due, go: 'dash-rem-panel' });
+      if (soon) out.push({ c: 'a', i: '⏰', t: 'due this week', n: soon, go: 'dash-rem-panel' });
+    }
+    var emiT = q('#emi-strip-cards .emi-card.due-today').length;
+    if (emiT && visible($('emi-reminder-strip'))) out.push({ c: 'r', i: '₹', t: emiT === 1 ? 'EMI due today' : 'EMIs due today', n: emiT, go: 'emi-reminder-strip' });
+    var over = q('#budget-alerts-container .fx10-bc.over').length, warn = q('#budget-alerts-container .fx10-bc.warn').length;
+    if (over) out.push({ c: 'r', i: '↑', t: over === 1 ? 'budget over' : 'budgets over', n: over, go: 'budget-alerts-container' });
+    if (warn) out.push({ c: 'a', i: '%', t: 'near the limit', n: warn, go: 'budget-alerts-container' });
+    var left = q('#fosx-close .fosx-no').length;
+    if (left && visible($('fosx-close'))) out.push({ c: 'v', i: '⚑', t: 'Close out ' + monthName(-1) + ':', n: left + ' left', go: 'fosx-close', pre: 1 });
+    var ins = 0; try { var fb = $('fai-ins-count'); ins = fb && !fb.hidden ? parseInt(fb.textContent, 10) || 0 : 0; } catch (e) { }
+    var nn = 0; try { nn = (typeof notifications !== 'undefined' && notifications ? notifications : []).length; } catch (e) { }
+    if (ins + nn) out.push({ c: '', i: '✉', t: (ins + nn) === 1 ? 'new alert' : 'new alerts', n: ins + nn, go: '@notif' });
+    return out;
+  }
+  var lastSig = '';
+  function renderAttn() {
+    var v = view(); if (!v) return;
+    var box = $('fd-attn');
+    if (!box) { box = document.createElement('div'); box.id = 'fd-attn'; box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'Needs your attention'); v.insertBefore(box, v.firstChild); }
+    else if (box.parentElement !== v || (v.firstElementChild !== box && !MOB.matches)) v.insertBefore(box, v.firstChild);
+    var list = chips(), d = new Date();
+    var sig = JSON.stringify(list) + d.getDate(); if (sig === lastSig && box.firstChild) return; lastSig = sig;
+    var hr = d.getHours(), hi = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+    var day = d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' });
+    var sub = list.length ? (list.length === 1 ? '1 thing needs you' : list.length + ' things need you') : 'Nothing needs you today';
+    box.innerHTML = '<div class="fa-h"><b>' + hi + '</b><span>' + esc(day) + ' · ' + sub + '</span></div><div class="fa-l">' +
+      (list.length ? list.map(function (x) { return '<button type="button" class="fa-c ' + x.c + '" data-go="' + x.go + '"><i>' + x.i + '</i>' + (x.pre ? esc(x.t) + ' <em>' + esc(x.n) + '</em>' : '<em>' + esc(x.n) + '</em> ' + esc(x.t)) + '</button>'; }).join('')
+        : '<button type="button" class="fa-c g" data-go=""><i>✓</i>All bills, EMIs and budgets are on track</button>') + '</div>';
+  }
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest && e.target.closest('#fd-attn .fa-c'); if (!c) return;
+    var go = c.getAttribute('data-go'); if (!go) return;
+    if (go === '@notif') { try { openNotificationsPanel(); } catch (er) { } return; }
+    var t = $(go); if (!t) return;
+    var s = sectionOf(t) || t; if (s.classList.contains('fd-fold')) unfoldSec(s);
+    try { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (er) { t.scrollIntoView(); }
+    var p = t.classList.contains('glass-panel') ? t : (t.querySelector('.glass-panel') || t);
+    p.classList.remove('fd-flash'); void p.offsetWidth; p.classList.add('fd-flash'); setTimeout(function () { p.classList.remove('fd-flash'); }, 1500);
+  });
+
+  /* ── 2. fold long lists to the top few rows ── */
+  function moreBtn(key, total, shown, label, extra) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'fd-more'; b.setAttribute('data-fd-more', key);
+    b.innerHTML = open[key] ? 'Show fewer <small>▴</small>' : 'Show all ' + total + ' ' + label + (extra ? ' <small>' + extra + '</small>' : '') + ' <small>▾</small>';
+    return b;
+  }
+  function foldRows(rows, key) {
+    var lim = MOB.matches ? 4 : 6;
+    if (rows.length <= lim + 2) lim = rows.length;   // never hide just one or two rows
+    rows.forEach(function (r, i) { r.classList.toggle('fd-x', !open[key] && i >= lim); });
+    return rows.length > lim;
+  }
+  function doRem() {
+    var host = $('dash-rem'); if (!host) return;
+    var list = host.querySelector(':scope > .frm-list'), old = host.querySelector(':scope > .fd-more');
+    if (!list) { if (old) old.remove(); return; }
+    var rows = Array.prototype.slice.call(list.querySelectorAll(':scope > .frm-row'));
+    var need = foldRows(rows, 'rem'), sig = rows.length + '|' + open.rem + '|' + MOB.matches;
+    if (old && old.getAttribute('data-sig') === sig) return;
+    if (old) old.remove();
+    if (!host.querySelector('.fd-hint')) { var sm = host.querySelector('.frm-sum'); if (sm) { var h = document.createElement('div'); h.className = 'fd-hint'; h.textContent = 'Tap a bill to mark it paid, edit it or skip it.'; sm.insertAdjacentElement('afterend', h); } }
+    if (!need && !open.rem) return;
+    var b = moreBtn('rem', rows.length, 0, 'due bills'); b.setAttribute('data-sig', sig); list.insertAdjacentElement('afterend', b);
+  }
+  function pct(c) { var p = c.querySelector('.f .p'); return p ? parseFloat(p.textContent) || 0 : 0; }
+  function doBud() {
+    var cont = $('budget-alerts-container'); if (!cont) return;
+    var grid = cont.querySelector('.fx10-bgrid'); if (!grid) return;
+    var cards = Array.prototype.slice.call(grid.querySelectorAll(':scope > .fx10-bc'));
+    if (!grid.__fdSorted) {
+      cards.sort(function (a, b) { return pct(b) - pct(a); }); cards.forEach(function (c) { grid.appendChild(c); }); grid.__fdSorted = 1;
+    }
+    var need = foldRows(cards, 'bud'), foot = cont.querySelector('.fd-bfoot'), sig = cards.length + '|' + open.bud + '|' + MOB.matches;
+    if (foot && foot.getAttribute('data-sig') === sig) return;
+    if (foot) foot.remove();
+    foot = document.createElement('div'); foot.className = 'fd-bfoot'; foot.setAttribute('data-sig', sig);
+    if (need || open.bud) foot.appendChild(moreBtn('bud', cards.length, 0, 'budgets'));
+    var m = document.createElement('button'); m.type = 'button'; m.className = 'fd-more solid'; m.setAttribute('data-fd-go', 'budgets'); m.innerHTML = 'Open Budget Planner <small>→</small>';
+    foot.appendChild(m); grid.insertAdjacentElement('afterend', foot);
+  }
+  function doEmi() {
+    var g = $('emi-strip-cards'); if (!g) return;
+    var cards = Array.prototype.slice.call(g.querySelectorAll(':scope > .emi-card'));
+    var need = MOB.matches && foldRows(cards, 'emi'); if (!MOB.matches) cards.forEach(function (c) { c.classList.remove('fd-x'); });
+    var old = g.parentElement.querySelector(':scope > .fd-more'), sig = cards.length + '|' + open.emi + '|' + MOB.matches;
+    if (old && old.getAttribute('data-sig') === sig) return;
+    if (old) old.remove();
+    if (!need && !(open.emi && MOB.matches)) return;
+    var b = moreBtn('emi', cards.length, 0, 'EMIs'); b.setAttribute('data-sig', sig); g.insertAdjacentElement('afterend', b);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-fd-more]');
+    if (b) { var k = b.getAttribute('data-fd-more'); open[k] = !open[k]; b.removeAttribute('data-sig'); var f = b.closest('.fd-bfoot'); if (f) f.removeAttribute('data-sig'); tick(true); return; }
+    var g = e.target.closest && e.target.closest('[data-fd-go]');
+    if (g) { try { switchView(g.getAttribute('data-fd-go'), document.getElementById('fin-nav-budgets'), 'finance'); } catch (er) { } return; }
+    // phones and tablets: tap a recurring bill to show its buttons
+    var r = e.target.closest && e.target.closest('#view-dashboard #dash-rem .frm-row');
+    if (r && MOB.matches && !e.target.closest('button')) {
+      var was = r.classList.contains('fd-open');
+      document.querySelectorAll('#dash-rem .frm-row.fd-open').forEach(function (x) { x.classList.remove('fd-open'); });
+      if (!was) r.classList.add('fd-open');
+    }
+  });
+
+  /* ── 3. phones / tablets: long panels fold with "Show more" ── */
+  var FOLD_SKIP = /dash-rem-panel|budget-alerts-container|market-pulse-grid|emi-reminder-strip|fd-attn/;
+  function unfoldSec(s) { s.classList.remove('fd-fold'); unfold[s.dataset.dragId || s.id || ''] = 1; var b = s.querySelector(':scope > .fd-more[data-fd-unfold]'); if (b) b.remove(); }
+  function doFold() {
+    var v = view(); if (!v) return;
+    Array.prototype.forEach.call(v.children, function (s) {
+      var key = s.dataset.dragId || s.id || '';
+      var btn = s.querySelector(':scope > .fd-more[data-fd-unfold]');
+      if (!MOB.matches || unfold[key] || FOLD_SKIP.test(s.id + ' ' + (s.innerHTML.slice(0, 400)))) { s.classList.remove('fd-fold'); if (btn) btn.remove(); return; }
+      var lim = window.innerWidth > 600 ? 640 : 560;
+      var h = s.classList.contains('fd-fold') ? s.scrollHeight : s.offsetHeight;
+      if (h > lim + 120) {
+        s.classList.add('fd-fold');
+        if (!btn) { btn = document.createElement('button'); btn.type = 'button'; btn.className = 'fd-more'; btn.setAttribute('data-fd-unfold', '1'); btn.innerHTML = 'Show more <small>▾</small>'; btn.style.cssText = 'position:relative;z-index:2'; s.appendChild(btn); }
+      } else { s.classList.remove('fd-fold'); if (btn) btn.remove(); }
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-fd-unfold]'); if (!b) return;
+    unfoldSec(b.parentElement);
+  });
+
+  /* ── 4. first-time order: key numbers first (only when the person has never arranged the dashboard) ── */
+  var ordered = false;
+  function defaultOrder() {
+    if (ordered) return; var v = view(); if (!v || v.dataset.wrapped !== 'true') return;
+    ordered = true;
+    var saved = null; try { saved = (JSON.parse(localStorage.getItem('fos_dashboard_layout_v4') || '{}') || {})['view-dashboard']; } catch (e) { }
+    // the app saves the untouched order (section-0, -1, -2 …) on its own; only a real rearrangement counts
+    var custom = saved && saved.length && saved.some(function (id, i) { var n = parseInt(String(id).split('-section-')[1], 10); return i > 0 && !(n > parseInt(String(saved[i - 1]).split('-section-')[1], 10)); });
+    if (custom) return;
+    var first = v.querySelector(':scope > .draggable-section'); if (!first) return;
+    var kpi = sectionOf(v.querySelector('.kpi-grid'));
+    var st = Array.prototype.find.call(v.querySelectorAll('.panel-title'), function (e) { return /portfolio snapshot/i.test(e.textContent); });
+    var snap = st ? sectionOf(st) : null;
+    var at = $('fd-attn'); at = at && at.parentElement === v ? at.nextSibling : v.firstChild;
+    if (kpi) { v.insertBefore(kpi, at); if (snap) kpi.insertAdjacentElement('afterend', snap); }
+    else if (snap) v.insertBefore(snap, at);
+    var after = snap || kpi;
+    ['dash-rem-panel', 'budget-alerts-container'].forEach(function (id) {
+      var s = sectionOf($(id)); if (s && after && s !== after) { after.insertAdjacentElement('afterend', s); after = s; }
+    });
+  }
+
+  /* ── loop ── */
+  var busy = false;
+  function tick(force) {
+    if (busy || (!force && (!active() || document.hidden))) return;
+    busy = true;
+    try { renderAttn(); } catch (e) { console.error('dash attn', e); }
+    try { defaultOrder(); } catch (e) { }
+    try { doRem(); } catch (e) { console.error('dash rem', e); }
+    try { doBud(); } catch (e) { console.error('dash budgets', e); }
+    try { doEmi(); } catch (e) { }
+    try { doFold(); } catch (e) { }
+    busy = false;
+  }
+  // budget cards are rebuilt on each render: re-sort the new grid
+  function watch() {
+    var c = $('budget-alerts-container');
+    if (c && !c.__fdObs && window.MutationObserver) { c.__fdObs = 1; new MutationObserver(function () { if (!busy) setTimeout(function () { tick(true); }, 0); }).observe(c, { childList: true }); }
+    var r = $('dash-rem');
+    if (r && !r.__fdObs && window.MutationObserver) { r.__fdObs = 1; new MutationObserver(function () { if (!busy) setTimeout(function () { tick(true); }, 0); }).observe(r, { childList: true }); }
+  }
+  setInterval(function () { watch(); tick(false); }, 1500);
+  try { MOB.addEventListener('change', function () { tick(true); }); } catch (e) { try { MOB.addListener(function () { tick(true); }); } catch (er) { } }
+  var sv = window.switchView;
+  if (typeof sv === 'function' && !sv.__fd) { var w = function () { var r = sv.apply(this, arguments); setTimeout(function () { watch(); tick(false); }, 60); return r; }; w.__fd = 1; window.switchView = w; }
+  window.addEventListener('load', function () { setTimeout(function () { watch(); tick(false); }, 900); });
+})();
+</script>
+<style id="fos-notif-v2-css">
+/* ═══ Notification panel v2: calmer surface, tabs, grouped cards, tidier pop-ups ═══ */
+#notifications-modal .modal-box { border:1px solid var(--glass-border, rgba(255,255,255,.08)) !important; box-shadow:0 24px 70px rgba(0,0,0,.55) !important; background:rgb(var(--tn-s3-rgb, 11,16,18)) !important; }
+body.light-mode #notifications-modal .modal-box { background:#fff !important; border-color:#e2e8f0 !important; box-shadow:0 24px 60px rgba(15,23,42,.18) !important; }
+#notifications-modal .notif-head { display:flex !important; flex-wrap:nowrap !important; align-items:center !important; gap:10px; padding:16px 18px 12px !important; margin:0 !important; border-bottom:1px solid var(--glass-border, rgba(255,255,255,.07)); }
+#notifications-modal .notif-head .modal-title { margin-right:6px !important; display:flex; align-items:center; gap:10px; color:var(--text-main) !important; font-size:1.02rem !important; font-weight:800; min-width:0; }
+#notifications-modal .notif-head .modal-title > i { width:34px; height:34px; margin:0 !important; border-radius:11px; display:inline-flex; align-items:center; justify-content:center; font-size:.9rem; color:#fbbf24; background:rgba(251,191,36,.13); flex:0 0 auto; }
+#notifications-modal .fn-count { white-space:nowrap; font:700 .66rem/1 'DM Sans',sans-serif; padding:4px 8px; border-radius:999px; background:rgba(var(--brand-rgb,32,205,181),.14); color:var(--brand,rgb(var(--tn-a-rgb))); }
+#notifications-modal .notif-head > div:last-child { display:flex !important; gap:6px !important; margin-left:auto; flex-wrap:nowrap !important; width:auto !important; }
+#notifications-modal .notif-head > div:last-child > button { flex:0 0 auto !important; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:34px !important; height:34px; padding:0 12px !important; border-radius:10px !important; font:700 .74rem/1 'DM Sans',sans-serif !important; border:1px solid var(--glass-border, rgba(255,255,255,.1)) !important; background:rgba(255,255,255,.03) !important; color:var(--text-mid, #cbd5e1) !important; }
+#notifications-modal .notif-head > div:last-child > button:hover { color:var(--text-main) !important; background:rgba(255,255,255,.07) !important; }
+#notifications-modal .notif-head > div:last-child > button.fn-rem { color:var(--brand,rgb(var(--tn-a-rgb))) !important; border-color:rgba(var(--brand-rgb,32,205,181),.35) !important; }
+#notifications-modal .notif-head > div:last-child > button.fn-x { width:34px; padding:0 !important; font-size:.9rem !important; }
+body.light-mode #notifications-modal .notif-head > div:last-child > button { background:#f8fafc !important; border-color:#e2e8f0 !important; color:#334155 !important; }
+body.light-mode #notifications-modal .notif-head > div:last-child > button.fn-rem { color:var(--brand) !important; }
+
+#fn-tabs { display:flex; gap:4px; padding:10px 18px 0; flex:none; }
+#fn-tabs button { flex:1 1 0; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 10px; border-radius:10px; border:0; background:transparent; color:var(--text-muted); font:700 .76rem/1 'DM Sans',sans-serif; cursor:pointer; transition:background .15s,color .15s; }
+#fn-tabs button b { font-family:'DM Mono',monospace; font-size:.66rem; padding:2px 6px; border-radius:99px; background:rgba(148,163,184,.14); color:inherit; }
+#fn-tabs button[aria-selected="true"] { background:rgba(var(--brand-rgb,32,205,181),.12); color:var(--text-main); }
+#fn-tabs button[aria-selected="true"] b { background:var(--brand,rgb(var(--tn-a-rgb))); color:var(--t-on-accent,#06121A); }
+.fn-tab-alerts #fai-ins, .fn-tab-ins #notif-list-container, .fn-tab-ins .fai-notif-h { display:none !important; }
+
+#notifications-modal .notif-scroll { padding:12px 18px calc(env(safe-area-inset-bottom,0px) + 18px) !important; }
+#notifications-modal .fai-notif-h, #notif-list-container h5 { margin:14px 2px 8px; font:800 .62rem/1 'DM Sans',sans-serif; letter-spacing:.9px; text-transform:uppercase; color:var(--text-muted); display:flex; align-items:center; gap:6px; }
+#notifications-modal .fai-notif-h { display:none !important; }
+#notif-list-container h5:first-child { margin-top:2px; }
+#notifications-modal .fai-ins-head h4 { font-size:.72rem !important; letter-spacing:.9px; text-transform:uppercase; color:var(--text-muted) !important; }
+
+/* one card style for alerts and insights */
+.fn-it { --c:#38bdf8; position:relative; display:flex; gap:12px; align-items:flex-start; padding:12px 12px 12px 14px; margin-bottom:8px; border-radius:14px; border:1px solid var(--glass-border, rgba(255,255,255,.07)); background:rgba(255,255,255,.025); transition:background .15s, transform .15s; }
+.fn-it::before { content:''; position:absolute; left:0; top:12px; bottom:12px; width:3px; border-radius:0 3px 3px 0; background:var(--c); }
+.fn-it:hover { background:rgba(255,255,255,.045); }
+.fn-it .fn-ic { width:36px; height:36px; border-radius:11px; flex:0 0 auto; display:flex; align-items:center; justify-content:center; font-size:.86rem; color:var(--c); background:color-mix(in srgb, var(--c) 15%, transparent); }
+.fn-it .fn-b { flex:1; min-width:0; cursor:pointer; }
+.fn-it .fn-t { font-size:.82rem; font-weight:700; color:var(--text-main); line-height:1.3; }
+.fn-it .fn-m { font-size:.74rem; color:var(--text-mid, #94a3b8); line-height:1.5; margin-top:3px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.fn-it.open .fn-m { -webkit-line-clamp:unset; display:block; }
+.fn-it .fn-meta { display:flex; align-items:center; gap:8px; margin-top:6px; font-size:.64rem; color:var(--text-muted); }
+.fn-it .fn-meta span { padding:2px 7px; border-radius:99px; font-weight:700; color:var(--c); background:color-mix(in srgb, var(--c) 12%, transparent); }
+.fn-it .fn-x { flex:0 0 auto; width:28px; height:28px; border-radius:8px; border:0; background:transparent; color:var(--text-muted); cursor:pointer; font-size:.8rem; display:inline-flex; align-items:center; justify-content:center; }
+.fn-it .fn-x:hover { background:rgba(239,68,68,.12); color:#ef4444; }
+body.light-mode .fn-it { background:#f8fafc; border-color:#e2e8f0; }
+body.light-mode .fn-it:hover { background:#f1f5f9; }
+body.light-mode .fn-it .fn-m { color:#475569; }
+.fn-empty { text-align:center; padding:26px 10px; color:var(--text-muted); font-size:.78rem; }
+.fn-empty i { display:block; font-size:1.3rem; margin-bottom:8px; opacity:.6; }
+
+#notifications-modal .fai-it { border-radius:14px; border-color:var(--glass-border, rgba(255,255,255,.07)); background:rgba(255,255,255,.025); position:relative; }
+#notifications-modal .fai-it.unread { border-color:rgba(var(--brand-rgb,32,205,181),.28); background:rgba(var(--brand-rgb,32,205,181),.045); }
+#notifications-modal .fai-it-ic { width:36px; height:36px; border-radius:11px; }
+#notifications-modal .fai-it-t { font-size:.82rem; }
+#notifications-modal .fai-it-s { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+#notifications-modal .fai-it.open .fai-it-s { display:block; }
+#notifications-modal .fai-it-a { font-weight:600; }
+body.light-mode #notifications-modal .fai-it { background:#f8fafc; border-color:#e2e8f0; }
+body.light-mode #notifications-modal .fai-it.unread { background:rgba(var(--brand-rgb),.05); border-color:rgba(var(--brand-rgb),.3); }
+
+@media (max-width:640px) {
+  #notifications-modal .notif-head { padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 12px !important; }
+  #notifications-modal .notif-head > div:last-child > button .fn-l { display:none; }
+  #notifications-modal .notif-head > div:last-child > button { width:38px; height:38px; min-height:38px !important; padding:0 !important; font-size:.9rem !important; }
+  #fn-tabs { padding:10px 14px 0; }
+  #notifications-modal .fai-ins-head h4 { font-size:0 !important; }
+  #notifications-modal .fai-ins-head h4 em { font-size:.6rem !important; }
+  #notifications-modal .fai-ins-head h4 i { font-size:.8rem; }
+  #notifications-modal .fai-ins-link { white-space:nowrap; }
+  #notifications-modal .fai-it-a { display:-webkit-box !important; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; }
+  #notifications-modal .fai-it-s { -webkit-line-clamp:2; }
+  #notifications-modal .fai-it.open .fai-it-a { display:block !important; }
+  #notifications-modal .fai-it-row { padding:11px 11px; gap:10px; }
+  #notifications-modal .notif-scroll { padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 18px) !important; }
+}
+
+/* in-app pop-ups: same surface as the app, icon beside the text */
+.fos-np { background:rgb(var(--tn-s3-rgb, 15,23,42)) !important; border:1px solid var(--glass-border, rgba(255,255,255,.1)) !important; border-left:3px solid var(--np-c,#38bdf8) !important; border-radius:14px !important; padding:12px 12px 15px !important; }
+body.light-mode .fos-np { background:#fff !important; border-color:#e2e8f0 !important; border-left-color:var(--np-c,#38bdf8) !important; }
+#settings-right-toast { flex-direction:row !important; align-items:center !important; gap:10px !important; max-width:min(380px, calc(100vw - 32px)); padding:11px 14px !important; border-radius:14px !important; border:1px solid var(--glass-border, rgba(255,255,255,.1)) !important; border-left:3px solid var(--brand,#a78bfa) !important; background:rgb(var(--tn-s3-rgb, 15,23,42)) !important; box-shadow:0 12px 30px rgba(0,0,0,.35) !important; }
+#settings-right-toast > div:first-child { width:26px !important; height:26px !important; background:rgba(var(--brand-rgb,167,139,250),.15) !important; color:var(--brand,#a78bfa) !important; }
+#settings-right-toast #settings-right-msg { font-size:.8rem !important; line-height:1.35; min-width:0; }
+body.light-mode #settings-right-toast { background:#fff !important; border-color:#e2e8f0 !important; border-left-color:var(--brand) !important; box-shadow:0 12px 30px rgba(15,23,42,.15) !important; }
+@media (max-width:640px) { #settings-right-toast { left:16px; right:16px !important; max-width:none; bottom:calc(env(safe-area-inset-bottom,0px) + 16px) !important; } }
+</style>
+<script id="fos-notif-v2">
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var tab = 'all', openId = null;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function clean(t) { return String(t || '').replace(/^[^\w₹(]+\s*/, '') || String(t || ''); }
+  var LABEL = { 'cc-danger': 'Credit card', 'cc-warn': 'Credit card', 'budget-over': 'Budget', 'budget-warn': 'Budget', 'budget-pace': 'Budget', 'emi-due': 'EMI', reminder: 'Reminder', finai: 'Fin AI', sub: 'Subscription', insurance: 'Insurance', goal: 'Goal' };
+  function label(t) { t = String(t || ''); if (LABEL[t]) return LABEL[t]; var k = Object.keys(LABEL).filter(function (x) { return t.indexOf(x) === 0; })[0]; return k ? LABEL[k] : 'Alert'; }
+  function todayStr() { return new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short' }); }
+  function alertCount() { try { return (typeof notifications !== 'undefined' && notifications ? notifications : []).length; } catch (e) { return 0; } }
+  function insCount() { var fb = $('fai-ins-count'); return fb && !fb.hidden ? parseInt(fb.textContent, 10) || 0 : 0; }
+
+  /* the alerts list */
+  function render() {
+    var box = $('notif-list-container'); if (!box) return;
+    var list = []; try { list = typeof notifications !== 'undefined' && notifications ? notifications : []; } catch (e) { }
+    if (!list.length) { box.innerHTML = '<div class="fn-empty"><i class="fas fa-bell-slash"></i>No alerts right now. You’re all caught up.</div>'; syncTabs(); return; }
+    var t = todayStr(), today = [], older = [];
+    list.forEach(function (n) { (String(n.time || '').indexOf(t) === 0 ? today : older).push(n); });
+    function card(n) {
+      var c = /^#[0-9a-f]{3,8}$/i.test(String(n.color || '')) ? n.color : '#38bdf8', id = esc(n.id);
+      var tm = String(n.time || ''); if (tm.indexOf(t) === 0) tm = tm.slice(t.length).replace(/^[,\s]+/, '');
+      return '<article class="fn-it' + (openId === n.id ? ' open' : '') + '" style="--c:' + c + '" data-id="' + id + '"><div class="fn-ic"><i class="fas ' + esc(n.icon || 'fa-bell') + '"></i></div>' +
+        '<div class="fn-b" data-fn-open="' + id + '"><div class="fn-t">' + esc(clean(n.title)) + '</div><div class="fn-m">' + esc(n.message) + '</div>' +
+        '<div class="fn-meta"><span>' + esc(label(n.type)) + '</span>' + esc(tm) + '</div></div>' +
+        '<button type="button" class="fn-x" data-fn-x="' + id + '" title="Dismiss" aria-label="Dismiss"><i class="fas fa-times"></i></button></article>';
+    }
+    box.innerHTML = (today.length ? '<h5>Alerts \u00B7 today</h5>' + today.map(card).join('') : '') + (older.length ? '<h5>' + (today.length ? 'Earlier' : 'Alerts \u00B7 earlier') + '</h5>' + older.map(card).join('') : '');
+    syncTabs();
+  }
+  window.renderNotifList = render;
+  try { renderNotifList = render; } catch (e) { }   // the app calls the global name
+
+  document.addEventListener('click', function (e) {
+    var x = e.target.closest && e.target.closest('[data-fn-x]');
+    if (x) { var id = x.getAttribute('data-fn-x'), card = x.closest('.fn-it'); if (card) { card.style.transition = 'opacity .18s, transform .18s'; card.style.opacity = '0'; card.style.transform = 'translateX(16px)'; } setTimeout(function () { try { removeNotification(id); } catch (er) { } }, 170); return; }
+    var o = e.target.closest && e.target.closest('[data-fn-open]');
+    if (o) { var k = o.getAttribute('data-fn-open'); openId = openId === k ? null : k; var c = o.closest('.fn-it'); if (c) c.classList.toggle('open', openId === k); return; }
+    var tb = e.target.closest && e.target.closest('#fn-tabs [data-tab]');
+    if (tb) { tab = tb.getAttribute('data-tab'); syncTabs(); }
+  });
+
+  /* header + tabs */
+  function dress() {
+    var m = $('notifications-modal'); if (!m) return;
+    var box = m.querySelector('.modal-box'), head = m.querySelector('.notif-head'); if (!box || !head) return;
+    var title = head.querySelector('.modal-title');
+    if (title && !title.querySelector('.fn-count')) { var sp = document.createElement('span'); sp.className = 'fn-count'; title.appendChild(sp); }
+    var bt = head.querySelectorAll(':scope > div:last-child > button');
+    Array.prototype.forEach.call(bt, function (b) {
+      if (b.__fn) return; b.__fn = 1;
+      var oc = b.getAttribute('onclick') || '';
+      if (/fosRemToggle/.test(oc)) { b.classList.add('fn-rem'); var rc = b.querySelector('#rem-count'); b.innerHTML = '<i class="fas fa-plus"></i><span class="fn-l">Reminder</span>'; if (rc) b.appendChild(rc); b.title = 'New reminder'; b.style.cssText = ''; }
+      else if (/clearAll/.test(oc)) { b.innerHTML = '<i class="fas fa-broom"></i><span class="fn-l">Clear</span>'; b.title = 'Clear all alerts'; b.style.cssText = ''; }
+      else if (/Close/i.test(oc + b.getAttribute('aria-label'))) { b.classList.add('fn-x'); b.innerHTML = '<i class="fas fa-times"></i>'; b.title = 'Close'; b.style.cssText = ''; }
+    });
+    if (!$('fn-tabs')) {
+      var t = document.createElement('div'); t.id = 'fn-tabs'; t.setAttribute('role', 'tablist');
+      t.innerHTML = '<button type="button" role="tab" data-tab="all">All <b></b></button><button type="button" role="tab" data-tab="alerts">Alerts <b></b></button><button type="button" role="tab" data-tab="ins">Insights <b></b></button>';
+      head.insertAdjacentElement('afterend', t);
+    }
+    syncTabs();
+  }
+  function syncTabs() {
+    var m = $('notifications-modal'), box = m && m.querySelector('.modal-box'), t = $('fn-tabs'); if (!box || !t) return;
+    var a = alertCount(), i = insCount(), n = { all: a + i, alerts: a, ins: i };
+    box.classList.toggle('fn-tab-alerts', tab === 'alerts'); box.classList.toggle('fn-tab-ins', tab === 'ins');
+    Array.prototype.forEach.call(t.querySelectorAll('[data-tab]'), function (b) {
+      var k = b.getAttribute('data-tab'), c = b.querySelector('b'); b.setAttribute('aria-selected', String(k === tab));
+      if (c) { c.textContent = n[k]; c.style.display = n[k] ? '' : 'none'; }
+    });
+    var fc = m.querySelector('.fn-count'); if (fc) { fc.textContent = n.all ? n.all + ' new' : 'All caught up'; }
+  }
+  var op = window.openNotificationsPanel;
+  if (typeof op === 'function' && !op.__fn) {
+    var w = function () { try { dress(); } catch (e) { } var r = op.apply(this, arguments); try { render(); dress(); } catch (e) { } return r; };
+    w.__fn = 1; window.openNotificationsPanel = w; try { openNotificationsPanel = w; } catch (e) { }
+  }
+  setInterval(function () { var m = $('notifications-modal'); if (m && m.style.display === 'flex') { try { dress(); } catch (e) { } } }, 1200);
+  window.addEventListener('load', function () { setTimeout(function () { try { dress(); } catch (e) { } }, 600); });
+})();
+</script>
+<style id="fos-type-css">
+/* ═══ Text makeover: one type scale across Finance OS and Portfolio OS ═══
+   Debt Tracker, CC Utilisation, Holdings Register, Rough Board and Calculator are left as they are. */
+:is(#view-dashboard,#view-list,#view-analytics,#view-networth,#view-budgets,#view-insurance,#view-subscriptions,#view-notes,#view-scenario,#view-finai,#view-port-overview,#view-port-analytics,#view-port-intel,#view-port-tax,#view-port-stress) { font-variant-numeric:tabular-nums; }
+:is(#view-dashboard,#view-list,#view-analytics,#view-networth,#view-budgets,#view-insurance,#view-subscriptions,#view-notes,#view-scenario,#view-finai,#view-port-overview,#view-port-analytics,#view-port-intel,#view-port-tax,#view-port-stress) .panel-title { letter-spacing:.1em !important; line-height:1.35; flex-wrap:wrap; row-gap:4px; }
+:is(#view-dashboard,#view-list,#view-analytics,#view-networth,#view-budgets,#view-insurance,#view-subscriptions,#view-notes,#view-scenario,#view-finai,#view-port-overview,#view-port-analytics,#view-port-intel,#view-port-tax,#view-port-stress) .panel-title :is(small,em,.fos-cu) { letter-spacing:0 !important; text-transform:none; }
+:is(#view-dashboard,#view-list,#view-analytics,#view-networth,#view-budgets,#view-insurance,#view-subscriptions,#view-notes,#view-scenario,#view-finai,#view-port-overview,#view-port-analytics,#view-port-intel,#view-port-tax,#view-port-stress) td, :is(#view-dashboard,#view-list,#view-analytics,#view-networth,#view-budgets,#view-insurance,#view-subscriptions,#view-notes,#view-scenario,#view-finai,#view-port-overview,#view-port-analytics,#view-port-intel,#view-port-tax,#view-port-stress) th { font-variant-numeric:tabular-nums; }
+:is(#view-dashboard,#view-list,#view-analytics,#view-networth,#view-budgets,#view-insurance,#view-subscriptions,#view-notes,#view-scenario,#view-finai,#view-port-overview,#view-port-analytics,#view-port-intel,#view-port-tax,#view-port-stress) th { white-space:nowrap; }
+:is(#view-dashboard,#view-list,#view-analytics,#view-networth,#view-budgets,#view-insurance,#view-subscriptions,#view-notes,#view-scenario,#view-finai,#view-port-overview,#view-port-analytics,#view-port-intel,#view-port-tax,#view-port-stress) .fty-num { text-align:right !important; }
+:is(#view-dashboard,#view-list,#view-analytics,#view-networth,#view-budgets,#view-insurance,#view-subscriptions,#view-notes,#view-scenario,#view-finai,#view-port-overview,#view-port-analytics,#view-port-intel,#view-port-tax,#view-port-stress) th.fty-num > * { justify-content:flex-end; }
+/* notes and hints: one size, readable line length */
+:is(#view-dashboard,#view-list,#view-analytics,#view-networth,#view-budgets,#view-insurance,#view-subscriptions,#view-notes,#view-scenario,#view-finai,#view-port-overview,#view-port-analytics,#view-port-intel,#view-port-tax,#view-port-stress) :is(.txa-note,.tx-note,.pi-sub,.fx-note,.fx6-note,.nw-sub,.bp-sub,.scn-hint,.ana-note,.pol-hint,.fosnw-note,.insight-rec-desc,.fai-fine,.fhs-how-b) { font-size:.72rem !important; line-height:1.55 !important; max-width:92ch; }
+.fty-clamp { display:-webkit-box !important; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.fty-more { display:inline-block; margin:3px 0 0; padding:0; border:0; background:none; color:var(--brand,rgb(var(--tn-a-rgb))); font:700 .68rem/1.4 'DM Sans',system-ui,sans-serif; cursor:pointer; }
+.fty-more:hover { text-decoration:underline; }
+/* KPI cards: labels on one line where they fit, values never squeezed */
+:is(#view-dashboard,#view-list,#view-analytics,#view-networth,#view-budgets,#view-insurance,#view-subscriptions,#view-notes,#view-scenario,#view-finai,#view-port-overview,#view-port-analytics,#view-port-intel,#view-port-tax,#view-port-stress) :is(.kpi-label,.ins-kpi-label) { line-height:1.3; }
+:is(#view-dashboard,#view-list,#view-analytics,#view-networth,#view-budgets,#view-insurance,#view-subscriptions,#view-notes,#view-scenario,#view-finai,#view-port-overview,#view-port-analytics,#view-port-intel,#view-port-tax,#view-port-stress) :is(.kpi-value) { line-height:1.15; white-space:nowrap; }
+#view-port-intel .pi-kpis { grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)) !important; }
+@media (min-width:1101px) { #view-port-intel .pi-kpis { grid-template-columns:repeat(6, minmax(0, 1fr)) !important; } }
+/* No clipped names: long names wrap to a second line instead of ending in "…" */
+#view-port-overview .port-kpi-card .kpi-label { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.port-inventory-strip .inventory-pill > span:nth-child(2) { letter-spacing:.06em !important; overflow:visible !important; text-overflow:clip !important; white-space:nowrap; flex-shrink:0; }
+.fr-k { white-space:normal !important; overflow:visible !important; line-height:1.15; }
+.fr-n { white-space:normal !important; overflow:visible !important; text-overflow:clip !important; line-height:1.2; }
+.pins-main, .pins-sub { white-space:normal !important; overflow:visible !important; text-overflow:clip !important; line-height:1.25; }
+.fx-chip b { white-space:normal !important; overflow:visible !important; text-overflow:clip !important; line-height:1.2; }
+@container (max-width:380px) { .fx-split .fr-s { display:none; } .fx-split .fr-k { font-size:.44rem !important; } }
+.port-inventory-strip .inventory-pill { flex-wrap:wrap; row-gap:2px; height:auto !important; padding:8px 12px !important; }
+.port-inventory-strip .inventory-pill > span:last-child { flex-basis:100%; margin-left:14px !important; text-align:left; }
+.port-inventory-strip .inventory-pill > span:first-child, .port-inventory-strip .inventory-pill > i:first-child { flex-shrink:0; }
+#view-dashboard .frm-main .fos-cu, .fj-next, .fx7-pr .n, .txa-leg-n, .fx-chip em, .fx6-n, .fx6-n > span, .fx-pc .sb { white-space:normal !important; overflow:visible !important; text-overflow:clip !important; line-height:1.25; }
+@media (max-width:640px) { #view-scenario .scn-cmp-row { grid-template-columns:124px 1fr 66px; } #view-scenario .scn-cmp-n { display:grid !important; grid-template-columns:16px minmax(0,1fr); column-gap:7px; row-gap:1px; white-space:normal !important; overflow:visible !important; line-height:1.2; } #view-scenario .scn-cmp-n i { grid-row:span 2; align-self:center; } #view-scenario .scn-cmp-n em { grid-column:2; } }
+#view-insurance .iz-t { white-space:normal !important; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-height:1.3; }
+.txa-kpi-sub .t { white-space:normal !important; overflow:visible !important; text-overflow:clip !important; }
+</style>
+<script id="fos-type">
+(function () {
+  'use strict';
+  var SCOPE = ':is(#view-dashboard,#view-list,#view-analytics,#view-networth,#view-budgets,#view-insurance,#view-subscriptions,#view-notes,#view-scenario,#view-finai,#view-port-overview,#view-port-analytics,#view-port-intel,#view-port-tax,#view-port-stress)';
+  var IDS = SCOPE.replace(/^:is\(|\)$/g, '').split(',');
+  function activeView() { for (var i = 0; i < IDS.length; i++) { var e = document.querySelector(IDS[i]); if (e && e.offsetParent !== null) return e; } return null; }
+  var em = function (px, fs) { return px / fs; };
+
+  /* 1. uppercase labels: three sizes, one weight, one letter-spacing each */
+  function snapLabels(view) {
+    var all = view.querySelectorAll('*');
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (el.__fty || !el.firstChild) continue;
+      var own = false; for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.textContent.trim().length > 1) { own = true; break; }
+      if (!own) continue;
+      var cs = getComputedStyle(el); if (cs.textTransform !== 'uppercase') { el.__fty = 1; continue; }
+      if (el.closest('button, .chip, [class*="badge"], [class*="pill"], [class*="chip"], canvas, svg')) { el.__fty = 1; continue; }
+      var fs = parseFloat(cs.fontSize) || 12, ls = cs.letterSpacing === 'normal' ? 0 : parseFloat(cs.letterSpacing) || 0;
+      var s = el.style, isLabel = el.matches('th, .kpi-label, .ins-kpi-label, [class*="-lbl"], [class*="label"], [class*="kpi-l"]');
+      if (fs >= 11 && !isLabel) { s.setProperty('letter-spacing', '.1em', 'important'); if (parseInt(cs.fontWeight, 10) < 700) s.setProperty('font-weight', '700', 'important'); }
+      else if (fs >= 9.6 || isLabel) { s.setProperty('font-size', '.65rem', 'important'); s.setProperty('letter-spacing', '.08em', 'important'); s.setProperty('font-weight', '700', 'important'); }
+      else { if (fs >= 8.5) s.setProperty('font-size', '.58rem', 'important'); s.setProperty('letter-spacing', '.07em', 'important'); s.setProperty('font-weight', '800', 'important'); }
+      el.__fty = 1;
+    }
+  }
+
+  /* 2. tables: numeric columns right-aligned, headers follow their column */
+  var NUM = /^[\s(+\-−–~≈]*[₹$€£]?\s?[\d.,]+\s?(%|x|×|[kKLM]|Cr|L|lakh|cr|pp|pts?|\/mo|\/yr|yrs?|mo|d|days?|units?|g|gm|grams?)?\s?\)?$/;
+  function alignTables(view) {
+    var tables = view.querySelectorAll('table');
+    for (var t = 0; t < tables.length; t++) {
+      var tb = tables[t], rows = tb.querySelectorAll('tbody tr'); if (!rows.length) continue;
+      var sig = rows.length + ':' + (rows[0].cells ? rows[0].cells.length : 0) + ':' + (tb.tBodies[0] ? tb.tBodies[0].textContent.length : 0);
+      if (tb.__ftySig === sig) continue; tb.__ftySig = sig;
+      var cols = {}, n = Math.min(rows.length, 40);
+      for (var r = 0; r < n; r++) {
+        var cells = rows[r].cells; if (!cells) continue;
+        for (var c = 0; c < cells.length; c++) {
+          if (cells[c].colSpan > 1) continue;
+          var tx = (cells[c].innerText || '').replace(/\s+/g, ' ').trim(); if (!tx || /^[—–-]$/.test(tx)) continue;
+          if (cells[c].querySelector('input,select,button,textarea')) { (cols[c] = cols[c] || [0, 0, 1])[2] = 1; cols[c][1]++; cols[c].inp = 1; continue; }
+          var o = cols[c] = cols[c] || [0, 0, 0]; o[1]++; if (NUM.test(tx) || /^[+\-−]?[₹$€]?[\d.,]+\s?(%|[kL]|Cr)?\s+\S{0,12}$/.test(tx) && /\d/.test(tx.split(' ')[0])) o[0]++;
+        }
+      }
+      var head = tb.tHead ? tb.tHead.rows[tb.tHead.rows.length - 1] : null;
+      Object.keys(cols).forEach(function (c) {
+        var o = cols[c], num = !o.inp && c > 0 && o[1] > 0 && o[0] / o[1] >= 0.75;
+        for (var r = 0; r < rows.length; r++) { var cl = rows[r].cells && rows[r].cells[c]; if (cl && cl.colSpan === 1) cl.classList.toggle('fty-num', num); }
+        if (head && head.cells[c] && head.cells.length === rows[0].cells.length) head.cells[c].classList.toggle('fty-num', num);
+      });
+    }
+  }
+
+  /* 3. long notes: two lines, then "More" */
+  var NOTE = '.txa-note,.tx-note,.pi-sub,.fx-note,.fx6-note,.nw-sub,.bp-sub,.scn-hint,.ana-note,.pol-hint,.fosnw-note,.insight-rec-desc,.fai-fine,.cin-sub,.ccx-sub';
+  function clampNotes(view) {
+    var ns = view.querySelectorAll(NOTE);
+    for (var i = 0; i < ns.length; i++) {
+      var el = ns[i]; if (el.__ftyOpen) continue;
+      var len = (el.textContent || '').trim().length, nx = el.nextElementSibling, has = nx && nx.classList.contains('fty-more');
+      if (len > 150 && !el.closest('details:not([open])') && el.offsetParent !== null) {
+        el.classList.add('fty-clamp');
+        if (!has) { var b = document.createElement('button'); b.type = 'button'; b.className = 'fty-more'; b.textContent = 'More'; el.insertAdjacentElement('afterend', b); }
+      } else { el.classList.remove('fty-clamp'); if (has) nx.remove(); }
+    }
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.fty-more'); if (!b) return;
+    var el = b.previousElementSibling; if (!el) return;
+    var open = !el.__ftyOpen; el.__ftyOpen = open; el.classList.toggle('fty-clamp', !open); b.textContent = open ? 'Less' : 'More';
+  });
+
+  var busy = false, queued = 0;
+  function run() {
+    queued = 0; if (busy || document.hidden) return; var v = activeView(); if (!v) return;
+    busy = true;
+    try { snapLabels(v); } catch (e) { }
+    try { alignTables(v); } catch (e) { }
+    try { clampNotes(v); } catch (e) { }
+    busy = false;
+  }
+  function soon(ms) { if (!queued) queued = setTimeout(run, ms || 400); }
+  if (window.MutationObserver) new MutationObserver(function (m) { if (!busy) soon(500); }).observe(document.body, { childList: true, subtree: true });
+  var sv = window.switchView;
+  if (typeof sv === 'function' && !sv.__fty) { var w = function () { var r = sv.apply(this, arguments); soon(250); setTimeout(run, 1200); return r; }; w.__fty = 1; window.switchView = w; }
+  window.addEventListener('load', function () { setTimeout(run, 1500); });
+  setInterval(function () { soon(10); }, 4000);
 })();
 </script>
 </body>
