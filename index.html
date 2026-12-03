@@ -11,7 +11,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="fos-integrity" content="bdf8bb5d5e4e07185de2050c82b31653f9f94ea9155749f1a242bf2d5c9c5718">
+<meta name="fos-integrity" content="c74df031e77d1cb2ea48efbc1addb6077d0d62f9b77816a18e9e1ad9badd45db">
 <script id="fos-tamper-guard">
 /*! \u00a9 2026 MC Enterprise. Integrity check: detects a copy of this file that no longer matches the
     official release and locks it with a notice. This checks the FILE as served, not live memory --
@@ -39659,7 +39659,7 @@ body.light-mode .sc-kbd { background:#f1f5f9; color:#0f172a; border-color:rgba(1
     return S[c.id];
   }
   function loanEstimate(c, today, S) {
-    var tIso = iso(today), P = Number(c.outstandingBalance) || 0, rate = Number(c.interestRate) || 0, r = rate / 1200, emi = Number(c.monthlyEmi) || 0;
+    var tIso = iso(today), P = Number(c.outstandingBalance) || 0, rate = c.balMode === 'total' ? 0 : (Number(c.interestRate) || 0), r = rate / 1200, emi = Number(c.monthlyEmi) || 0;
     var asOfIso = asOfOf(c, S, tIso), asOf = finaiParseISO(asOfIso) || today, day = dayOf(c.dueDate) || asOf.getDate();
     var nm = c.lenderName || 'Loan', bal = P, assumed = 0, lastDue = null;
     var pays = (db || []).filter(function (t) { return t && t.type === 'Loan' && String(t.date || '').slice(0, 10) > asOfIso && String(t.date || '').slice(0, 10) <= tIso && (finaiNameMatch(t.name, nm) || finaiNameMatch(t.payee, nm)); });
@@ -39688,8 +39688,15 @@ body.light-mode .sc-kbd { background:#f1f5f9; color:#0f172a; border-color:rgba(1
     for (var k = 0; k < 600; k++) { var d = dueOn(from.getFullYear(), from.getMonth() + k, day); if (d > to) break; if (d > from) n++; }
     return n;
   }
+  function fosSchedLeft(c, from) { var day = dayOf(c.dueDate) || (finaiParseISO(c.startDate) || from).getDate(), end = finaiParseISO(c.endDate), st = finaiParseISO(c.startDate), T = Number(c.tenureMonths) || 0; if (end) return duesBetween(from, end, day); if (st && T > 0) return Math.max(0, T - duesBetween(st, from, day)); return 0; }
+  function fosBalMode(c, from) { var E = Number(c.monthlyEmi) || 0, bal = Number(c.outstandingBalance) || 0; if (!(E > 0) || !(bal > 0) || !(Number(c.interestRate) > 0)) return 'reducing'; var n = fosSchedLeft(c, from); for (var k = n - 1; k <= n + 1; k++) if (k > 0 && Math.abs(bal - E * k) <= bal * 0.015) return 'total'; return 'reducing'; }
+  function fosMonths(q) { var f = Math.floor(q); return Math.max(1, (f > 0 && q - f < 0.2) ? f : Math.ceil(q)); }
+  window.fosBalMode = fosBalMode;
   function tenureLeft(c, bal, today) {
     if (bal <= 0) return 0;
+    var mt = c.manualTenure; if (mt && mt.asOf && Number(mt.n) >= 0) { var m0 = finaiParseISO(mt.asOf) || today; return Math.max(0, Math.round(Number(mt.n)) - duesBetween(m0, today, dayOf(c.dueDate) || (finaiParseISO(c.startDate) || m0).getDate())); }
+    var E0 = Number(c.monthlyEmi) || 0, r0 = c.balMode === 'total' ? 0 : (Number(c.interestRate) || 0) / 1200;
+    if (E0 > 0) { if (r0 <= 0) return fosMonths(bal / E0); var x0 = 1 - r0 * bal / E0; if (x0 > 0) return fosMonths(-Math.log(x0) / Math.log(1 + r0)); }
     var day = dayOf(c.dueDate) || (finaiParseISO(c.startDate) || today).getDate();
     var end = finaiParseISO(c.endDate), st = finaiParseISO(c.startDate), T = Number(c.tenureMonths) || 0;
     if (end) return duesBetween(today, end, day);
@@ -39708,13 +39715,14 @@ body.light-mode .sc-kbd { background:#f1f5f9; color:#0f172a; border-color:rgba(1
       if (!c || c.status !== 'Active') return;
       if (!c.balanceAsOf) { c.balanceAsOf = S[c.id] || tIso; changed = true; }
       var emi = Number(c.monthlyEmi) || 0, bal = Number(c.outstandingBalance) || 0, asOf = finaiParseISO(c.balanceAsOf);
+      if (!c.balMode && asOf) { c.balMode = fosBalMode(c, asOf); changed = true; }
       if (emi > 0 && bal > 0 && asOf && asOf < today) {
-        var r = (Number(c.interestRate) || 0) / 1200, day = dayOf(c.dueDate) || (finaiParseISO(c.startDate) || asOf).getDate();
+        var r = c.balMode === 'total' ? 0 : (Number(c.interestRate) || 0) / 1200, day = dayOf(c.dueDate) || (finaiParseISO(c.startDate) || asOf).getDate();
         var end = finaiParseISO(c.endDate), nm = c.lenderName || 'Loan', mine = rows.filter(function (t) { return finaiNameMatch(t.name, nm) || finaiNameMatch(t.payee, nm); });
         var n = 0, lastDue = null, assumedAdd = 0;
         for (var k = 0; k < 600 && bal > 0; k++) {
           var dd = dueOn(asOf.getFullYear(), asOf.getMonth() + k, day);
-          if (dd > today || (end && dd > end)) break;
+          if (dd > today) break;
           if (dd <= asOf) continue;
           var mk = iso(dd).slice(0, 7), logged = mine.filter(function (t) { return String(t.date || '').slice(0, 7) === mk; }).reduce(function (s2, t) { return s2 + (Number(t.amount) || 0); }, 0);
           var intr = bal * r, pay = Math.min(bal + intr, Math.max(emi, logged));
@@ -55246,6 +55254,8 @@ body.light-mode .fos-fast-offer { background:#fff; color:#0f1d1a; }
      sign-in had finished loading on app open, was dropped and never pushed. Now each one waits in a small
      outbox on this device and is sent as soon as you are signed in and online. Each alert has one key, so
      two devices (or the server) making the same alert still give you one notification. */
+  var RELAY = false;                            // app-found alerts are no longer relayed to every device on app open
+  try { localStorage.removeItem('fos_push_outbox_v1'); } catch (e) { }   // nothing old waiting to go out late
   var NO_PUSH = /^(sync-fail|finai)$/;          // sync-fail is about this device only; Fin AI insights go via fosInsightPush
   var OBX = 'fos_push_outbox_v1', obxT = 0, obxBusy = false;
   function alertCat(t) {
@@ -55287,8 +55297,8 @@ body.light-mode .fos-fast-offer { background:#fff; color:#0f1d1a; }
     } finally { obxBusy = false; }
   }
   window.fosPushOutboxFlush = obxFlush;
-  window.fosInsightPush = function (key, x) {   // high-priority Fin AI insights
-    if (!x) return; serverPush('ins:' + key + ':' + (x.pmax || x.p || 0), x.title, x.what || x.why || '', 'goals', false);
+  window.fosInsightPush = function (key, x) {   // high-priority Fin AI insights: in the app only now
+    if (!x || !RELAY) return; serverPush('ins:' + key + ':' + (x.pmax || x.p || 0), x.title, x.what || x.why || '', 'goals', false);
   };
   function pushKey(id, type) {
     var m = type === 'reminder' && String(id).match(/^rem-(.+)-(\d+)$/);
@@ -55302,7 +55312,9 @@ body.light-mode .fos-fast-offer { background:#fff; color:#0f1d1a; }
       var r = base.apply(this, arguments);
       try {
         var now = notifications; var isNew = !had && now && now[0] && now[0].id === id;
-        if (isNew && !NO_PUSH.test(type || '')) serverPush(pushKey(id, type), title, message, alertCat(type), /danger|over|loss|drop/.test(type || ''));
+        // Like a normal app: an alert the app finds while you are using it stays in the app (bell + pop-up).
+        // Background pushes to your devices come only from the push server, at the moment the event happens.
+        if (isNew && RELAY && !NO_PUSH.test(type || '')) serverPush(pushKey(id, type), title, message, alertCat(type), /danger|over|loss|drop/.test(type || ''));
       } catch (e) { }
       return r;
     };
@@ -55310,7 +55322,7 @@ body.light-mode .fos-fast-offer { background:#fff; color:#0f1d1a; }
     // the push server sends it to this device too: don't also pop a second, local copy
     var lp = window.fosPushNotify;
     if (typeof lp === 'function' && !lp.__srv) {
-      var w2 = function () { if (signedIn() && typeof window.fosQueuePush === 'function') return; return lp.apply(this, arguments); };
+      var w2 = function () { if (!document.hidden || (signedIn() && typeof window.fosQueuePush === 'function')) return; return lp.apply(this, arguments); };   // never a tray banner for the app you are looking at
       w2.__srv = 1; window.fosPushNotify = w2;
     }
     if (!wrapAlerts.__t) {
@@ -55375,12 +55387,12 @@ body.light-mode .fos-fast-offer { background:#fff; color:#0f1d1a; }
       if (!go) { clear(r); return; }
       if (d > 0) {
         clear(r);
-        var ed = r.querySelector('.edit-icon, [onclick*="editFinanceEntry"]'); if (ed) setTimeout(function () { ed.click(); }, 120);
+        var ed = r.querySelector('.fxr-b.edit, .edit-icon, [onclick*="editFinanceEntry"]'); if (ed) setTimeout(function () { if (ed.__fxrRun) ed.__fxrRun(); else ed.click(); }, 120);
       } else {
         if (label) { label.remove(); label = null; }
         Array.prototype.forEach.call(r.children, function (c) { c.style.transition = 'transform .18s ease'; c.style.transform = 'translateX(-' + (innerWidth) + 'px)'; });
-        var del = r.querySelector('[onclick*="deleteItem"]');
-        setTimeout(function () { if (del) del.click(); else clear(r); }, 170);
+        var del = r.querySelector('.fxr-b.del, [onclick*="deleteItem"]');
+        setTimeout(function () { if (del && del.__fxrRun) del.__fxrRun(); else if (del) del.click(); else clear(r); }, 170);
       }
     }
     tb.addEventListener('touchend', end, { passive: true });
@@ -57131,7 +57143,7 @@ body.light-mode .finai-fc-notes.fd-check li { color:#b45309; }
         else if (bal < Ps) { P = bal; }
         else {
           var need = monthsToClear(bal, emi, r);
-          checks.push(name + ': ' + fmt(Math.round(bal)) + ' outstanding needs ' + (need ? 'about ' + need + ' more EMI' + (need === 1 ? '' : 's') : 'more than its EMI can cover') + ' of ' + fmt(Math.round(emi)) + ', but its end date leaves ' + n + '. The plan uses the balance. Check the balance, EMI or end date in Debt Tracker.');
+          checks.push(name + ': ' + fmt(Math.round(bal)) + ' outstanding needs ' + (need ? 'about ' + need + ' more EMI' + (need === 1 ? '' : 's') : 'more than its EMI can cover') + ' of ' + fmt(Math.round(emi)) + ', but ' + (c.manualTenure ? 'the months left you set show ' : 'its schedule leaves ') + n + '. The plan uses the balance. Check the balance, EMI or months left in Debt Tracker.');
         }
       } else if (emi <= 0 && n > 0) {
         emi = Math.ceil(bal / annuity(n, r)); how = 'EMI worked out from the end date';
@@ -57344,6 +57356,141 @@ body.light-mode #bulk-delete-bar .fxr-db { background:#f8fafc; border-color:#e2e
     };
     w4.__fxr = 1; window.deleteSelectedTxns = w4;
   }
+})();
+</script>
+
+<style id="fos-r12-manual-css">
+/* Debt Tracker: confirmation shown after a balance or months left is corrected by hand */
+#fos-man { position:fixed; inset:0; z-index:100050; display:flex; align-items:center; justify-content:center; padding:16px;
+  background:rgba(2,6,8,.62); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); opacity:0; transition:opacity .2s ease; }
+#fos-man.on { opacity:1; }
+#fos-man .fm-card { width:min(440px,100%); border-radius:18px; padding:22px 22px 18px; background:var(--card-bg,#0d1416); color:var(--text-main,#e8f0ef);
+  border:1px solid rgba(var(--brand-rgb,32,205,181),.28); box-shadow:0 24px 60px -18px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.03) inset;
+  transform:translateY(10px) scale(.98); transition:transform .25s cubic-bezier(.2,.8,.2,1); font-family:'DM Sans',system-ui,sans-serif; text-align:left; }
+#fos-man .fm-top > div:last-child { flex:1; min-width:0; }
+#fos-man.on .fm-card { transform:none; }
+#fos-man .fm-top { display:flex; gap:12px; align-items:flex-start; margin-bottom:12px; }
+#fos-man .fm-ic { flex:0 0 38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:.95rem;
+  color:var(--brand,rgb(var(--tn-a-rgb))); background:rgba(var(--brand-rgb,32,205,181),.13); border:1px solid rgba(var(--brand-rgb,32,205,181),.25); }
+#fos-man h3 { margin:0 0 3px; font-size:1.02rem; font-weight:700; letter-spacing:-.01em; }
+#fos-man .fm-sub { margin:0; font-size:.74rem; color:var(--text-muted,#8a9a98); font-weight:600; }
+#fos-man p.fm-body { margin:0 0 12px; font-size:.84rem; line-height:1.55; }
+#fos-man .fm-rows { margin:0 0 12px; padding:10px 12px; border-radius:12px; background:rgba(var(--brand-rgb,32,205,181),.06); border:1px solid rgba(var(--brand-rgb,32,205,181),.14); }
+#fos-man .fm-row { display:flex; justify-content:space-between; gap:12px; font-size:.8rem; padding:3px 0; }
+#fos-man .fm-row span { color:var(--text-muted,#8a9a98); font-weight:600; }
+#fos-man .fm-row b { font-family:'DM Mono',monospace; font-weight:600; text-align:right; }
+#fos-man .fm-row s { opacity:.55; margin-right:6px; font-weight:400; }
+#fos-man .fm-note { margin:0 0 14px; font-size:.72rem; line-height:1.5; color:var(--text-muted,#8a9a98); }
+#fos-man .fm-ok { width:100%; height:40px; border:0; border-radius:11px; cursor:pointer; font-weight:700; font-size:.84rem; color:#04110f;
+  background:linear-gradient(135deg, var(--brand,rgb(var(--tn-a-rgb))), color-mix(in srgb, var(--brand,rgb(var(--tn-a-rgb))) 70%, #fff)); }
+#fos-man .fm-ok:focus { outline:none; box-shadow:none; }
+#fos-man .fm-ok:focus-visible { outline:2px solid rgba(var(--brand-rgb,32,205,181),.45); outline-offset:2px; }
+body.light-mode #fos-man { background:rgba(15,23,30,.35); }
+body.light-mode #fos-man .fm-card { background:#fff; color:#10201e; box-shadow:0 24px 60px -20px rgba(15,23,30,.35); }
+@media (prefers-reduced-motion: reduce) { #fos-man, #fos-man .fm-card { transition:none; } }
+</style>
+<script id="fos-r12-manual">
+/* Debt Tracker: a balance or months left typed in by hand overrides the automatic figure. The balance becomes the
+   new starting point from today; the months left are kept as entered and count down one per EMI date from today. */
+(function () {
+  function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function val(id) { var e = document.getElementById(id); return e ? e.value : ''; }
+  function num(id) { return Number(val(id)) || 0; }
+  function money(v) { try { return fmt(Math.round(v)); } catch (e) { return '₹' + Math.round(v).toLocaleString('en-IN'); } }
+  function months(n) { n = Math.round(Number(n) || 0); return n + ' month' + (n === 1 ? '' : 's'); }
+  function nice(iso) { try { var d = finaiParseISO(iso); return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return iso; } }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function persist() {
+    try { localStorage.setItem('fos_credit_v1', JSON.stringify(creditDb)); } catch (e) { }
+    if (typeof scheduleSave === 'function') { try { scheduleSave(); } catch (e) { } }
+  }
+  function rerender() {
+    try { if (typeof activeView !== 'undefined' && activeView === 'credit' && typeof renderCreditTracker === 'function') renderCreditTracker(); else if (typeof activeView !== 'undefined' && activeView === 'dashboard' && typeof renderDashboard === 'function') renderDashboard(); } catch (e) { }
+  }
+  function show(c, info) {
+    var old = document.getElementById('fos-man'); if (old) old.remove();
+    var rows = '';
+    if (info.bal) rows += '<div class="fm-row"><span>Outstanding balance</span><b>' + (info.bal.from != null ? '<s>' + money(info.bal.from) + '</s>' : '') + money(info.bal.to) + '</b></div>';
+    if (info.ten) rows += '<div class="fm-row"><span>Months remaining</span><b>' + (info.ten.from ? '<s>' + info.ten.from + '</s>' : '') + months(info.ten.to) + '</b></div>';
+    rows += '<div class="fm-row"><span>Effective from</span><b>' + esc(nice(info.asOf)) + '</b></div>';
+    var what = info.bal && info.ten ? 'outstanding balance and remaining tenure' : info.bal ? 'outstanding balance' : 'remaining tenure';
+    var el = document.createElement('div'); el.id = 'fos-man'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'fos-man-h');
+    el.innerHTML = '<div class="fm-card"><div class="fm-top"><div class="fm-ic"><i class="fas fa-pen-to-square"></i></div><div><h3 id="fos-man-h">Manual update applied</h3><p class="fm-sub">' + esc(c.lenderName || 'Loan') + '</p></div></div>' +
+      '<p class="fm-body">The ' + what + ' for this loan ' + (info.bal && info.ten ? 'have' : 'has') + ' been updated manually. Your figures now take precedence over the automatic calculation, and all future calculations will resume from these values.</p>' +
+      '<div class="fm-rows">' + rows + '</div>' +
+      '<p class="fm-note">From the next due date onwards, each EMI will be deducted automatically' + (info.ten ? ' and the remaining tenure will reduce by one month' : '') + '. You can revise these figures at any time by editing the loan.</p>' +
+      '<button type="button" class="fm-ok">Understood</button></div>';
+    function close() { el.classList.remove('on'); document.removeEventListener('keydown', key, true); setTimeout(function () { el.remove(); }, 220); }
+    function key(e) { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); close(); } }
+    el.addEventListener('click', function (e) { if (e.target === el || e.target.closest('.fm-ok')) close(); });
+    document.addEventListener('keydown', key, true);
+    document.body.appendChild(el);
+    requestAnimationFrame(function () { el.classList.add('on'); var b = el.querySelector('.fm-ok'); if (b) b.focus(); });
+  }
+  window.fosShowManualNotice = show;
+
+  function boot() {
+    var orig = window.saveCreditEntry; if (typeof orig !== 'function' || orig.__man) return;
+    var w = function () {
+      var id = typeof editingCreditId !== 'undefined' ? editingCreditId : null, prev = null;
+      try { if (id) { var p = creditDb.find(function (x) { return x.id === id; }); if (p) prev = JSON.parse(JSON.stringify(p)); } } catch (e) { }
+      var before = (creditDb || []).length;
+      var f = { bal: num('cr-outstanding'), bt: Math.max(0, Math.round(num('cr-bal-tenure'))), emi: num('cr-emi'), rate: num('cr-interest'), end: val('cr-enddate'), start: val('cr-startdate'), T: num('cr-tenure'), due: String(val('cr-duedate')).trim() };
+      var r = orig.apply(this, arguments);
+      try {
+        var m = document.getElementById('credit-modal'); if (m && m.style.display !== 'none') return r;   // not saved (e.g. no lender name)
+        var c = id ? creditDb.find(function (x) { return x.id === id; }) : (creditDb.length > before ? creditDb[creditDb.length - 1] : null);
+        if (!c) return r;
+        var t = today(), info = { asOf: t };
+        var sched = !prev || prev.endDate !== f.end || prev.startDate !== f.start || Number(prev.tenureMonths || 0) !== f.T || Number(prev.monthlyEmi || 0) !== f.emi || Number(prev.interestRate || 0) !== f.rate || String(prev.dueDate || '').trim() !== f.due;
+        var balChanged = !!prev && Math.round(Number(prev.outstandingBalance) || 0) !== Math.round(f.bal);
+        var btChanged = !!prev && Math.round(Number(prev.balanceTenure) || 0) !== f.bt;
+        if (balChanged && f.bal > 0) { c.outstandingBalance = f.bal; c.balanceAsOf = t; c.manualBalance = { v: f.bal, asOf: t }; info.bal = { from: Number(prev.outstandingBalance) || 0, to: f.bal }; }
+        if (balChanged || sched) delete c.balMode;                       // work out again whether the balance includes interest
+        if ((btChanged || !prev) && f.bt > 0) { c.manualTenure = { n: f.bt, asOf: t }; c.balanceTenure = f.bt; if (prev) info.ten = { from: Math.round(Number(prev.balanceTenure) || 0), to: f.bt }; }
+        else if (btChanged && f.bt === 0) delete c.manualTenure;           // field cleared: back to automatic
+        else if (sched && prev && !btChanged) delete c.manualTenure;        // schedule changed: months left follow it again
+        if (window.fosLoanRoll) { try { fosLoanRoll(); } catch (e) { } }
+        if (info.bal) info.bal.to = Number(c.outstandingBalance) || info.bal.to;
+        if (info.ten) info.ten.to = Number(c.balanceTenure) || info.ten.to;
+        persist(); rerender();
+        if (info.bal || info.ten) show(c, info);
+      } catch (e) { console.error('Manual loan update:', e); }
+      return r;
+    };
+    w.__man = 1; window.saveCreditEntry = w;
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+
+<script id="fos-r12-push">
+/* Notifications behave like a normal app:
+   - The device you are using shows a new alert inside the app (bell, pop-up, sound), not as a tray banner.
+     The service worker (sw.js v12) hands a push to the open app instead of showing a banner.
+   - Opening the app clears its banners from this device's notification tray, as they are now in the bell.
+   - Background pushes come only from the push server, at the time the event happens. */
+(function () {
+  var CAT = { spending: ['fa-receipt', '#f87171'], daily: ['fa-sun', '#38bdf8'], bills: ['fa-file-invoice', '#fbbf24'], budget: ['fa-wallet', '#f59e0b'],
+    portfolio: ['fa-chart-line', '#a78bfa'], goals: ['fa-bullseye', '#34d399'], sync: ['fa-cloud', '#38bdf8'], reminders: ['fa-bell', '#38bdf8'], security: ['fa-shield-halved', '#f87171'], test: ['fa-bell', __fT('#20cdb5')] };
+  function gate() { try { return typeof fosAppGateOpen === 'function' ? fosAppGateOpen() : true; } catch (e) { return true; } }
+  function clearTray() {
+    if (document.hidden || !gate() || !('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.getRegistration().then(function (r) {
+      if (r && r.getNotifications) return r.getNotifications().then(function (l) { l.forEach(function (n) { try { n.close(); } catch (e) { } }); });
+    }).catch(function () { });
+  }
+  function inApp(d) {
+    if (!d || !d.title) return;
+    var c = CAT[d.category] || ['fa-bell', __fT('#20cdb5')];
+    try { addNotification('srv-' + String(d.tag || d.title).slice(0, 80), c[0], c[1], d.title, d.body || '', 'server-' + (d.category || 'alert')); } catch (e) { }
+  }
+  try {
+    navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.type === 'push-inapp') inApp(e.data.push); });
+  } catch (e) { }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(clearTray, 1200); });
+  window.addEventListener('focus', function () { setTimeout(clearTray, 1200); });
+  var tries = 0, t = setInterval(function () { if (gate() || ++tries > 60) { clearInterval(t); setTimeout(clearTray, 1500); } }, 1000);
 })();
 </script>
 </body>
