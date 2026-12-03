@@ -11,7 +11,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="fos-integrity" content="8b42b9e8dc2b51c9ecbf82cfafea1f9ae0dac158d9657dded8ec7b2804fcf108">
+<meta name="fos-integrity" content="bdf8bb5d5e4e07185de2050c82b31653f9f94ea9155749f1a242bf2d5c9c5718">
 <script id="fos-tamper-guard">
 /*! \u00a9 2026 MC Enterprise. Integrity check: detects a copy of this file that no longer matches the
     official release and locks it with a notice. This checks the FILE as served, not live memory --
@@ -528,11 +528,14 @@ function fosBrandRgba(a){return 'rgba('+fosBrandRgb()+','+a+')';}
           var chart = c.__fosLazyChart; c.__fosLazyChart = null;
           if (chart) requestAnimationFrame(function () { reveal(chart, c); });
         });
-      }, { rootMargin: '0px 0px -40px 0px' });
+      }, { rootMargin: '0px 0px 80px 0px' });
       cv.__fosLazyChart = ch; io.observe(cv);
     } catch (e) { reveal(ch, cv); }
   }
+  var building = false;
   class FosChart extends Base {
+    /* a chart waiting below the fold is not painted at all until it scrolls into view (it used to be painted twice) */
+    draw() { if (this.__fosLazy || (building && !this.__fosBuilt)) return; return super.draw(); }
     constructor(item, cfg) {
       var cv = canvasOf(item), lazy = null;
       try {
@@ -544,7 +547,9 @@ function fosBrandRgba(a){return 'rgba('+fosBrandRgb()+','+a+')';}
           }
         }
       } catch (e) { lazy = null; }
-      super(item, cfg);
+      building = !!(lazy && cv);
+      try { super(item, cfg); } finally { building = false; }
+      this.__fosBuilt = 1;
       if (lazy && cv) { this.__fosLazy = lazy; watch(this, cv); }
     }
   }
@@ -18037,7 +18042,7 @@ function localMonthKey(d) { d = d || new Date(); return d.getFullYear() + '-' + 
 // Budgets are MONTHLY limits on Expense rows. Compare like with like:
 // spent = Expense rows for the category; limit = monthly limit x months spanned by the data in scope.
 function budgetSpent(data, cat) {
-  return (data || []).filter(x => x && x.type === 'Expense' && (x.sub === cat || x.name === cat)).reduce((a, b) => a + _amt(b.amount), 0);
+  return (data || []).filter(x => x && x.type === 'Expense' && x.sub === cat).reduce((a, b) => a + _amt(b.amount), 0);
 }
 function budgetMonthsInScope(data) {
   const keys = (data || []).map(r => String((r && r.date) || '').slice(0, 7)).filter(k => /^\d{4}-\d{2}$/.test(k)).sort();
@@ -37203,7 +37208,7 @@ body.light-mode .fr-tick.major { stroke:rgba(15,23,42,.34); }
     var months = Math.max(1, calMonths(range)), raw = inR.map(function (e) { return e.r; });
     return cats.map(function (cat) {
       var limit = Number(b[cat]) * months;
-      var spent = (typeof budgetSpent === 'function') ? budgetSpent(raw, cat) : raw.filter(function (x) { return x.sub === cat || x.name === cat; }).reduce(function (s, x) { return s + Number(x.amount || 0); }, 0);
+      var spent = (typeof budgetSpent === 'function') ? budgetSpent(raw, cat) : raw.filter(function (x) { return x.sub === cat; }).reduce(function (s, x) { return s + Number(x.amount || 0); }, 0);
       return { cat: cat, monthly: Number(b[cat]), limit: limit, spent: spent, pct: limit > 0 ? spent / limit * 100 : 0, months: months };
     }).sort(function (a, b2) { return b2.pct - a.pct; });
   }
@@ -56345,20 +56350,24 @@ body.light-mode #settings-right-toast { background:#fff !important; border-color
 
   /* 1. uppercase labels: three sizes, one weight, one letter-spacing each */
   function snapLabels(view) {
-    var all = view.querySelectorAll('*');
+    // read everything first, then write: writing a style between reads made the browser
+    // redo the whole page's styles once per label, which was the biggest delay when opening a page
+    var all = view.querySelectorAll('*'), todo = [];
     for (var i = 0; i < all.length; i++) {
       var el = all[i];
       if (el.__fty || !el.firstChild) continue;
       var own = false; for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.textContent.trim().length > 1) { own = true; break; }
       if (!own) continue;
-      var cs = getComputedStyle(el); if (cs.textTransform !== 'uppercase') { el.__fty = 1; continue; }
-      if (el.closest('button, .chip, [class*="badge"], [class*="pill"], [class*="chip"], canvas, svg')) { el.__fty = 1; continue; }
-      var fs = parseFloat(cs.fontSize) || 12, ls = cs.letterSpacing === 'normal' ? 0 : parseFloat(cs.letterSpacing) || 0;
-      var s = el.style, isLabel = el.matches('th, .kpi-label, .ins-kpi-label, [class*="-lbl"], [class*="label"], [class*="kpi-l"]');
-      if (fs >= 11 && !isLabel) { s.setProperty('letter-spacing', '.1em', 'important'); if (parseInt(cs.fontWeight, 10) < 700) s.setProperty('font-weight', '700', 'important'); }
+      var cs = getComputedStyle(el); el.__fty = 1;
+      if (cs.textTransform !== 'uppercase') continue;
+      if (el.closest('button, .chip, [class*="badge"], [class*="pill"], [class*="chip"], canvas, svg')) continue;
+      todo.push([el, parseFloat(cs.fontSize) || 12, parseInt(cs.fontWeight, 10) || 400, el.matches('th, .kpi-label, .ins-kpi-label, [class*="-lbl"], [class*="label"], [class*="kpi-l"]')]);
+    }
+    for (var j = 0; j < todo.length; j++) {
+      var t = todo[j], s = t[0].style, fs = t[1], isLabel = t[3];
+      if (fs >= 11 && !isLabel) { s.setProperty('letter-spacing', '.1em', 'important'); if (t[2] < 700) s.setProperty('font-weight', '700', 'important'); }
       else if (fs >= 9.6 || isLabel) { s.setProperty('font-size', '.65rem', 'important'); s.setProperty('letter-spacing', '.08em', 'important'); s.setProperty('font-weight', '700', 'important'); }
       else { if (fs >= 8.5) s.setProperty('font-size', '.58rem', 'important'); s.setProperty('letter-spacing', '.07em', 'important'); s.setProperty('font-weight', '800', 'important'); }
-      el.__fty = 1;
     }
   }
 
@@ -56375,7 +56384,7 @@ body.light-mode #settings-right-toast { background:#fff !important; border-color
         var cells = rows[r].cells; if (!cells) continue;
         for (var c = 0; c < cells.length; c++) {
           if (cells[c].colSpan > 1) continue;
-          var tx = (cells[c].innerText || '').replace(/\s+/g, ' ').trim(); if (!tx || /^[—–-]$/.test(tx)) continue;
+          var tx = (cells[c].textContent || '').replace(/\s+/g, ' ').trim(); if (!tx || /^[—–-]$/.test(tx)) continue;
           if (cells[c].querySelector('input,select,button,textarea')) { (cols[c] = cols[c] || [0, 0, 1])[2] = 1; cols[c][1]++; cols[c].inp = 1; continue; }
           var o = cols[c] = cols[c] || [0, 0, 0]; o[1]++; if (NUM.test(tx) || /^[+\-−]?[₹$€]?[\d.,]+\s?(%|[kL]|Cr)?\s+\S{0,12}$/.test(tx) && /\d/.test(tx.split(' ')[0])) o[0]++;
         }
@@ -56392,11 +56401,12 @@ body.light-mode #settings-right-toast { background:#fff !important; border-color
   /* 3. long notes: two lines, then "More" */
   var NOTE = '.txa-note,.tx-note,.pi-sub,.fx-note,.fx6-note,.nw-sub,.bp-sub,.scn-hint,.ana-note,.pol-hint,.fosnw-note,.insight-rec-desc,.fai-fine,.cin-sub,.ccx-sub';
   function clampNotes(view) {
-    var ns = view.querySelectorAll(NOTE);
+    var ns = view.querySelectorAll(NOTE), shown = [];
+    for (var k = 0; k < ns.length; k++) shown.push(ns[k].offsetParent !== null);   // one layout read for all, before any change
     for (var i = 0; i < ns.length; i++) {
       var el = ns[i]; if (el.__ftyOpen) continue;
       var len = (el.textContent || '').trim().length, nx = el.nextElementSibling, has = nx && nx.classList.contains('fty-more');
-      if (len > 150 && !el.closest('details:not([open])') && el.offsetParent !== null) {
+      if (len > 150 && !el.closest('details:not([open])') && shown[i]) {
         el.classList.add('fty-clamp');
         if (!has) { var b = document.createElement('button'); b.type = 'button'; b.className = 'fty-more'; b.textContent = 'More'; el.insertAdjacentElement('afterend', b); }
       } else { el.classList.remove('fty-clamp'); if (has) nx.remove(); }
@@ -56412,10 +56422,11 @@ body.light-mode #settings-right-toast { background:#fff !important; border-color
   function run() {
     queued = 0; if (busy || document.hidden) return; var v = activeView(); if (!v) return;
     busy = true;
-    try { snapLabels(v); } catch (e) { }
-    try { alignTables(v); } catch (e) { }
-    try { clampNotes(v); } catch (e) { }
-    busy = false;
+    var steps = [snapLabels, alignTables, clampNotes], idle = window.requestIdleCallback || function (f) { return setTimeout(f, 16); };
+    (function next() {
+      var f = steps.shift(); if (!f) { busy = false; return; }
+      idle(function () { try { f(v); } catch (e) { } next(); }, { timeout: 700 });
+    })();
   }
   function soon(ms) { if (!queued) queued = setTimeout(run, ms || 400); }
   if (window.MutationObserver) new MutationObserver(function (m) { if (!busy) soon(500); }).observe(document.body, { childList: true, subtree: true });
@@ -56827,7 +56838,7 @@ html.fos-boot #view-dashboard .kpi-value *, .fos-pending .kpi-value * { visibili
   var brandKey = '', brandVal = '32,205,181';
   window.fosBrandRgb = function () {
     try {
-      var b = document.body, k = (b ? b.className : '') + '|' + H.className + '|' + (H.getAttribute('style') || '') + '|' + (H.getAttribute('data-tone-d') || '') + '|' + (H.getAttribute('data-tone-l') || '');
+      var b = document.body, k = (b && b.classList.contains('light-mode') ? 'l' : 'd') + '|' + (H.getAttribute('data-tone-d') || '') + '|' + (H.getAttribute('data-tone-l') || '');
       if (k !== brandKey) { brandKey = k; var v = getComputedStyle(document.body).getPropertyValue('--brand-rgb'); brandVal = (v && v.trim()) || '32,205,181'; }
       return brandVal;
     } catch (e) { return '32,205,181'; }
@@ -56854,7 +56865,7 @@ html.fos-boot #view-dashboard .kpi-value *, .fos-pending .kpi-value * { visibili
   /* page switch: paint the page first, then draw it; skip the redraw if nothing changed since the last visit */
   var RENDER = { dashboard: 'renderDashboard', analytics: 'renderAnalytics', networth: 'renderNetWorth', 'port-overview': 'renderPortOverview', 'port-analytics': 'renderPortAnalytics', 'port-intel': 'renderPortIntel', 'port-tax': 'renderPortTax', 'port-stress': 'renderPortStress' };
   var VIEW_EL = { dashboard: 'view-dashboard', analytics: 'view-analytics', networth: 'view-networth', 'port-overview': 'view-port-overview', 'port-analytics': 'view-port-analytics', 'port-intel': 'view-port-intel', 'port-tax': 'view-port-tax', 'port-stress': 'view-port-stress' };
-  var done = {}, MAX_AGE = 60000;
+  var done = {}, MAX_AGE = 600000;
   window.__fosSpeedInfo = function () { return { ver: ver, done: JSON.parse(JSON.stringify(done)) }; };
   function today() { var d = new Date(); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); }
   function fresh(v) { var r = done[v]; return !!(r && r.ver === ver && r.day === today() && Date.now() - r.t < MAX_AGE); }
@@ -57019,6 +57030,320 @@ html.fos-boot #view-dashboard .kpi-value *, .fos-pending .kpi-value * { visibili
     window.addEventListener('focus', function () { setTimeout(follow, 800); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+<style id="fos-r12-css">
+/* CC Utilisation: the Credit Card Knowledge panel takes the colour of the card you pick */
+#ccx-tips.ccx-tinted { background:
+    radial-gradient(120% 80% at 100% 0%, rgba(var(--ccx-card-rgb),.22), transparent 60%),
+    radial-gradient(90% 70% at 0% 100%, rgba(var(--ccx-card-rgb),.12), transparent 60%),
+    var(--ccx-tip-bg) !important;
+  border-color:rgba(var(--ccx-card-rgb),.32) !important; transition:border-color .5s ease; }
+#ccx-tips.ccx-tinted::before { background-image:linear-gradient(rgba(var(--ccx-card-rgb),.07) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--ccx-card-rgb),.07) 1px, transparent 1px) !important; }
+#ccx-tips.ccx-tinted .ccx-tips-badge { background:rgba(var(--ccx-card-lt-rgb),.18) !important; color:rgb(var(--ccx-card-lt-rgb)) !important; }
+#ccx-tips.ccx-tinted .ccx-tips-meta #ccx-tip-topic { color:rgb(var(--ccx-card-lt-rgb)) !important; }
+#ccx-tips.ccx-tinted .ccx-tip-prog i { background:rgb(var(--ccx-card-lt-rgb)) !important; }
+#ccx-tips.ccx-swap { animation:ccxTint .6s ease; }
+@keyframes ccxTint { 0% { box-shadow:0 0 0 0 rgba(var(--ccx-card-rgb),.0); } 35% { box-shadow:0 0 0 3px rgba(var(--ccx-card-rgb),.35), 0 0 34px rgba(var(--ccx-card-rgb),.25); } 100% { box-shadow:0 0 0 0 rgba(var(--ccx-card-rgb),0); } }
+@media (prefers-reduced-motion:reduce) { #ccx-tips.ccx-swap { animation:none; } }
+</style>
+<script id="fos-r12-cc">
+/* The card you tap in Card management (or pick on a phone) recolours the Credit Card Knowledge panel and
+   its spinning-card animation in that card's bank colour. Picking a bank in the Add card form still does the same. */
+(function () {
+  function rgb(h) { h = String(h || '').replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&'); var n = parseInt(h, 16); return isNaN(n) ? null : [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  function lift(a) { var l = (a[0] * 299 + a[1] * 587 + a[2] * 114) / 1000; if (l >= 150) return a; var t = Math.min(.6, (150 - l) / 200); return a.map(function (v) { return Math.round(v + (255 - v) * t); }); }
+  function colourOf(id) {
+    try {
+      var c = (ccCards || []).filter(function (x) { return x.id === id; })[0]; if (!c) return '';
+      var b = (typeof CC_BANK_DIRECTORY !== 'undefined' ? CC_BANK_DIRECTORY : []).filter(function (x) { return x.id === c.bankId; })[0];
+      return (b && b.color) || c.bankColor || '';
+    } catch (e) { return ''; }
+  }
+  var last = '';
+  function paint(hex, anim) {
+    var a = rgb(hex), el = document.getElementById('ccx-tips'); if (!a || !el) return;
+    var lt = lift(a);
+    el.style.setProperty('--ccx-card-rgb', a.join(','));
+    el.style.setProperty('--ccx-card-lt-rgb', lt.join(','));
+    el.classList.add('ccx-tinted');
+    // the canvas animation draws the card in this colour; a very dark bank colour is lifted a little so it stays visible
+    try { if (window.ccxCardFx) ccxCardFx.color('#' + a.map(function (v) { return (v < 16 ? '0' : '') + v.toString(16); }).join('')); } catch (e) { }
+    if (anim && hex !== last) { el.classList.remove('ccx-swap'); void el.offsetWidth; el.classList.add('ccx-swap'); }
+    last = hex;
+  }
+  function current() { try { return typeof ccActiveId !== 'undefined' ? ccActiveId : null; } catch (e) { return null; } }
+  function wrap() {
+    var f = window.setActiveCCCard;
+    if (typeof f === 'function' && !f.__r12) {
+      var w = function (id) { var r = f.apply(this, arguments); paint(colourOf(id), true); return r; };
+      w.__r12 = 1; window.setActiveCCCard = w;
+    }
+    var rc = window.renderCCCards;
+    if (typeof rc === 'function' && !rc.__r12) {
+      var w2 = function () { var r = rc.apply(this, arguments); var id = current(); if (id != null) paint(colourOf(id), false); return r; };
+      w2.__r12 = 1; window.renderCCCards = w2;
+    }
+    var sb = window.selectCCBank;
+    if (typeof sb === 'function' && !sb.__r12) {
+      var w3 = function (id) { var r = sb.apply(this, arguments); try { var b = CC_BANK_DIRECTORY.filter(function (x) { return x.id === id; })[0]; if (b) paint(b.color, true); } catch (e) { } return r; };
+      w3.__r12 = 1; window.selectCCBank = w3;
+    }
+  }
+  wrap(); window.addEventListener('load', function () { setTimeout(function () { wrap(); var id = current(); if (id != null) paint(colourOf(id), false); }, 300); });
+  // the bank picked in the Add card form wins while the form is in use; when the form closes, the selected card's colour returns
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('.ccx-tile, .cc-stack-card')) { var el = e.target.closest('.ccx-tile, .cc-stack-card'); var id = Number(el.dataset.id); if (id && id === current()) paint(colourOf(id), true); }
+  }, true);
+})();
+</script>
+<style id="fos-r12-debt-css">
+.finai-debt-table td.fd-left { white-space:nowrap; }
+.finai-debt-table td.fd-left small { display:block; font-family:'DM Sans',system-ui,sans-serif; font-size:.62rem; color:var(--text-muted); font-weight:600; }
+.finai-debt-table td em.fd-how { display:block; font-style:normal; font-family:'DM Sans',system-ui,sans-serif; font-size:.6rem; color:var(--text-muted); font-weight:600; }
+.finai-fc-notes.fd-check li { color:#fbbf24; }
+body.light-mode .finai-fc-notes.fd-check li { color:#b45309; }
+</style>
+<script id="fos-r12-debt">
+/* Debt Command Center: the plan starts from each loan's balance as of today (the Debt Tracker rolls it forward
+   every EMI date) and follows the remaining tenure from its end date or start date + tenure.
+   - A balance that equals "EMIs left × EMI" already includes the future interest, so interest is not added again.
+   - A loan with no EMI but an end date pays its balance off evenly (with its interest rate) by that date.
+   - A loan with neither an EMI nor an end date has no schedule, so it is listed but left out of the plan.
+   - When the balance and the schedule disagree by a lot, the plan follows the balance and says which loan to check. */
+(function () {
+  function annuity(n, r) { return r > 0 ? (1 - Math.pow(1 + r, -n)) / r : n; }
+  function monthsToClear(bal, emi, r) { if (emi <= 0) return null; if (r <= 0) return Math.ceil(bal / emi); var x = 1 - r * bal / emi; return x > 0 ? Math.ceil(-Math.log(x) / Math.log(1 + r) - 1e-9) : null; }
+  var skipped = [], checks = [];
+  window.finaiDebtLoans = function () {
+    try { if (window.fosLoanRoll) fosLoanRoll(); } catch (e) { }
+    skipped = []; checks = [];
+    var out = [];
+    (typeof creditDb !== 'undefined' && creditDb ? creditDb : []).forEach(function (c) {
+      var bal = Number(c && c.outstandingBalance) || 0;
+      if (!c || c.status !== 'Active' || bal <= 0) return;
+      var name = c.lenderName || 'Loan', rate = Number(c.interestRate) || 0, r = rate / 1200, emi = Number(c.monthlyEmi) || 0;
+      var n = Math.max(0, Math.round(Number(c.balanceTenure) || 0)), how = '', P = bal;
+      if (emi > 0 && n > 0) {
+        var Ps = emi * annuity(n, r), tot = emi * n;
+        if (r > 0 && Math.abs(bal - tot) <= tot * 0.015) { P = Ps; how = 'balance includes interest'; }
+        else if (Math.abs(bal - Ps) <= Ps * 0.15 || Math.abs(bal - tot) <= tot * 0.15) { P = Math.min(bal, Ps); how = bal > Ps + 1 ? 'follows the schedule' : ''; }
+        else if (bal < Ps) { P = bal; }
+        else {
+          var need = monthsToClear(bal, emi, r);
+          checks.push(name + ': ' + fmt(Math.round(bal)) + ' outstanding needs ' + (need ? 'about ' + need + ' more EMI' + (need === 1 ? '' : 's') : 'more than its EMI can cover') + ' of ' + fmt(Math.round(emi)) + ', but its end date leaves ' + n + '. The plan uses the balance. Check the balance, EMI or end date in Debt Tracker.');
+        }
+      } else if (emi <= 0 && n > 0) {
+        emi = Math.ceil(bal / annuity(n, r)); how = 'EMI worked out from the end date';
+      } else if (emi <= 0) {
+        skipped.push(name); return;
+      }
+      var left = monthsToClear(P, emi, r);
+      out.push({ name: name, bal: Math.round(P), rate: rate, emi: Math.round(emi), left: left, tenure: n || null, how: how, shown: Math.round(bal) });
+    });
+    return out;
+  };
+  var orig = window.finaiRenderDebt;
+  if (typeof orig !== 'function') return;
+  window.finaiRenderDebt = function () {
+    var r = orig.apply(this, arguments);
+    try {
+      var box = document.getElementById('finai-debt-panel'), p = finaiDebtPlan(finaiDebtExtra); if (!box || !p) return r;
+      var t = box.querySelector('.finai-debt-table'); if (!t) return r;
+      var hr = t.querySelector('thead tr'); if (hr && !hr.querySelector('.fd-left-h')) hr.insertAdjacentHTML('beforeend', '<th class="fd-left-h">Left</th>');
+      var rows = t.querySelectorAll('tbody tr');
+      p.rows.forEach(function (l, i) {
+        var tr = rows[i]; if (!tr) return;
+        var tds = tr.children;
+        if (l.shown && l.shown !== l.bal && tds[3]) tds[3].innerHTML = fmt(l.shown) + '<em class="fd-how">' + (l.how === 'balance includes interest' ? 'principal ' + fmt(l.bal) : l.how === 'follows the schedule' ? 'by schedule ' + fmt(l.bal) : '') + '</em>';
+        if (l.how === 'EMI worked out from the end date' && tds[4]) tds[4].innerHTML = fmt(l.emi) + '<em class="fd-how">from end date</em>';
+        var m = l.left;
+        tr.insertAdjacentHTML('beforeend', '<td class="fd-left">' + (m == null ? '—' : finaiYears(m)) + (m != null ? '<small>clears ' + finaiMonthsLabel(m) + '</small>' : '') + '</td>');
+      });
+      var notes = [];
+      if (skipped.length) notes.push('<li>' + skipped.map(finaiEscapeHtml).join(', ') + (skipped.length > 1 ? ' have' : ' has') + ' no EMI and no end date, so ' + (skipped.length > 1 ? 'they are' : 'it is') + ' left out of the plan. Add an EMI or end date in Debt Tracker to include ' + (skipped.length > 1 ? 'them' : 'it') + '.</li>');
+      notes.push('<li>Balances are as of today: each EMI date that passes takes that month’s EMI off, and the months left count down with it.</li>');
+      var old = box.querySelector('.finai-fc-notes'); if (old) old.remove();
+      box.insertAdjacentHTML('beforeend', '<ul class="finai-fc-notes">' + notes.join('') + '</ul>' + (checks.length ? '<ul class="finai-fc-notes fd-check">' + checks.map(function (c) { return '<li>' + finaiEscapeHtml(c) + '</li>'; }).join('') + '</ul>' : ''));
+    } catch (e) { console.error('Debt plan:', e); }
+    return r;
+  };
+})();
+</script>
+<style id="fos-r12-rowact-css">
+/* ═══ Table row actions: one glass capsule per row ═══
+   Edit glows and opens the editor. Delete asks once in place ("Delete?" with a 3-second ring), then the row
+   dissolves and Undo appears. Selected rows light up and a floating command dock shows the count and total. */
+.fxr-act { display:inline-flex; align-items:center; gap:2px; padding:3px; border-radius:12px; vertical-align:middle;
+  background:linear-gradient(135deg, rgba(var(--brand-rgb),.08), rgba(255,255,255,.02)); border:1px solid rgba(var(--brand-rgb),.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05); opacity:.55; transform:translateX(4px); transition:opacity .2s ease, transform .25s cubic-bezier(.2,.8,.2,1), border-color .2s, box-shadow .2s; }
+tr:hover .fxr-act, tr:focus-within .fxr-act, tr.fxr-sel .fxr-act, .fxr-act.armed { opacity:1; transform:none; border-color:rgba(var(--brand-rgb),.3); box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 6px 18px -8px rgba(var(--brand-rgb),.55); }
+@media (hover:none) { .fxr-act { opacity:1; transform:none; } }
+.fxr-b { --c:var(--brand,#20CDB5); position:relative; width:30px; height:30px; border:0; border-radius:9px; padding:0; margin:0; background:transparent; color:color-mix(in srgb, var(--c) 78%, var(--text-main));
+  display:inline-flex; align-items:center; justify-content:center; cursor:pointer; font-size:.74rem; overflow:visible; isolation:isolate;
+  transition:background .18s ease, color .18s ease, transform .15s ease, box-shadow .2s ease; }
+.fxr-b i { pointer-events:none; position:relative; z-index:1; margin:0 !important; font-size:inherit !important; color:inherit !important; cursor:inherit !important; }
+.fxr-b::before { content:''; position:absolute; inset:0; border-radius:inherit; background:radial-gradient(circle at var(--mx,50%) var(--my,50%), color-mix(in srgb, var(--c) 38%, transparent), transparent 70%); opacity:0; transition:opacity .2s; z-index:0; }
+.fxr-b:hover { background:color-mix(in srgb, var(--c) 14%, transparent); color:var(--c); }
+.fxr-b:hover::before { opacity:1; }
+.fxr-b:active { transform:scale(.9); }
+.fxr-b:focus-visible { outline:2px solid var(--c); outline-offset:1px; }
+.fxr-b.edit { --c:#60a5fa; } .fxr-b.del { --c:#f87171; } .fxr-b.sell { --c:#f472b6; } .fxr-b.open { --c:#a78bfa; } .fxr-b.back { --c:#34d399; }
+.fxr-act { position:relative; }
+.fxr-b.del .fxr-lbl { position:absolute; right:calc(100% + 8px); top:50%; z-index:3; transform:translate(8px,-50%) scale(.92); transform-origin:right center; padding:8px 11px; border-radius:10px;
+  font:700 .7rem/1 'DM Sans',system-ui,sans-serif; white-space:nowrap; color:#fff; background:linear-gradient(135deg,#ef4444,#f97316); box-shadow:0 10px 26px -8px rgba(239,68,68,.8), 0 0 0 1px rgba(255,255,255,.12) inset;
+  opacity:0; pointer-events:none; transition:opacity .18s ease, transform .26s cubic-bezier(.2,.9,.3,1.3); }
+.fxr-b.del.armed { background:linear-gradient(135deg,#ef4444,#f97316); color:#fff; box-shadow:0 0 0 1px rgba(239,68,68,.5), 0 8px 22px -6px rgba(239,68,68,.7); }
+.fxr-b.del.armed .fxr-lbl { opacity:1; transform:translate(0,-50%) scale(1); pointer-events:auto; }
+.fxr-b.del svg { position:absolute; inset:2px; width:calc(100% - 4px); height:calc(100% - 4px); z-index:1; pointer-events:none; opacity:0; }
+.fxr-b.del.armed svg { opacity:1; }
+.fxr-b.del svg rect { fill:none; stroke:rgba(255,255,255,.9); stroke-width:1.6; stroke-dasharray:var(--len) var(--len); stroke-dashoffset:0; }
+.fxr-b.del.armed svg rect { animation:fxrCount 3s linear forwards; }
+@keyframes fxrCount { to { stroke-dashoffset:var(--len); } }
+body.light-mode .fxr-act { background:linear-gradient(135deg, rgba(var(--brand-rgb),.07), #fff); border-color:rgba(15,23,42,.1); box-shadow:0 1px 2px rgba(15,23,42,.05); }
+body.light-mode .fxr-b { color:color-mix(in srgb, var(--c) 82%, #0f172a); }
+body.light-mode .fxr-b.edit { --c:#2563eb; } body.light-mode .fxr-b.del { --c:#dc2626; } body.light-mode .fxr-b.sell { --c:#db2777; } body.light-mode .fxr-b.open { --c:#7c3aed; } body.light-mode .fxr-b.back { --c:#059669; }
+/* edit: the row glows for a moment as the editor opens */
+tr.fxr-pulse > td { animation:fxrPulse .7s ease; }
+@keyframes fxrPulse { 0% { background:transparent; } 30% { background:rgba(96,165,250,.16); } 100% { background:transparent; } }
+/* delete: the row dissolves sideways */
+tr.fxr-gone > td { transition:opacity .32s ease, transform .32s cubic-bezier(.5,0,.75,0), filter .32s ease !important; opacity:0 !important; transform:translateX(28px) !important; filter:blur(3px); }
+/* selection: neon tick, lit row */
+.txn-checkbox { width:18px !important; height:18px !important; min-width:18px !important; border-radius:6px !important; transition:background .18s, border-color .18s, box-shadow .25s, transform .15s !important; }
+.txn-checkbox:active { transform:scale(.88); }
+.txn-checkbox:checked { background:linear-gradient(135deg, var(--brand), var(--brand-2, var(--brand))) !important; border-color:transparent !important; box-shadow:0 0 0 3px rgba(var(--brand-rgb),.18), 0 0 14px rgba(var(--brand-rgb),.45) !important; }
+.txn-checkbox:checked::after { left:5.5px !important; top:2.5px !important; width:5px !important; height:9px !important; animation:fxrTick .22s cubic-bezier(.2,.9,.3,1.4); }
+@keyframes fxrTick { from { transform:rotate(45deg) scale(.2); opacity:0; } to { transform:rotate(45deg) scale(1); opacity:1; } }
+tr.fxr-sel > td { background:rgba(var(--brand-rgb),.08) !important; }
+tr.fxr-sel > td:first-child { box-shadow:inset 3px 0 0 var(--brand); }
+/* the selection bar becomes a floating command dock */
+#bulk-delete-bar.visible { position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:1200; margin:0; width:max-content; max-width:calc(100vw - 24px);
+  padding:8px 8px 8px 16px; gap:8px; border-radius:18px; background:rgba(12,18,20,.82); border:1px solid rgba(var(--brand-rgb),.35);
+  -webkit-backdrop-filter:blur(14px) saturate(1.3); backdrop-filter:blur(14px) saturate(1.3);
+  box-shadow:0 18px 50px -12px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.04) inset, 0 0 40px -12px rgba(var(--brand-rgb),.5); animation:fxrDock .34s cubic-bezier(.2,.9,.3,1.2); }
+@keyframes fxrDock { from { opacity:0; transform:translate(-50%, 24px) scale(.96); } to { opacity:1; transform:translate(-50%, 0) scale(1); } }
+#bulk-delete-bar.visible #bulk-delete-count { color:var(--text-main); font-weight:700; flex:0 0 auto; display:flex; align-items:center; gap:10px; white-space:nowrap; }
+#bulk-delete-bar .fxr-n { min-width:26px; height:26px; padding:0 8px; border-radius:9px; display:inline-flex; align-items:center; justify-content:center; background:linear-gradient(135deg, var(--brand), var(--brand-2, var(--brand))); color:var(--t-on-accent, #04130e); font-family:'DM Mono',monospace; font-size:.8rem; }
+#bulk-delete-bar .fxr-sum { font-family:'DM Mono',monospace; font-size:.76rem; color:var(--text-muted); font-weight:600; }
+#bulk-delete-bar .fxr-db { height:34px; padding:0 13px; border-radius:11px; border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.04); color:var(--text-main); font:600 .76rem/1 'DM Sans',system-ui,sans-serif; cursor:pointer; display:inline-flex; align-items:center; gap:7px; transition:background .15s, border-color .15s; }
+#bulk-delete-bar .fxr-db:hover { background:rgba(var(--brand-rgb),.14); border-color:rgba(var(--brand-rgb),.4); }
+#bulk-delete-bar.visible #btn-delete-selected, #bulk-delete-bar.visible #btn-clear-selection { height:34px; border-radius:11px; display:inline-flex; align-items:center; gap:6px; }
+#bulk-delete-bar.visible #btn-delete-selected.armed { background:linear-gradient(135deg,#ef4444,#f97316) !important; color:#fff !important; border-color:transparent !important; box-shadow:0 8px 22px -6px rgba(239,68,68,.7); }
+body.light-mode #bulk-delete-bar.visible { background:rgba(255,255,255,.9); border-color:rgba(var(--brand-rgb),.35); box-shadow:0 18px 50px -14px rgba(15,23,42,.35); }
+body.light-mode #bulk-delete-bar .fxr-db { background:#f8fafc; border-color:#e2e8f0; color:#0f172a; }
+@media (max-width:900px) { #bulk-delete-bar.visible { bottom:calc(86px + env(safe-area-inset-bottom)); padding-left:12px; } #bulk-delete-bar .fxr-sum { display:none; } #bulk-delete-bar .fxr-db span { display:none; } }
+@media (prefers-reduced-motion:reduce) { .fxr-act, .fxr-b, tr.fxr-gone > td, #bulk-delete-bar.visible { transition:none !important; animation:none !important; } }
+</style>
+<script id="fos-r12-rowact">
+(function () {
+  var BODIES = ['table-body', 'port-table-body', 'credit-table-body', 'ins-table-body', 'sc-table-body'];
+  function kind(i) {
+    var c = i.className || '';
+    if (/fa-edit|fa-pen/.test(c)) return ['edit', 'fa-pen', 'Edit'];
+    if (/fa-trash/.test(c)) return ['del', 'fa-trash-can', 'Delete'];
+    if (/fa-tag/.test(c)) return ['sell', 'fa-tag', ''];
+    if (/fa-folder/.test(c)) return ['open', 'fa-folder-open', ''];
+    if (/fa-rotate-left|fa-undo/.test(c)) return ['back', 'fa-rotate-left', ''];
+    return ['', '', ''];
+  }
+  function enhanceCell(td) {
+    if (td.__fxr) return; var src = td.querySelectorAll(':scope > i[onclick], :scope > button[onclick]');
+    if (!src.length) return;
+    var has = false; src.forEach(function (x) { var k = kind(x.tagName === 'I' ? x : (x.querySelector('i') || x)); if (k[0] === 'edit' || k[0] === 'del') has = true; });
+    if (!has) return;
+    td.__fxr = 1;
+    var box = document.createElement('div'); box.className = 'fxr-act';
+    src.forEach(function (x) {
+      var ic = x.tagName === 'I' ? x : (x.querySelector('i') || x), k = kind(ic), fn = x.onclick, title = x.getAttribute('title') || ic.getAttribute('title') || k[2] || '';
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'fxr-b ' + k[0];
+      if (k[0] === 'del') { title = 'Delete'; b.innerHTML = '<i class="fas fa-trash-can" aria-hidden="true"></i><span class="fxr-lbl">Tap again to delete</span><svg aria-hidden="true"><rect x="1" y="1" rx="8" ry="8"></rect></svg>'; }
+      else b.innerHTML = '<i class="' + (k[1] ? 'fas ' + k[1] : ic.className) + '" aria-hidden="true"></i>';
+      b.title = title; b.setAttribute('aria-label', title || 'Action');
+      b.__fxrRun = function (ev) { try { return fn && fn.call(x, ev); } catch (e) { console.error(e); } };
+      box.appendChild(b);
+    });
+    td.textContent = ''; td.appendChild(box); td.style.whiteSpace = 'nowrap';
+  }
+  function enhance(tb) { if (!tb) return; var rows = tb.rows; for (var r = 0; r < rows.length; r++) { var c = rows[r].cells; if (c && c.length) enhanceCell(c[c.length - 1]); } }
+  var pend = {}, timer = 0;
+  function soon(tb) { pend[tb.id] = tb; if (!timer) timer = requestAnimationFrame(function () { timer = 0; var p = pend; pend = {}; Object.keys(p).forEach(function (k) { try { enhance(p[k]); } catch (e) { } }); syncSel(); }); }
+  function hook() {
+    BODIES.forEach(function (id) {
+      var tb = document.getElementById(id); if (!tb || tb.__fxrObs) return; tb.__fxrObs = 1;
+      new MutationObserver(function () { soon(tb); }).observe(tb, { childList: true });
+      soon(tb);
+    });
+  }
+  hook(); window.addEventListener('load', function () { setTimeout(hook, 200); });
+
+  /* clicks */
+  function disarm(b) { if (!b) return; b.classList.remove('armed'); var a = b.closest('.fxr-act'); if (a) a.classList.remove('armed'); clearTimeout(b.__fxrT);  }
+  var armedBtn = null;
+  document.addEventListener('pointermove', function (e) { var b = e.target.closest && e.target.closest('.fxr-b'); if (!b) return; var r = b.getBoundingClientRect(); b.style.setProperty('--mx', (e.clientX - r.left) + 'px'); b.style.setProperty('--my', (e.clientY - r.top) + 'px'); }, { passive: true });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.fxr-b');
+    if (!b) { if (armedBtn && !(e.target.closest && e.target.closest('.fxr-act'))) { disarm(armedBtn); armedBtn = null; } return; }
+    e.stopPropagation();
+    var tr = b.closest('tr');
+    if (b.classList.contains('del')) {
+      if (!b.classList.contains('armed')) {
+        if (armedBtn && armedBtn !== b) disarm(armedBtn);
+        armedBtn = b; b.classList.add('armed'); b.closest('.fxr-act').classList.add('armed');
+        var rc = b.querySelector('rect'); if (rc) { var w = 24, h = 24; rc.setAttribute('width', w); rc.setAttribute('height', h); b.style.setProperty('--len', String(2 * (w + h))); }
+        b.__fxrT = setTimeout(function () { disarm(b); if (armedBtn === b) armedBtn = null; }, 3000);
+        return;
+      }
+      disarm(b); armedBtn = null;
+      var run = b.__fxrRun, reduce = false; try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (er) { }
+      if (tr && !reduce) { tr.classList.add('fxr-gone'); setTimeout(run, 300); } else run(e);
+      return;
+    }
+    if (b.classList.contains('edit') && tr) { tr.classList.remove('fxr-pulse'); void tr.offsetWidth; tr.classList.add('fxr-pulse'); }
+    b.__fxrRun(e);
+  }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && armedBtn) { disarm(armedBtn); armedBtn = null; } });
+
+  /* selection: lit rows + command dock with count, total, edit (one row) */
+  function amountOf(id) { try { var x = (db || []).filter(function (r) { return String(r.id) === String(id); })[0]; if (!x) return 0; var s = (x.type === 'Income') ? 1 : -1; return s * (Number(x.amount) || 0); } catch (e) { return 0; } }
+  function syncSel() {
+    var bar = document.getElementById('bulk-delete-bar'); if (!bar) return;
+    var checks = document.querySelectorAll('#table-body .row-chk'), on = [];
+    checks.forEach(function (c) { var tr = c.closest('tr'); if (tr) tr.classList.toggle('fxr-sel', c.checked); if (c.checked) on.push(c.dataset.id); });
+    var cnt = document.getElementById('bulk-delete-count'); if (!cnt || !on.length) return;
+    var net = on.reduce(function (s, id) { return s + amountOf(id); }, 0);
+    var f = function (v) { try { return fmt(Math.abs(Math.round(v))); } catch (e) { return Math.abs(Math.round(v)); } };
+    cnt.innerHTML = '<span class="fxr-n">' + on.length + '</span><span>selected</span><span class="fxr-sum">' + (net < 0 ? '−' : net > 0 ? '+' : '') + f(net) + ' net</span>';
+    var ed = bar.querySelector('.fxr-db[data-fxr="edit"]');
+    if (!ed) { ed = document.createElement('button'); ed.type = 'button'; ed.className = 'fxr-db'; ed.setAttribute('data-fxr', 'edit'); ed.innerHTML = '<i class="fas fa-pen"></i><span>Edit</span>'; bar.insertBefore(ed, document.getElementById('btn-clear-selection')); }
+    ed.style.display = on.length === 1 ? '' : 'none'; ed.__id = on[0];
+    var del = document.getElementById('btn-delete-selected'); if (del && !del.classList.contains('armed')) del.innerHTML = '<i class="fas fa-trash-can"></i> Delete' + (on.length > 1 ? ' ' + on.length : '');
+  }
+  var orc = window.onRowCheckChange;
+  if (typeof orc === 'function' && !orc.__fxr) { var w = function () { var r = orc.apply(this, arguments); syncSel(); return r; }; w.__fxr = 1; window.onRowCheckChange = w; }
+  var ota = window.toggleSelectAll;
+  if (typeof ota === 'function' && !ota.__fxr) { var w2 = function () { var r = ota.apply(this, arguments); syncSel(); return r; }; w2.__fxr = 1; window.toggleSelectAll = w2; }
+  var ocs = window.clearTxnSelection;
+  if (typeof ocs === 'function' && !ocs.__fxr) { var w3 = function () { var r = ocs.apply(this, arguments); syncSel(); return r; }; w3.__fxr = 1; window.clearTxnSelection = w3; }
+  document.addEventListener('click', function (e) {
+    var ed = e.target.closest && e.target.closest('#bulk-delete-bar .fxr-db[data-fxr="edit"]');
+    if (ed) { try { editFinanceEntry(isNaN(+ed.__id) ? ed.__id : +ed.__id); } catch (er) { } return; }
+  });
+  /* bulk delete asks once in place too */
+  var ods = window.deleteSelectedTxns;
+  if (typeof ods === 'function' && !ods.__fxr) {
+    var w4 = function () {
+      var b = document.getElementById('btn-delete-selected'), self = this, args = arguments;
+      if (b && !b.classList.contains('armed')) {
+        b.classList.add('armed'); b.innerHTML = '<i class="fas fa-trash-can"></i> Delete ' + document.querySelectorAll('#table-body .row-chk:checked').length + '?';
+        clearTimeout(b.__t); b.__t = setTimeout(function () { b.classList.remove('armed'); syncSel(); }, 3000); return;
+      }
+      if (b) { b.classList.remove('armed'); clearTimeout(b.__t); }
+      var rows = document.querySelectorAll('#table-body tr.fxr-sel');
+      rows.forEach(function (tr) { tr.classList.add('fxr-gone'); });
+      setTimeout(function () { ods.apply(self, args); }, rows.length ? 300 : 0);
+    };
+    w4.__fxr = 1; window.deleteSelectedTxns = w4;
+  }
 })();
 </script>
 </body>
