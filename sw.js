@@ -5,9 +5,9 @@
    Put this file in the SAME folder as index.html (next to manifest.webmanifest and the
    six icon PNGs). The app registers it by itself.
    ════════════════════════════════════════════════════════════════════════════ */
-const SW_VERSION = 'fos-sw-11.0';
-const SHELL = 'fos-shell-v11';      // the app page + icons, for opening offline
-const LIBS = 'fos-libs-v11';        // chart / pdf / font libraries from the CDNs
+const SW_VERSION = 'fos-sw-12.0';
+const SHELL = 'fos-shell-v12';      // the app page + icons, for opening offline
+const LIBS = 'fos-libs-v12';        // chart / pdf / font libraries from the CDNs
 const SHELL_FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const LIB_HOSTS = ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
@@ -72,14 +72,26 @@ self.addEventListener('push', (event) => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch (e) { d = { body: event.data ? event.data.text() : '' }; }
   const title = d.title || 'FinanceOS';
-  event.waitUntil(appIcon().then((icon) => self.registration.showNotification(title, {
+  event.waitUntil((async () => {
+    // Like a normal app: if FinanceOS is open and in front on THIS device, show the alert inside the app
+    // (bell + pop-up) instead of a tray banner. Safari / iPhone must always show a banner, so it still does there.
+    const ua = (self.navigator && self.navigator.userAgent) || '';
+    const safari = /Safari/.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR|Android|Firefox/.test(ua);
+    if (!safari) {
+      const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      const front = wins.filter((w) => w.url.startsWith(self.registration.scope) && w.focused && w.visibilityState === 'visible');
+      if (front.length) { front.forEach((w) => w.postMessage({ type: 'push-inapp', push: { title, body: d.body || '', tag: d.tag || '', category: d.category || '' } })); return; }
+    }
+    await showIt();
+  })());
+  function showIt() { return appIcon().then((icon) => self.registration.showNotification(title, {
     body: d.body || '',
     tag: d.tag || undefined,          // the same alert replaces itself instead of stacking
     renotify: !!d.tag,
     icon, badge: icon,
     timestamp: Date.now(),
     data: { url: d.url || './?notif=1', category: d.category || '' },
-  })));
+  })); }
 });
 
 /* 2. The notification is tapped → open (or bring forward) the app on the right page */
