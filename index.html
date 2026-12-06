@@ -11,7 +11,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="fos-integrity" content="14ccc0147330b119d6db88a4d2628aa1fceb1a032bc143a4e8055f7bb6450526">
+<meta name="fos-integrity" content="2f77eb49ceafe512066c368ea3acf316ec12177565bc9a64ceee2c73f33a0510">
 <script id="fos-tamper-guard">
 /*! \u00a9 2026 MC Enterprise. Integrity check: detects a copy of this file that no longer matches the
     official release and locks it with a notice. This checks the FILE as served, not live memory --
@@ -47863,6 +47863,11 @@ function fosPushRefreshUI() {
 
   /* per-key merge so two devices never overwrite each other's progress */
   var MERGE = {
+    fos_txn_judgements_v1: function (l, c) {   /* your calls on transactions: keep both devices' calls, the newer one wins per transaction */
+      l = parse(l) || {}; c = parse(c) || {}; var o = { v: 1, j: {} };
+      [c.j || {}, l.j || {}].forEach(function (src) { Object.keys(src).forEach(function (id) { var a = o.j[id], b = src[id]; if (b && (!a || (Number(b.t) || 0) >= (Number(a.t) || 0))) o.j[id] = b; }); });
+      return JSON.stringify(o);
+    },
     fos_notif_dismissed: function (l, c) {
       l = parse(l) || {}; c = parse(c) || {}; var o = {};
       Object.keys(l).concat(Object.keys(c)).forEach(function (id) { o[id] = Math.max(Number(l[id]) || 0, Number(c[id]) || 0); });
@@ -55340,7 +55345,7 @@ body.light-mode .fos-fast-offer { background:#fff; color:#0f1d1a; }
     var view = $('view-list'), panel = tb.closest('.glass-panel');
     if (view && panel && !view.querySelector('.fos-sw-hint')) {
       var h = document.createElement('div'); h.className = 'fos-sw-hint';
-      h.innerHTML = '<i class="fas fa-hand-point-right"></i> Swipe a row right to edit, left to delete. Faded rows are this month\u2019s recurring bills. Tap Log entry once one is paid.';
+      h.innerHTML = '<i class="fas fa-hand-point-right"></i> Swipe a row right to edit, left to delete, double-tap it for details. Faded rows are this month\u2019s recurring bills. Tap Log entry once one is paid.';
       panel.parentNode.insertBefore(h, panel);
     }
     var phone = window.matchMedia('(max-width:600px), (max-width:1100px) and (pointer:coarse)');
@@ -57516,6 +57521,7 @@ body.light-mode #fos-man .fm-card { background:#fff; color:#10201e; box-shadow:0
   html body #view-list #table-body tr.fxd-active > td:first-child { box-shadow:inset 3px 0 0 var(--brand); }
 
   #fos-txn-detail { display:block; position:sticky; top:12px; max-height:calc(100vh - 28px); overflow-y:auto; padding:0 !important; overscroll-behavior:contain; scrollbar-width:thin; }
+}
   .fxd-empty { padding:44px 26px; text-align:center; color:var(--text-muted); }
   .fxd-empty .fxd-ico { width:54px; height:54px; border-radius:16px; margin:0 auto 14px; display:flex; align-items:center; justify-content:center; font-size:1.25rem; color:var(--brand); background:rgba(var(--brand-rgb),.12); }
   .fxd-empty b { display:block; color:var(--text-main); font-size:.95rem; margin-bottom:6px; }
@@ -57558,12 +57564,41 @@ body.light-mode #fos-man .fm-card { background:#fff; color:#10201e; box-shadow:0
   .fxd-btn.del:hover { border-color:#ef4444; color:#ef4444; }
   .fxd-btn.armed { background:#ef4444; border-color:#ef4444; color:#fff; }
   .fxd-note { font-size:.64rem; color:var(--text-muted); padding:0 18px 14px; line-height:1.5; }
-}
 @media (min-width:601px) and (max-width:1000px) and (pointer:fine) {
   html body #view-list .fos-split { grid-template-columns:minmax(0,1fr); }
   #fos-txn-detail { position:static; max-height:none; }
 }
 @media (prefers-reduced-motion:reduce) { .fxd-body { animation:none; } }
+
+
+.fxd-jq { font-size:.8rem; color:var(--text-main); margin-bottom:9px; }
+.fxd-jchips { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+.fxd-j { padding:9px 10px; border-radius:11px; border:1px solid rgba(127,127,127,.3); background:transparent; color:var(--text-main); font:700 .74rem/1.25 'DM Sans',system-ui,sans-serif; cursor:pointer; text-align:left; }
+.fxd-j small { display:block; font-weight:500; opacity:.7; font-size:.62rem; margin-top:1px; }
+.fxd-j:hover { border-color:var(--brand); }
+.fxd-j.on { border-color:var(--brand); background:rgba(var(--brand-rgb),.15); color:var(--brand); }
+.fxd-jmsg { margin-top:10px; padding:10px 12px; border-radius:11px; font-size:.74rem; line-height:1.5; border:1px solid; color:var(--text-mid); }
+.fxd-jmsg b { display:block; margin-bottom:2px; font-size:.78rem; }
+.fxd-jmsg.ok { border-color:rgba(52,211,153,.35); background:rgba(52,211,153,.08); }
+.fxd-jmsg.ok b { color:#34d399; }
+.fxd-jmsg.warn { border-color:rgba(251,191,36,.38); background:rgba(251,191,36,.08); }
+.fxd-jmsg.warn b { color:#fbbf24; }
+.fxd-jrow { display:flex; gap:8px; margin-top:9px; }
+.fxd-jact { padding:6px 11px; border-radius:9px; border:1px solid rgba(127,127,127,.35); background:transparent; color:var(--text-main); font:600 .7rem 'DM Sans',system-ui,sans-serif; cursor:pointer; }
+.fxd-jact:hover { border-color:var(--brand); color:var(--brand); }
+.fxd-jfoot { font-size:.62rem; color:var(--text-muted); margin-top:10px; line-height:1.5; }
+
+/* Phones: the same card as a bottom sheet (double-tap a row) */
+#fxd-sheet { position:fixed; inset:0; z-index:100050; display:none; }
+#fxd-sheet.on { display:block; }
+#fxd-sheet .fxd-backdrop { position:absolute; inset:0; background:rgba(2,6,8,.74); }
+#fxd-sheet .fxd-card { position:absolute; left:0; right:0; bottom:0; margin:0 auto; max-width:560px; max-height:88vh; max-height:88dvh; overflow-y:auto; overscroll-behavior:contain;
+  background:#0d1416; color:#e8f5f2; border:1px solid rgba(255,255,255,.08); border-bottom:0; border-radius:20px 20px 0 0; padding-bottom:calc(8px + env(safe-area-inset-bottom,0px)); animation:fxdUp .26s ease; }
+body.light-mode #fxd-sheet .fxd-card { background:#fff; color:#0f172a; border-color:#e2e8f0; }
+#fxd-sheet .fxd-grab { width:40px; height:4px; border-radius:4px; background:rgba(127,127,127,.5); margin:10px auto 0; }
+html.fxd-lock { overflow:hidden; }
+@keyframes fxdUp { from { transform:translateY(40px); opacity:0; } to { transform:none; opacity:1; } }
+@media (prefers-reduced-motion:reduce) { #fxd-sheet .fxd-card { animation:none; } }
 </style>
 <script id="fos-txn-desk-js">
 (function () {
@@ -57616,7 +57651,7 @@ body.light-mode #fos-man .fm-card { background:#fff; color:#10201e; box-shadow:0
     if (selId != null) { var r = rowOf(selId); if (r) r.classList.add('fxd-active'); }
   }
   function onRow(e) {
-    if (!DESK.matches) return;
+    if (!DESK.matches) { onMobileTap(e); return; }
     var tr = e.target.closest('tr[data-id]'); if (!tr) return;
     if (e.target.closest('a, input, button, .fos-log-btn, .pol-lnk, .fxr-act, td:first-child')) return;
     choose(tr.getAttribute('data-id'));
@@ -57628,7 +57663,9 @@ body.light-mode #fos-man .fm-card { background:#fff; color:#10201e; box-shadow:0
   function close() { selId = null; markActive(); renderEmpty(); }
   function onRender() {
     if (selId == null) return;
-    if (!find(selId) || !rowOf(selId)) { close(); return; }
+    if (!find(selId) || !rowOf(selId)) { if (sheetOpen()) closeSheet(); else close(); return; }
+    if (sheetOpen()) { fillSheet(true); return; }
+    if (!DESK.matches) return;
     markActive(); renderDetail(true);
   }
 
@@ -57672,7 +57709,7 @@ body.light-mode #fos-man .fm-card { background:#fff; color:#10201e; box-shadow:0
 
   function analysis(it) {
     var ym = ymOf(it), amt = Number(it.amount) || 0, cat = catOf(it);
-    var inc = sum(ym, 'Income'), exp = sum(ym, 'Expense'), why = [], meters = '', verdict, series = '', seriesTitle = '';
+    var inc = sum(ym, 'Income'), exp = sum(ym, 'Expense'), why = [], meters = '', verdict, series = '', seriesTitle = '', ev = null;
     var label = it.category || it.sub || it.type;
     var who = String(it.payee || it.name || '').toLowerCase();
     var same = all().filter(function (x) { return String(x.payee || x.name || '').toLowerCase() === who && x.type === it.type && !isFuture(x); });
@@ -57714,6 +57751,16 @@ body.light-mode #fos-man .fm-card { background:#fff; color:#10201e; box-shadow:0
         why.push(['fa-piggy-bank', 'Savings rate this month: ' + pct(now) + (amt > 0 ? ' \u2014 would be ' + pct(wo) + ' without it.' : '.')]);
       }
       if (it.recurring) why.push(['fa-redo', 'Recurring: about ' + esc(money(amt * 12)) + ' a year if it repeats monthly.']);
+      var dv = avg > 0 ? (catMonth - avg) / avg * 100 : null, sav = inc > 0 ? (inc - exp) / inc * 100 : null;
+      var heavy = inc > 0 && (shareInc >= 10 || (sav !== null && sav < 0 && shareInc >= 3));
+      var flags = (shareInc >= 10 ? 1 : 0) + (sav !== null && sav < 0 && shareInc >= 3 ? 1 : 0) + (dv !== null && dv > 30 ? 1 : 0) + (bucket === 'want' ? 1 : 0) + (sameMonth.length >= 4 && bucket !== 'need' ? 1 : 0);
+      ev = { lvl: lvl, heavy: heavy, shareInc: shareInc, sav: sav, dv: dv, bucket: bucket, flags: flags, inc: inc, label: label };
+      var L = learned(it);   /* your earlier calls can tilt the verdict by one step, but never hide a heavy hit on your budget */
+      if (L.active) {
+        var step = L.score <= -0.5 ? -1 : L.score >= 0.5 ? 1 : 0;
+        if (heavy && step < 0) { step = 0; why.push(['fa-scale-balanced', 'You usually call ' + esc(L.name) + ' necessary, but this one is heavy for your month, so I\u2019m not easing off.']); }
+        else if (step) { lvl = Math.max(0, lvl + step); why.push(['fa-brain', 'Your earlier calls on ' + esc(L.name) + ' (' + esc(L.text) + ') tilt this ' + (step < 0 ? 'easier.' : 'stricter.')]); }
+      }
       verdict = lvl <= 0 ? { t: 'good', i: 'fa-circle-check', h: 'Worthwhile', s: 'Fits comfortably within your finances' }
         : lvl === 1 ? { t: 'mid', i: 'fa-eye', h: 'Keep an eye on it', s: 'Fine on its own, but it is leaning on your budget' }
         : { t: 'bad', i: 'fa-triangle-exclamation', h: 'Hurting your budget', s: 'Heavy for this month \u2014 worth a second look' };
@@ -57742,13 +57789,96 @@ body.light-mode #fos-man .fm-card { background:#fff; color:#10201e; box-shadow:0
       verdict = { t: 'info', i: 'fa-hand-holding-dollar', h: it.type, s: 'Tracked outside your regular spending' };
     }
     if (same.length > 1) why.push(['fa-clock-rotate-left', esc(it.payee || it.name) + ': ' + same.length + ' entries so far, ' + esc(money(sameTotal)) + ' in total.']);
-    return { verdict: verdict, why: why, meters: meters, series: series, seriesTitle: seriesTitle };
+    return { verdict: verdict, why: why, meters: meters, series: series, seriesTitle: seriesTitle, ev: ev };
   }
 
-  function renderDetail(keepScroll) {
-    if (!panel) return;
-    var it = find(selId); if (!it) { renderEmpty(); return; }
-    var tr = rowOf(selId), amtCell = tr && tr.cells[6], amtTxt = amtCell ? amtCell.textContent.trim() : money(it.amount);
+  /* ═══ Your call: the dashboard learns from your judgement, but checks it against your numbers first ═══
+     Saved in localStorage under fos_txn_judgements_v1. That key syncs to your account through the existing
+     user_kv sync (per user), so no new table or edge function is needed. */
+  var JK = 'fos_txn_judgements_v1';
+  var JL = { E: 'Essential', W: 'Worthwhile', D: 'Discretionary', R: 'Avoidable' };
+  var JV = { E: -1, W: -0.5, D: 0.5, R: 1 };
+  function jload() { try { var o = JSON.parse(localStorage.getItem(JK) || 'null'); return o && o.j ? o : { v: 1, j: {} }; } catch (e) { return { v: 1, j: {} }; } }
+  function jsave(o) {
+    try {
+      var ids = Object.keys(o.j);
+      if (ids.length > 2000) { ids.sort(function (a, b) { return (o.j[a].t || 0) - (o.j[b].t || 0); }).slice(0, ids.length - 2000).forEach(function (k) { delete o.j[k]; }); }
+      localStorage.setItem(JK, JSON.stringify(o));
+    } catch (e) { console.warn('Could not save your call', e); }
+  }
+  function jweight(e) { return e.g === 'challenged' ? 0 : e.g === 'stand' ? 0.4 : 1; }   /* a disputed call teaches nothing; one you stood by counts less */
+  function learned(it) {
+    var j = jload().j, who = String(it.payee || it.name || '').toLowerCase(), cat = catOf(it), n = 0, s = 0, cnt = {}, own = 0;
+    Object.keys(j).forEach(function (id) {
+      var e = j[id]; if (!e || !e.l || String(id) === String(it.id)) return;
+      var w = jweight(e); if (!w) return;
+      if (e.p && e.p === who) { n += w; s += JV[e.l] * w; cnt[e.l] = (cnt[e.l] || 0) + 1; own++; }
+      else if (e.c && e.c === cat) { n += w * 0.5; s += JV[e.l] * w * 0.5; }
+    });
+    var text = Object.keys(cnt).map(function (k) { return cnt[k] + '\u00D7 ' + JL[k]; }).join(', ');
+    return { active: n >= 2, n: n, score: n ? s / n : 0, text: text, name: it.payee || it.name || label0(it) };
+  }
+  function label0(it) { return it.category || it.sub || 'this'; }
+  /* the second opinion: does the data support the call? */
+  function assess(l, ev) {
+    if (!ev) return { status: 'ok', reasons: [] };
+    var r = [];
+    if (ev.shareInc >= 10) r.push('it is ' + pct(ev.shareInc) + ' of this month\u2019s income');
+    if (ev.sav !== null && ev.sav < 0 && ev.shareInc >= 3) r.push('you have spent more than you earned this month (savings rate ' + pct(ev.sav) + ')');
+    if (ev.dv !== null && ev.dv > 30) r.push(esc(ev.label) + ' is ' + Math.round(ev.dv) + '% above your usual');
+    if (l === 'E' && ev.bucket === 'want') r.push('the category looks like a want rather than a need');
+    var bad = false;
+    if (l === 'E') bad = ev.shareInc >= 10 || (ev.sav !== null && ev.sav < 0 && ev.shareInc >= 3) || r.length >= 2;
+    if (l === 'W') bad = (ev.shareInc >= 10 && ev.sav !== null && ev.sav < 0) || ev.shareInc >= 25;
+    return { status: bad ? 'challenged' : 'ok', reasons: r };
+  }
+  function setJudgement(id, l) {
+    var it = find(id); if (!it) return;
+    var o = jload(), cur = o.j[id];
+    if (cur && cur.l === l) { o.j[id] = { l: '', t: Date.now() }; jsave(o); return; }   /* tap the same choice again to clear it */
+    var a = analysis(it), res = assess(l, a.ev);
+    o.j[id] = { l: l, t: Date.now(), p: String(it.payee || it.name || '').toLowerCase(), c: catOf(it), a: Number(it.amount) || 0, g: res.status === 'challenged' ? 'challenged' : 'ok' };
+    jsave(o);
+  }
+  function judgeAction(id, act) {
+    var o = jload(), cur = o.j[id]; if (!cur) return;
+    if (act === 'stand') { cur.g = 'stand'; cur.t = Date.now(); } else if (act === 'clear') { o.j[id] = { l: '', t: Date.now() }; }
+    jsave(o);
+  }
+  function judgeHTML(it, a) {
+    if (it.type !== 'Expense' || isFuture(it)) return '';
+    var o = jload(), cur = o.j[it.id], on = cur && cur.l ? cur.l : '', total = Object.keys(o.j).filter(function (k) { return o.j[k] && o.j[k].l; }).length;
+    var chips = [['E', 'Essential', 'a need'], ['W', 'Worthwhile', 'good value'], ['D', 'Discretionary', 'a want'], ['R', 'Avoidable', 'wish I hadn\u2019t']].map(function (c) {
+      return '<button type="button" class="fxd-j' + (on === c[0] ? ' on' : '') + '" data-l="' + c[0] + '">' + c[1] + '<small>' + c[2] + '</small></button>';
+    }).join('');
+    var msg = '';
+    if (on) {
+      var res = assess(on, a.ev), L = learned(it), name = esc(L.name);
+      if (cur.g === 'challenged' && res.status === 'challenged') {
+        msg = '<div class="fxd-jmsg warn"><b>Second opinion</b>You marked this ' + JL[on].toLowerCase() + ', but ' + res.reasons.join(', and ') + '. I\u2019ve saved your call, but I\u2019m not learning from it yet. If there is something the numbers can\u2019t show (a medical or one-off cost, say), you can stand by it.' +
+          '<div class="fxd-jrow"><button type="button" class="fxd-jact" data-act="stand">Stand by my call</button><button type="button" class="fxd-jact" data-act="clear">Clear</button></div></div>';
+      } else if (cur.g === 'stand') {
+        msg = '<div class="fxd-jmsg warn"><b>Noted, with less weight</b>You stood by this despite the numbers, so it counts for less when I learn about ' + name + '. I\u2019ll keep flagging it if your budget is hit hard.</div>';
+      } else if (on === 'E' || on === 'W') {
+        msg = '<div class="fxd-jmsg ok"><b>' + (a.verdict.t === 'good' ? 'The numbers back you up' : 'Saved') + '</b>' + (L.active ? 'Your calls on ' + name + ' (' + esc(L.text) + ') are now shaping how I judge it.' : 'After a couple more calls on ' + name + ', I\u2019ll start using them. I still check each one against your budget.') + '</div>';
+      } else {
+        msg = '<div class="fxd-jmsg ok"><b>' + (a.verdict.t === 'good' ? 'Stricter than the numbers' : 'Agreed') + '</b>' + (a.verdict.t === 'good' ? 'Your finances can carry this one, but ' : '') + 'I\u2019ll treat ' + name + ' more strictly once I\u2019ve seen a couple of these.</div>';
+      }
+    }
+    return '<div class="fxd-sec"><div class="fxd-h">Your call</div><div class="fxd-jq">Was this transaction necessary?</div><div class="fxd-jchips">' + chips + '</div>' + msg +
+      '<div class="fxd-jfoot">' + total + ' call' + (total === 1 ? '' : 's') + ' saved to your account. I check each against your income, budget and usual spending before learning from it.</div></div>';
+  }
+  function refreshCard() { if (sheetOpen()) fillSheet(true); else if (DESK.matches) renderDetail(true); }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest) return;
+    var b = e.target.closest('#fos-txn-detail .fxd-j, #fxd-sheet .fxd-j');
+    if (b) { setJudgement(selId, b.getAttribute('data-l')); refreshCard(); return; }
+    var act = e.target.closest('#fos-txn-detail .fxd-jact, #fxd-sheet .fxd-jact');
+    if (act) { judgeAction(selId, act.getAttribute('data-act')); refreshCard(); }
+  });
+
+  function buildDetail(it) {
+    var tr = rowOf(it.id), amtCell = tr && tr.cells[6], amtTxt = amtCell ? amtCell.textContent.trim() : money(it.amount);
     var amtColor = amtCell ? getComputedStyle(amtCell).color : 'var(--text-main)';
     var badge = tr && tr.cells[2] ? tr.cells[2].innerHTML : esc(it.type);
     var a; try { a = analysis(it); } catch (err) { console.error(err); a = { verdict: { t: 'info', i: 'fa-circle-info', h: it.type, s: '' }, why: [], meters: '', series: '', seriesTitle: '' }; }
@@ -57757,8 +57887,7 @@ body.light-mode #fos-man .fm-card { background:#fff; color:#10201e; box-shadow:0
     var pay = ''; try { pay = it.pay ? (typeof payLabel === 'function' ? payLabel(it.pay) : it.pay) : ''; } catch (e) { pay = it.pay || ''; }
     var tags = (it.tags || []).map(function (t) { return '<span class="fxd-chip">#' + esc(t) + '</span>'; }).join('');
     var catLine = esc(it.category || it.sub || '\u2014') + (it.subcategory ? ' \u203A ' + esc(it.subcategory) : '');
-    var keep = keepScroll ? panel.scrollTop : 0;
-    panel.innerHTML =
+    var html =
       '<div class="fxd-body">' +
       '<div class="fxd-head"><button class="fxd-x" type="button" aria-label="Close" title="Close (Esc)"><i class="fas fa-xmark"></i></button>' + badge +
       '<div class="fxd-name">' + esc(it.name) + '</div><div class="fxd-sub">' + dayName + esc(fmtDate(it.date)) + '</div>' +
@@ -57774,19 +57903,62 @@ body.light-mode #fos-man .fm-card { background:#fff; color:#10201e; box-shadow:0
       '<div class="fxd-sec"><div class="fxd-h">Is it worth it?</div>' +
       '<div class="fxd-verdict ' + a.verdict.t + '"><i class="fas ' + a.verdict.i + '"></i><div><b>' + esc(a.verdict.h) + '</b><span>' + esc(a.verdict.s) + '</span></div></div>' +
       a.meters + (a.why.length ? '<ul class="fxd-why">' + a.why.map(function (w) { return '<li><i class="fas ' + w[0] + '"></i><span>' + w[1] + '</span></li>'; }).join('') + '</ul>' : '') + '</div>' +
+      judgeHTML(it, a) +
       (a.series ? '<div class="fxd-sec"><div class="fxd-h">' + a.seriesTitle + '</div>' + a.series + '</div>' : '') +
       '<div class="fxd-act"><button class="fxd-btn ed" type="button"><i class="fas fa-pen"></i> Edit</button><button class="fxd-btn del" type="button"><i class="fas fa-trash-can"></i> <span>Delete</span></button></div>' +
       '<div class="fxd-note">A quick guide worked out from your own entries \u2014 not financial advice.</div></div>';
+    return html;
+  }
+  function renderDetail(keepScroll) {
+    if (!panel) return;
+    var it = find(selId); if (!it) { renderEmpty(); return; }
+    var keep = keepScroll ? panel.scrollTop : 0;
+    panel.innerHTML = buildDetail(it);
     panel.scrollTop = keep;
   }
 
+  /* ── phones: the same card as a bottom sheet (double-tap a row; a swipe still edits / deletes) ── */
+  var OPEN_ON = 'double';            // 'double' = double-tap a row; change to 'single' to open on a single tap
+  var lastTap = { id: null, t: 0 }, sheet = null;
+  function sheetOpen() { return !!(sheet && sheet.classList.contains('on')); }
+  function onMobileTap(e) {
+    var tr = e.target.closest('tr[data-id]'); if (!tr) return;
+    if (e.target.closest('a, input, button, .fos-log-btn, .pol-lnk')) return;
+    if (/fos-sw/.test(tr.className)) return;
+    var id = tr.getAttribute('data-id'), now = Date.now();
+    if (OPEN_ON === 'single' || (lastTap.id === id && now - lastTap.t < 420)) { lastTap = { id: null, t: 0 }; openSheet(id); }
+    else lastTap = { id: id, t: now };
+  }
+  function openSheet(id) {
+    var it = find(id); if (!it) return;
+    if (!sheet) {
+      sheet = document.createElement('div'); sheet.id = 'fxd-sheet';
+      sheet.innerHTML = '<div class="fxd-backdrop"></div><div class="fxd-card" role="dialog" aria-modal="true" aria-label="Transaction details"><div class="fxd-grab"></div><div class="fxd-content"></div></div>';
+      document.body.appendChild(sheet);
+      sheet.querySelector('.fxd-backdrop').addEventListener('click', closeSheet);
+    }
+    selId = id; fillSheet(false);
+    sheet.classList.add('on'); document.documentElement.classList.add('fxd-lock');
+  }
+  function fillSheet(keepScroll) {
+    var it = find(selId), card = sheet.querySelector('.fxd-card'); if (!it) { closeSheet(); return; }
+    var keep = keepScroll ? card.scrollTop : 0;
+    sheet.querySelector('.fxd-content').innerHTML = buildDetail(it);
+    card.scrollTop = keep;
+  }
+  function closeSheet() {
+    selId = null; if (!sheet) return;
+    sheet.classList.remove('on'); document.documentElement.classList.remove('fxd-lock');
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheetOpen()) closeSheet(); });
+
   /* panel buttons */
   document.addEventListener('click', function (e) {
-    if (!panel || !e.target.closest) return;
-    var x = e.target.closest('#fos-txn-detail .fxd-x'); if (x) { close(); return; }
-    var ed = e.target.closest('#fos-txn-detail .fxd-btn.ed');
-    if (ed) { var it = find(selId); if (it) editFinanceEntry(it.id); return; }
-    var del = e.target.closest('#fos-txn-detail .fxd-btn.del');
+    if (!e.target.closest) return;
+    var x = e.target.closest('.fxd-x'); if (x) { if (sheetOpen()) closeSheet(); else close(); return; }
+    var ed = e.target.closest('#fos-txn-detail .fxd-btn.ed, #fxd-sheet .fxd-btn.ed');
+    if (ed) { var it = find(selId); if (it) { var wasSheet = sheetOpen(); if (wasSheet) closeSheet(); editFinanceEntry(it.id); } return; }
+    var del = e.target.closest('#fos-txn-detail .fxd-btn.del, #fxd-sheet .fxd-btn.del');
     if (del) {
       var item = find(selId); if (!item) return;
       if (!del.classList.contains('armed')) {
@@ -57794,7 +57966,7 @@ body.light-mode #fos-man .fm-card { background:#fff; color:#10201e; box-shadow:0
         clearTimeout(armT); armT = setTimeout(function () { del.classList.remove('armed'); var s = del.querySelector('span'); if (s) s.textContent = 'Delete'; }, 3000);
         return;
       }
-      clearTimeout(armT); deleteItem(item.id);   /* shows the usual Undo toast; the table re-renders and the card resets */
+      clearTimeout(armT); if (sheetOpen()) closeSheet(); deleteItem(item.id);   /* shows the usual Undo toast; the table re-renders and the card resets */
     }
   });
 
