@@ -11,7 +11,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="fos-integrity" content="2f77eb49ceafe512066c368ea3acf316ec12177565bc9a64ceee2c73f33a0510">
+<meta name="fos-integrity" content="045a2b6814188019492a77cf79e09db144a759366e393d7b11de6945d44b0d76">
 <script id="fos-tamper-guard">
 /*! \u00a9 2026 MC Enterprise. Integrity check: detects a copy of this file that no longer matches the
     official release and locks it with a notice. This checks the FILE as served, not live memory --
@@ -57651,9 +57651,12 @@ html.fxd-lock { overflow:hidden; }
     if (selId != null) { var r = rowOf(selId); if (r) r.classList.add('fxd-active'); }
   }
   function onRow(e) {
-    if (!DESK.matches) { onMobileTap(e); return; }
     var tr = e.target.closest('tr[data-id]'); if (!tr) return;
-    if (e.target.closest('a, input, button, .fos-log-btn, .pol-lnk, .fxr-act, td:first-child')) return;
+    var nameLink = e.target.closest('td:nth-child(2) a.pol-lnk');   /* the payee name is a filter link; a tap on it now opens the card (the card has a "show all" button for the filter) */
+    if (e.target.closest('input, button, .fos-log-btn, .fxr-act') || (e.target.closest('a') && !nameLink)) return;
+    if (nameLink) { e.preventDefault(); e.stopPropagation(); }
+    if (!DESK.matches) { onMobileTap(tr); return; }
+    if (e.target.closest('td:first-child')) return;
     choose(tr.getAttribute('data-id'));
   }
   function choose(id) {
@@ -57906,6 +57909,7 @@ html.fxd-lock { overflow:hidden; }
       judgeHTML(it, a) +
       (a.series ? '<div class="fxd-sec"><div class="fxd-h">' + a.seriesTitle + '</div>' + a.series + '</div>' : '') +
       '<div class="fxd-act"><button class="fxd-btn ed" type="button"><i class="fas fa-pen"></i> Edit</button><button class="fxd-btn del" type="button"><i class="fas fa-trash-can"></i> <span>Delete</span></button></div>' +
+      (it.payee ? '<div class="fxd-act" style="padding-top:0"><button class="fxd-btn flt" type="button"><i class="fas fa-filter"></i> Show every ' + esc(it.payee) + ' transaction</button></div>' : '') +
       '<div class="fxd-note">A quick guide worked out from your own entries \u2014 not financial advice.</div></div>';
     return html;
   }
@@ -57921,9 +57925,7 @@ html.fxd-lock { overflow:hidden; }
   var OPEN_ON = 'double';            // 'double' = double-tap a row; change to 'single' to open on a single tap
   var lastTap = { id: null, t: 0 }, sheet = null;
   function sheetOpen() { return !!(sheet && sheet.classList.contains('on')); }
-  function onMobileTap(e) {
-    var tr = e.target.closest('tr[data-id]'); if (!tr) return;
-    if (e.target.closest('a, input, button, .fos-log-btn, .pol-lnk')) return;
+  function onMobileTap(tr) {
     if (/fos-sw/.test(tr.className)) return;
     var id = tr.getAttribute('data-id'), now = Date.now();
     if (OPEN_ON === 'single' || (lastTap.id === id && now - lastTap.t < 420)) { lastTap = { id: null, t: 0 }; openSheet(id); }
@@ -57958,6 +57960,8 @@ html.fxd-lock { overflow:hidden; }
     var x = e.target.closest('.fxd-x'); if (x) { if (sheetOpen()) closeSheet(); else close(); return; }
     var ed = e.target.closest('#fos-txn-detail .fxd-btn.ed, #fxd-sheet .fxd-btn.ed');
     if (ed) { var it = find(selId); if (it) { var wasSheet = sheetOpen(); if (wasSheet) closeSheet(); editFinanceEntry(it.id); } return; }
+    var flt = e.target.closest('#fos-txn-detail .fxd-btn.flt, #fxd-sheet .fxd-btn.flt');
+    if (flt) { var fi = find(selId); if (fi && fi.payee && typeof polSet === 'function') { if (sheetOpen()) closeSheet(); else close(); polSet('payee', fi.payee); } return; }
     var del = e.target.closest('#fos-txn-detail .fxd-btn.del, #fxd-sheet .fxd-btn.del');
     if (del) {
       var item = find(selId); if (!item) return;
