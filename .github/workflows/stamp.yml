@@ -1,0 +1,64 @@
+name: Auto-stamp FinanceOS
+
+# Every time index.html is saved to the repository, this re-signs it (the same thing as
+# running "node tools/stamp.mjs index.html") and saves the signed copy automatically.
+on:
+  push:
+    branches: [main, master]
+    paths: ['index.html']
+  workflow_dispatch:        # lets you also start it by hand from the Actions tab
+
+permissions:
+  contents: write           # needed to save the signed file back
+  pages: write              # needed to ask GitHub Pages to republish
+
+concurrency:
+  group: auto-stamp
+  cancel-in-progress: false
+
+jobs:
+  stamp:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Find the stamp tool
+        id: tool
+        run: |
+          if [ -f tools/stamp.mjs ]; then echo "path=tools/stamp.mjs" >> "$GITHUB_OUTPUT";
+          elif [ -f stamp.mjs ]; then echo "path=stamp.mjs" >> "$GITHUB_OUTPUT";
+          else echo "stamp.mjs was not found in the repository (looked in tools/ and the main folder)."; exit 1; fi
+
+      - name: Stamp index.html
+        run: node "${{ steps.tool.outputs.path }}" index.html
+
+      - name: Confirm the stamp is valid
+        run: node "${{ steps.tool.outputs.path }}" index.html --check
+
+      - name: Save the signed file (only if it changed)
+        id: save
+        run: |
+          if git diff --quiet -- index.html; then
+            echo "Already correctly stamped. Nothing to save."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add index.html
+            git commit -m "Auto-stamp index.html [skip ci]"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Ask GitHub Pages to republish the signed file
+        if: steps.save.outputs.changed == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
