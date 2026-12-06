@@ -11,7 +11,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="fos-integrity" content="31c0cda6650cd8f3855a444d5c72ab4d724eb301647b46e86dfe030c6864565f">
+<meta name="fos-integrity" content="71c1a773a81035c9fafe4363957bf5605082008301df5f22c89b0db096a39077">
 <script id="fos-tamper-guard">
 /*! © 2026 MC Enterprise. Integrity check: compares this file, as served, with the hash stamped into it at release.
     On a mismatch the app is paused behind a notice. The registered owner can verify ownership with the owner key
@@ -43652,7 +43652,23 @@ body.light-mode .tx-bar select option,body.light-mode .tx-cls option{color:#111}
 .rf-row small{display:block;opacity:.7;font-size:.7rem;margin-top:2px;line-height:1.4}
 .rf-sel{background:transparent;color:inherit;border:1px solid rgba(167,139,250,.3);border-radius:8px;padding:.25rem .45rem;font-size:.76rem}
 .rf-sel option{color:#111}
-.rf-ok{color:#34d399}.rf-bad{color:#f59e0b}
+.rf-ok{color:#34d399}.rf-bad{color:#f59e0b}.rf-red{color:#ef4444}.rf-idle{color:#64748b}
+.rf-st{border:1px solid rgba(148,163,184,.25);border-radius:12px;padding:.75rem .85rem;margin-bottom:.9rem;font-size:.8rem}
+.rf-st-hero{display:flex;align-items:center;gap:11px}
+.rf-st-hero b{display:block;font-size:.92rem}.rf-st-hero small{display:block;opacity:.7;font-size:.72rem;line-height:1.4;margin-top:2px}
+.rf-hb{width:12px;height:12px;border-radius:50%;flex:none;background:#64748b;position:relative}
+.rf-hb.good{background:#34d399}.rf-hb.warn{background:#f59e0b}.rf-hb.bad{background:#ef4444}.rf-hb.busy{background:#60a5fa}
+.rf-hb.good::after,.rf-hb.busy::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:rfPulse 1.8s ease-out infinite}
+@keyframes rfPulse{0%{transform:scale(1);opacity:.6}100%{transform:scale(2.7);opacity:0}}
+.rf-st-meta{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;margin:.7rem 0 .45rem}
+.rf-st-meta small{display:block;opacity:.62;font-size:.66rem;text-transform:uppercase;letter-spacing:.04em}
+.rf-st-src{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:.45rem 0;border-top:1px solid rgba(148,163,184,.15)}
+.rf-st-src small{display:block;opacity:.7;font-size:.7rem;line-height:1.4;margin-top:1px;overflow-wrap:anywhere}
+.rf-st-src .r{text-align:right;white-space:nowrap;font-size:.7rem;opacity:.85;flex:none}
+.rf-st-foot{opacity:.6;font-size:.68rem;line-height:1.45;margin-top:.45rem}
+.rf-dot-badge{position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;border:1.5px solid rgba(5,7,8,.9);pointer-events:none;background:#64748b}
+.rf-dot-badge.good{background:#34d399}.rf-dot-badge.warn{background:#f59e0b}.rf-dot-badge.bad{background:#ef4444}
+@media (prefers-reduced-motion:reduce){.rf-hb::after{animation:none!important}}
 /* Live prices close icon: same turn-and-turn-red hover as the Settings / Analytics close icon */
 .rf-close-x{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0!important;border-radius:12px;font-size:1rem;cursor:pointer;flex-shrink:0;margin:-6px -6px 0 0;transition:all .16s ease}
 #rf-modal .rf-close-x:hover,#rf-modal .rf-close-x:focus-visible{color:#fff;background:rgba(239,68,68,.85);border-color:transparent;transform:rotate(90deg)}
@@ -43690,11 +43706,27 @@ body.light-mode .tx-bar select option,body.light-mode .tx-cls option{color:#111}
   const rsave = c => jset(RK, c);
   let busy = false;
 
+  /* ── connection health: what each source last said, kept so the Live prices dialog can show it ── */
+  const LAT = {};
+  const HLAB = { fx: 'Exchange rates', mf: 'Mutual fund NAV', crypto: 'Crypto prices', metals: 'Gold & silver', stocks: 'Stocks & ETFs' };
+  const srcKey = s => { s = String(s || ''); return /^Exchange/i.test(s) ? 'fx' : /^Mutual/i.test(s) ? 'mf' : /^Crypto/i.test(s) ? 'crypto' : /^Gold/i.test(s) ? 'metals' : /^Stocks|Yahoo|Alpha/i.test(s) ? 'stocks' : ''; };
+  const urlKey = u => { u = String(u || ''); return /er-api/.test(u) ? 'fx' : /mfapi/.test(u) ? 'mf' : /coingecko/.test(u) ? 'crypto' : /yahoo|alphavantage/i.test(u) ? 'stocks' : ''; };
+  function noteHealth(list, c) {
+    const h = (c.health && typeof c.health === 'object') ? c.health : {}, now = new Date().toISOString();
+    (list || []).forEach(r => {
+      const k = srcKey(r.src); if (!k) return;
+      const net = r.net !== false, prev = h[k] || {};
+      h[k] = { net: net, ok: !!r.ok, at: now, okAt: net ? now : (prev.okAt || ''), msg: String(r.msg || '').slice(0, 220), ms: r.ms || LAT[k] || prev.ms || 0 };
+    });
+    c.health = h;
+  }
+
   function getJSON(url, ms) {
     const ctl = typeof AbortController === 'function' ? new AbortController() : null;
-    const t = ctl ? setTimeout(() => ctl.abort(), ms || 9000) : null;
+    const t = ctl ? setTimeout(() => ctl.abort(), ms || 9000) : null, t0 = Date.now();
     return fetch(url, ctl ? { signal: ctl.signal } : {})
       .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(j => { const k = urlKey(url); if (k) LAT[k] = Date.now() - t0; return j; })
       .finally(() => { if (t) clearTimeout(t); });
   }
   const errMsg = e => (e && e.name === 'AbortError') ? 'timed out' : (e && /failed to fetch|networkerror|load failed/i.test(e.message || '')) ? 'could not reach the server (blocked by the browser or a network filter, rate-limited, or offline)' : (e && e.message) ? e.message : 'request failed';
@@ -43818,11 +43850,14 @@ body.light-mode .tx-bar select option,body.light-mode .tx-cls option{color:#111}
       ? ['Alpha Vantage', () => c.avKey ? alphaQuote('IBM', c) : Promise.reject(new Error('no API key entered'))]
       : ['Yahoo Finance' + (c.proxy ? ' (via your proxy)' : ''), () => yahooQuote('AAPL', c)]);
     for (const t of tests) {
-      try { await t[1](); chk.res.push({ src: t[0], ok: true, msg: 'reachable' }); }
-      catch (err) { chk.res.push({ src: t[0], ok: false, msg: hint(err) }); }
+      const t0 = Date.now();
+      try { await t[1](); chk.res.push({ src: t[0], ok: true, msg: 'reachable', ms: Date.now() - t0 }); }
+      catch (err) { chk.res.push({ src: t[0], ok: false, net: false, msg: hint(err) }); }
       rfPaint();
     }
-    chk.busy = false; chk.at = new Date().toISOString(); rfPaint();
+    chk.busy = false; chk.at = new Date().toISOString();
+    { const c2 = rcfg(), gs = chk.res.filter(r => /^Crypto/.test(r.src)).map(r => Object.assign({}, r, { src: 'Gold & silver · CoinGecko', msg: r.ok ? 'CoinGecko feed reachable (same source as crypto)' : r.msg })); noteHealth(chk.res.concat(gs), c2); rsave(c2); }
+    rfPaint(); rfBadge();
   };
   const rfChkHtml = () => !chk ? '' : `<div class="tx-note" style="margin-top:.8rem"><b>Source check</b>${chk.busy ? ' · testing…' : chk.at ? ' · ' + esc(new Date(chk.at).toLocaleTimeString()) : ''}</div>` + chk.res.map(r => `<div class="rf-row"><div><span class="${r.ok ? 'rf-ok' : 'rf-bad'}">●</span> ${esc(r.src)}<small>${esc(r.msg)}</small></div></div>`).join('');
 
@@ -43851,7 +43886,7 @@ body.light-mode .tx-bar select option,body.light-mode .tx-cls option{color:#111}
         T.fxCodes.forEach(code => { const r = num(j.rates[code]); if (r > 0) { portSetFxRate(code, Number((1 / r).toFixed(4)), true); n++; } });
         changed += n;
         res.push({ src: 'Exchange rates', ok: n > 0, msg: n + ' of ' + T.fxCodes.length + ' currenc' + (T.fxCodes.length === 1 ? 'y' : 'ies') + ' updated' });
-      } catch (err) { res.push({ src: 'Exchange rates', ok: false, msg: errMsg(err) + ' — kept your last rates' }); }
+      } catch (err) { res.push({ src: 'Exchange rates', ok: false, net: false, msg: errMsg(err) + ' — kept your last rates' }); }
     }
 
     if (c.mf && T.mf.length) {
@@ -43875,7 +43910,7 @@ body.light-mode .tx-bar select option,body.light-mode .tx-cls option{color:#111}
       });
       changed += n;
       const nd = Object.keys(navs).map(k => navs[k].date).filter(Boolean)[0];
-      res.push({ src: 'Mutual fund NAV', ok: fail === 0 && noUnits === 0, msg: n + ' of ' + T.mf.length + ' updated' + (n === 0 && fail === 0 && noUnits === 0 && Object.keys(navs).length ? ' — already at the latest NAV' + (nd ? ' (' + nd + ')' : '') : '') + (fail ? ' · ' + fail + ' scheme(s) failed (' + firstErr + ')' : '') + (noUnits ? ' · ' + noUnits + ' have no units entered' : '') });
+      res.push({ src: 'Mutual fund NAV', net: !(fail > 0 && !Object.keys(navs).length), ok: fail === 0 && noUnits === 0, msg: n + ' of ' + T.mf.length + ' updated' + (n === 0 && fail === 0 && noUnits === 0 && Object.keys(navs).length ? ' — already at the latest NAV' + (nd ? ' (' + nd + ')' : '') : '') + (fail ? ' · ' + fail + ' scheme(s) failed (' + firstErr + ')' : '') + (noUnits ? ' · ' + noUnits + ' have no units entered' : '') });
     }
 
     if (c.crypto && T.cr.length) {
@@ -43894,13 +43929,13 @@ body.light-mode .tx-bar select option,body.light-mode .tx-cls option{color:#111}
         });
         changed += n;
         res.push({ src: 'Crypto prices', ok: unknown === 0 && noUnits === 0, msg: n + ' of ' + T.cr.length + ' updated' + (unknown ? ' · ' + unknown + ' coin id(s) not recognised' : '') + (noUnits ? ' · ' + noUnits + ' have no quantity entered' : '') });
-      } catch (err) { res.push({ src: 'Crypto prices', ok: false, msg: errMsg(err) + ' — kept your last prices' }); }
+      } catch (err) { res.push({ src: 'Crypto prices', ok: false, net: false, msg: errMsg(err) + ' — kept your last prices' }); }
     }
 
     if (c.stocks && T.eq.length) {
       const prov = c.prov === 'av' ? 'av' : 'yahoo', label = prov === 'av' ? 'Alpha Vantage' : 'Yahoo Finance';
       if (prov === 'av' && !String(c.avKey || '').trim()) {
-        res.push({ src: 'Stocks, ETFs & more', ok: false, msg: 'Alpha Vantage needs your free API key — paste it in the box above' });
+        res.push({ src: 'Stocks, ETFs & more', ok: false, net: false, msg: 'Alpha Vantage needs your free API key — paste it in the box above' });
       } else {
         let syms = Array.from(new Set(T.eq.map(e => liveSym(e, prov))));
         if (prov === 'av') { const n = syms.length, k = n ? num(c.avCur) % n : 0; syms = syms.slice(k).concat(syms.slice(0, k)).slice(0, 5); c.avCur = n ? (k + 5) % n : 0; }   // free key: 5 calls a minute, rotate through the rest next time
@@ -43930,7 +43965,7 @@ body.light-mode .tx-bar select option,body.light-mode .tx-cls option{color:#111}
         });
         changed += n;
         const hint = blocked ? ' — the browser blocked the request (CORS) or you are offline. Add a proxy below, or switch to Alpha Vantage' : (firstErr ? ' (' + firstErr + ')' : '');
-        res.push({ src: 'Stocks, ETFs & more · ' + label, ok: fail === 0 && curBad === 0 && noUnits === 0 && skipped === 0,
+        res.push({ src: 'Stocks, ETFs & more · ' + label, net: !(fail > 0 && !Object.keys(quotes).length), ok: fail === 0 && curBad === 0 && noUnits === 0 && skipped === 0,
           msg: n + ' of ' + T.eq.length + ' updated' + (fail ? ' · ' + fail + ' symbol(s) failed' + hint : '') + (curBad ? ' · ' + curBad + ' skipped: quote currency differs from the holding’s currency' : '') + (noUnits ? ' · ' + noUnits + ' have no quantity entered' : '') + (skipped ? ' · ' + skipped + ' more will be refreshed on the next runs (free-key limit)' : '') });
       }
     }
@@ -43941,15 +43976,74 @@ body.light-mode .tx-bar select option,body.light-mode .tx-cls option{color:#111}
         const got = await MarketEngine.fetchUpdates(true) || {};
         const n = mets.filter((e, i) => Math.abs(num(e.currentPrice) - before[i]) > 0.0001).length;
         const reached = !!(got.gold24 || got.silver), why = reached ? '' : 'CoinGecko did not answer — rate-limited, blocked or offline';
-        res.push({ src: 'Gold & silver · Market Pulse', ok: n > 0 || reached, msg: n ? n + ' of ' + mets.length + ' updated' : reached ? '0 of ' + mets.length + ' updated — the price feed answered and your holdings already match it' : 'price feed unreachable (' + why + ') — holdings keep their last prices' });
-      } catch (err) { res.push({ src: 'Gold & silver · Market Pulse', ok: false, msg: errMsg(err) }); }
+        res.push({ src: 'Gold & silver · Market Pulse', net: n > 0 || reached, ok: n > 0 || reached, msg: n ? n + ' of ' + mets.length + ' updated' : reached ? '0 of ' + mets.length + ' updated — the price feed answered and your holdings already match it' : 'price feed unreachable (' + why + ') — holdings keep their last prices' });
+      } catch (err) { res.push({ src: 'Gold & silver · Market Pulse', ok: false, net: false, msg: errMsg(err) }); }
     }
 
     if (!res.length) res.push({ src: 'Nothing to refresh', ok: true, msg: 'Add a ticker, scheme code, coin id or a foreign-currency holding first' });
-    c.last = Date.now(); c.run = { at: new Date().toISOString(), why: why || 'manual', res: res }; rsave(c);
+    c.last = Date.now(); c.run = { at: new Date().toISOString(), why: why || 'manual', res: res }; noteHealth(res, c); rsave(c); rfBadge();
     if (changed > 0) { try { scheduleSave(); } catch (e) { } repaint(); }
     busy = false; rfPaint();
   }
+
+  /* ── live status: is each source answering, and when did prices last change ── */
+  const ago = iso => { if (!iso) return 'never'; const s = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000)); if (s < 10) return 'just now'; if (s < 60) return s + ' sec ago'; const m = Math.round(s / 60); if (m < 60) return m + ' min ago'; const h = Math.round(m / 60); return h < 48 ? h + ' hr ago' : Math.round(h / 24) + ' days ago'; };
+  const inT = ms => { if (ms <= 0) return 'due now'; const m = Math.ceil(ms / 60000); return m < 60 ? 'in ' + m + ' min' : 'in ' + (Math.round(m / 6) / 10) + ' hr'; };
+  function rfState() {
+    const c = rcfg(), h = (c.health && typeof c.health === 'object') ? c.health : {};
+    const rows = Object.keys(HLAB).filter(k => k === 'metals' || c[k]).map(k => ({ k: k, h: h[k] || null }));
+    const seen = rows.filter(r => r.h), down = seen.filter(r => !r.h.net), issue = seen.filter(r => r.h.net && !r.h.ok);
+    const plural = n => n === 1 ? '' : 's';
+    let st, title, sub;
+    if (navigator.onLine === false) { st = 'bad'; title = 'This device is offline'; sub = 'Prices cannot refresh until the connection is back. Your last prices are kept.'; }
+    else if (busy || (chk && chk.busy)) { st = 'busy'; title = 'Checking connections…'; sub = 'Contacting each price source now.'; }
+    else if (!seen.length) { st = 'idle'; title = 'Not checked yet'; sub = 'Tap Check sources to test every connection.'; }
+    else if (down.length === seen.length) { st = 'bad'; title = 'No price source is reachable'; sub = 'Holdings keep their last price. Check your internet, proxy address or key below.'; }
+    else if (down.length) { st = 'bad'; title = down.length + ' of ' + seen.length + ' source' + plural(seen.length) + ' not reachable'; sub = 'The others are working. Holdings on an unreachable source keep their last price.'; }
+    else if (issue.length) { st = 'warn'; title = 'Connected, but ' + issue.length + ' source' + plural(issue.length) + ' need' + (issue.length === 1 ? 's' : '') + ' a look'; sub = 'The feeds answered. Some holdings could not be matched (details below).'; }
+    else { st = 'good'; title = 'All connections working'; sub = 'Every source answered its last check.'; }
+    const lastAt = seen.reduce((m, r) => r.h.at > m ? r.h.at : m, '');
+    return { st: st, title: title, sub: sub, rows: rows, c: c, lastAt: lastAt };
+  }
+  function rfStatusHtml() {
+    const S = rfState(), c = S.c, A = activeHoldings();
+    const sy = A.map(e => e.priceSync && e.priceSync.at).filter(Boolean).sort();
+    const next = c.on ? (c.last ? inT(num(c.last) + Math.max(15, num(c.mins)) * 60000 - Date.now()) : 'due now') : 'Auto-refresh is off';
+    const meta = (k, v) => `<div><small>${k}</small>${v}</div>`;
+    const stockLab = HLAB.stocks + ' · ' + (c.prov === 'av' ? 'Alpha Vantage' : 'Yahoo Finance' + (c.proxy ? ' via proxy' : ''));
+    const rowsHtml = S.rows.map(r => {
+      const x = r.h, lab = esc(r.k === 'stocks' ? stockLab : HLAB[r.k]);
+      if (!x) return `<div class="rf-st-src"><div><span class="rf-idle">●</span> ${lab}<small>Not checked yet</small></div><div class="r"></div></div>`;
+      const dot = !x.net ? 'rf-red' : x.ok ? 'rf-ok' : 'rf-bad';
+      const right = !x.net ? (x.okAt ? 'last answered ' + ago(x.okAt) : 'never answered') : (x.ms ? esc(x.ms + ' ms') + ' · ' : '') + esc(ago(x.at));
+      return `<div class="rf-st-src"><div><span class="${dot}">●</span> ${lab}<small>${esc(x.msg)}</small></div><div class="r">${right}</div></div>`;
+    }).join('');
+    return `<div class="rf-st"><div class="rf-st-hero"><span class="rf-hb ${S.st}"></span><div><b>${esc(S.title)}</b><small>${esc(S.sub)}</small></div></div>
+      <div class="rf-st-meta">${meta('Prices last changed', sy.length ? esc(ago(sy[sy.length - 1])) : 'no holding synced yet')}${meta('Last connection check', esc(ago(S.lastAt)))}${meta('Last refresh run', c.run ? esc(ago(c.run.at)) + ' (' + esc(c.run.why) + ')' : 'never')}${meta('Next auto-refresh', esc(next))}</div>
+      ${sy.length ? `<div class="tx-note" style="margin:0 0 .3rem">${sy.length} of ${A.length} holding${A.length === 1 ? '' : 's'} on live prices · oldest sync ${esc(ago(sy[0]))}</div>` : ''}
+      ${rowsHtml}
+      <div class="rf-st-foot">“Connected” means the source answered with real data just now. Checks use tiny test requests (one share, Bitcoin, a fund search); none of your holdings are sent. Times update live while this window is open.</div></div>`;
+  }
+  let stT = null;
+  function rfStatusTick() {
+    const el = $('rf-status'), m = $('rf-modal');
+    if (!el || !m || m.style.display !== 'flex') { if (stT) { clearInterval(stT); stT = null; } return; }
+    el.innerHTML = rfStatusHtml();
+  }
+  function rfBadge() {
+    try {
+      const S = rfState(), cls = (S.st === 'good' || S.st === 'warn' || S.st === 'bad') ? S.st : '';
+      document.querySelectorAll('[onclick="rfOpen()"]').forEach(el => {
+        let d = el.querySelector(':scope > .rf-dot-badge');
+        if (!cls) { if (d) d.remove(); return; }
+        if (!d) { if (getComputedStyle(el).position === 'static') el.style.position = 'relative'; d = document.createElement('span'); el.appendChild(d); }
+        d.className = 'rf-dot-badge ' + cls; el.title = 'Live prices — ' + S.title;
+      });
+    } catch (e) { }
+  }
+  window.addEventListener('online', () => { rfBadge(); rfStatusTick(); });
+  window.addEventListener('offline', () => { rfBadge(); rfStatusTick(); });
+  setInterval(rfBadge, 30000); setTimeout(rfBadge, 3000);
 
   function rfPaint() {
     const el = $('rf-body'); if (!el) return;
@@ -43969,6 +44063,7 @@ body.light-mode .tx-bar select option,body.light-mode .tx-cls option{color:#111}
       T.eqMissing ? `${T.eqMissing} stock/ETF/REIT/international/commodity holding${T.eqMissing === 1 ? ' has' : 's have'} no ticker` : ''
     ].filter(Boolean);
     el.innerHTML = `
+      <div id="rf-status">${rfStatusHtml()}</div>
       <div class="rf-row"><div><b>Auto-refresh</b><small>Off by default. When on, prices refresh while the app is open, no more often than the interval below.</small></div>
         <label class="toggle-switch"><input type="checkbox" ${c.on ? 'checked' : ''} onchange="rfSet('on',this.checked)"><span class="toggle-slider"></span></label></div>
       <div class="rf-row"><div>Refresh every</div><select class="rf-sel" onchange="rfSet('mins',+this.value)">${[15, 30, 60, 180, 360, 1440].map(m => `<option value="${m}"${m === c.mins ? ' selected' : ''}>${m < 60 ? m + ' minutes' : m === 60 ? '1 hour' : (m / 60) + ' hours'}</option>`).join('')}</select></div>
@@ -43999,9 +44094,12 @@ body.light-mode .tx-bar select option,body.light-mode .tx-cls option{color:#111}
       document.body.appendChild(m);
     }
     m.style.display = 'flex'; rfPaint();
+    if (!stT) stT = setInterval(rfStatusTick, 1000);
+    const lastAt = rfState().lastAt;   // ping the sources on open unless something already talked to them in the last 5 minutes
+    if (!busy && !(chk && chk.busy) && (!lastAt || Date.now() - new Date(lastAt).getTime() > 300000)) rfCheck();
   };
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { const m = $('rf-modal'); if (m && m.style.display === 'flex') rfClose(); } });
-  window.rfClose = function () { const m = $('rf-modal'); if (m) m.style.display = 'none'; };
+  window.rfClose = function () { const m = $('rf-modal'); if (m) m.style.display = 'none'; if (stT) { clearInterval(stT); stT = null; } };
   window.rfSet = function (k, v) { const c = rcfg(); c[k] = v; rsave(c); rfPaint(); if (k === 'on' && v && Date.now() - c.last > c.mins * 60000) runRefresh('auto'); };
   window.rfNow = function () { runRefresh('manual'); };
 
@@ -57967,6 +58065,56 @@ body.light-mode .port-sidebar .pa-sub{border-left-color:#e2e8f0}
     var sv=window.switchView;
     if(typeof sv==='function')window.switchView=switchView=function(){var r=sv.apply(this,arguments);setTimeout(mark,0);return r};
   });
+})();
+</script>
+<style id="fos-nav-align-tips">
+/* Section headings line up: "Main" (FinanceOS) and "Overview" (PortfolioOS) start at the same height */
+.sidebar:not(.collapsed) .brand-section,.port-sidebar:not(.collapsed) .port-brand{min-height:70px;box-sizing:border-box}
+.sidebar.collapsed .brand-section,.port-sidebar.collapsed .port-brand{min-height:49px;box-sizing:border-box}
+/* Name tag shown when a sidebar is collapsed to icons */
+#fos-navtip{position:fixed;left:0;top:0;z-index:2147483000;pointer-events:none;opacity:0;transform:translateY(-50%) translateX(-4px);transition:opacity .12s ease,transform .12s ease;
+  background:#0b1214;color:#e6fffa;border:1px solid rgba(45,212,191,.45);border-radius:8px;padding:5px 10px;font:600 .74rem/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+#fos-navtip.on{opacity:1;transform:translateY(-50%) translateX(0)}
+#fos-navtip::before{content:"";position:absolute;left:-5px;top:50%;width:8px;height:8px;background:inherit;border-left:1px solid rgba(45,212,191,.45);border-bottom:1px solid rgba(45,212,191,.45);transform:translateY(-50%) rotate(45deg)}
+body.light-mode #fos-navtip{background:#fff;color:#0f172a;border-color:rgba(15,118,110,.4);box-shadow:0 6px 18px rgba(15,23,42,.18)}
+@media (prefers-reduced-motion:reduce){#fos-navtip{transition:none}}
+</style>
+<script id="fos-nav-tips">
+/* © 2026 MC Enterprise. Hover (or keyboard focus) a collapsed sidebar icon to see its name. */
+(function () {
+  var SEL = '.nav-item,.port-nav-item,.pa-head,.pa-item,.collapsed-icon-btn', tip, timer, cur;
+  function mk() { if (tip) return tip; tip = document.createElement('div'); tip.id = 'fos-navtip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); return tip; }
+  function text(el) {
+    var t = el.getAttribute('data-tip');
+    if (!t) { var l = el.querySelector('.nav-label'); t = l ? l.textContent : (el.getAttribute('title') || el.getAttribute('aria-label') || ''); }
+    return String(t || '').replace(/\s+/g, ' ').trim().slice(0, 48);
+  }
+  function collapsed(el) { return !!el.closest('.sidebar.collapsed,.port-sidebar.collapsed'); }
+  function hide() { clearTimeout(timer); cur = null; if (tip) tip.classList.remove('on'); }
+  function show(el) {
+    if (!collapsed(el)) return;
+    var t = el.getAttribute('title'); if (t) { el.setAttribute('data-tip', t); el.removeAttribute('title'); }   // swap the browser's own tooltip for this one
+    t = text(el); if (!t) return;
+    var b = mk(); b.textContent = t; cur = el;
+    var r = el.getBoundingClientRect(), x = r.right + 12, y = r.top + r.height / 2;
+    b.style.left = x + 'px'; b.style.top = Math.max(16, Math.min(innerHeight - 16, y)) + 'px';
+    b.classList.add('on');
+  }
+  function arm(el) { clearTimeout(timer); timer = setTimeout(function () { show(el); }, 120); }
+  var canHover = window.matchMedia ? matchMedia('(hover:hover)') : { matches: true };
+  document.addEventListener('mouseover', function (e) {
+    if (!canHover.matches) return;
+    var el = e.target.closest ? e.target.closest(SEL) : null;
+    if (!el || el === cur) return;
+    if (!collapsed(el)) { hide(); return; }
+    arm(el);
+  }, true);
+  document.addEventListener('mouseout', function (e) { var el = e.target.closest ? e.target.closest(SEL) : null; if (el && !el.contains(e.relatedTarget)) hide(); }, true);
+  document.addEventListener('focusin', function (e) { var el = e.target.closest ? e.target.closest(SEL) : null; if (el && collapsed(el)) show(el); });
+  document.addEventListener('focusout', hide);
+  document.addEventListener('click', hide, true);
+  window.addEventListener('scroll', hide, true);
+  window.addEventListener('resize', hide);
 })();
 </script>
 </body>
