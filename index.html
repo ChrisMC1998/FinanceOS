@@ -9612,83 +9612,7 @@ function _passAppLockGateOnce() {
       <section class="gamification-strip" id="fj" aria-label="Your financial journey"></section>
       <div id="badge-showcase" style="display:none"><div id="badge-collection"></div></div>
 
-      <div class="glass-panel" style="margin-bottom:1.3rem">
-        <div class="panel-title" style="color:#a78bfa">Portfolio Snapshot</div>
-        <div class="fx8-snap">
-          <div class="fx8-pcard" style="--ic:#a78bfa">
-            <i class="fas fa-sack-dollar kpi-ico" aria-hidden="true"></i>
-            <div class="kpi-label">Total Invested</div>
-            <div class="kpi-value" id="dash-port-invested" style="color:#a78bfa;font-size:1.2rem">₹0</div>
-          </div>
-          <div class="fx8-pcard" style="--ic:var(--c-inc)">
-            <i class="fas fa-gem kpi-ico" aria-hidden="true"></i>
-            <div class="kpi-label">Current Value</div>
-            <div class="kpi-value" id="dash-port-value" style="color:var(--c-inc);font-size:1.2rem">₹0</div>
-          </div>
-          <div class="fx8-pcard" style="--ic:var(--c-inc)">
-            <i class="fas fa-arrow-trend-up kpi-ico" aria-hidden="true"></i>
-            <div class="kpi-label">Gain / loss</div>
-            <div class="kpi-value" id="dash-port-gain" style="font-size:1.2rem">₹0</div>
-          </div>
-          <div class="fx8-pcard" style="--ic:var(--c-inc)">
-            <i class="fas fa-percent kpi-ico" aria-hidden="true"></i>
-            <div class="kpi-label">Portfolio ROI</div>
-            <div class="kpi-value" id="dash-port-roi" style="font-size:1.2rem">0%</div>
-          </div>
-        </div>
-      </div>
-
       <div id="budget-alerts-container"></div>
-<div class="glass-panel draggable-section" style="margin-bottom: 1.3rem;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <div class="panel-title" style="margin-bottom:0; display:flex; align-items:center; gap:8px;">
-            <i class="fas fa-satellite-dish" style="color:#38bdf8;"></i> LIVE MARKET OVERVIEW
-          </div>
-          <div style="font-size:0.65rem; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
-            <div class="live-dot"></div> Live Data Feed
-          </div>
-        </div>
-        <div class="market-pulse-grid" id="market-pulse-grid">
-          </div>
-      </div>
-
-<div class="glass-panel draggable-section tv-mobile-hide" id="tv-panel" style="margin-bottom: 1.3rem; padding-bottom: 0;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1rem;">
-          <div class="panel-title" style="margin-bottom:0; display:flex; align-items:center; gap:8px;">
-            <i class="fas fa-chart-line" style="color:#38bdf8;" aria-hidden="true"></i> <span id="current-symbol" aria-live="polite" style="font-size: 0.85rem;">USD/JPY</span>
-          </div>
-          <div style="font-size:0.65rem; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
-            <div class="live-dot"></div> TradingView Live Feed
-            <button type="button" class="tv-min-btn fos-min-btn" id="tv-min-btn" onclick="toggleTvPanel()" aria-expanded="true" aria-controls="tv-body" title="Minimize chart" aria-label="Minimize chart"><i class="fas fa-chevron-up"></i></button>
-          </div>
-        </div>
-
-        <div class="tv-collapse" id="tv-body"><div class="tv-collapse-inner">
-        <div class="tradingview-widget-container" style="margin-bottom: 1rem; border-radius: 12px; overflow: hidden; border: 1px solid rgba(var(--brand-rgb), 0.25);">
-          <div class="tradingview-widget-container__widget"></div>
-          <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/tv-widget-ticker-tape.js" async>
-          {
-            "symbols": [
-              { "proName": "BSE:NIFTY", "title": "NIFTY 50" },
-              { "proName": "BSE:BANKNIFTY", "title": "BANK NIFTY" },
-              { "proName": "FX:EURUSD", "title": "EUR/USD" }
-            ],
-            "showSymbolLogo": true,
-            "isTransparent": true,
-            "displayMode": "adaptive",
-            "colorTheme": "dark",
-            "locale": "en"
-          }
-          </script>
-        </div>
-
-        <div class="tradingview-widget-container" style="height: 400px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.05);">
-          <div id="tv_chart_main" style="height: 100%;"></div>
-          <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
-        </div>
-        </div></div>
-      </div>
-
       <!-- EMI REMINDER STRIP -->
       <div id="emi-reminder-strip" class="emi-strip" style="display:none">
         <div class="panel-title" style="margin-bottom:0.6rem">
@@ -9771,21 +9695,6 @@ function _passAppLockGateOnce() {
         apply(localStorage.getItem(K) === '1');
       })();
       </script>
-
-      <div class="charts-3col" style="margin-top:1.3rem">
-        <div class="glass-panel" style="margin-bottom:0">
-          <div class="panel-title" style="color:#a78bfa">Portfolio by Asset Type</div>
-          <div style="height:200px"><canvas id="dash-port-donut"></canvas></div>
-        </div>
-        <div class="glass-panel" style="margin-bottom:0">
-          <div class="panel-title" style="color:#a78bfa">ROI % by Asset</div>
-          <div style="height:200px"><canvas id="dash-roi-bar"></canvas></div>
-        </div>
-        <div class="glass-panel" style="margin-bottom:0">
-          <div class="panel-title" style="color:#a78bfa">Top 3 Holdings</div>
-          <div id="dash-top3" style="padding-top:4px"></div>
-        </div>
-      </div>
 
       <!-- Debt Tracker Dashboard Charts -->
       <div style="margin-top:0.5rem;margin-bottom:0.5rem">
@@ -12810,7 +12719,7 @@ function _passAppLockGateOnce() {
           <div class="about-feat-grid">
           <div style="display:flex; gap:10px; align-items:flex-start; padding:9px 10px; border:1px solid var(--glass-border); border-radius:10px; background:rgba(255,255,255,0.02);">
             <i class="fas fa-chart-pie" style="color:var(--accent); width:18px; text-align:center; margin-top:2px;"></i>
-            <div><div class="set-lbl readable-white" style="font-size:0.78rem">Dashboard</div><div class="set-desc" style="margin-top:2px">Live totals and cash flow, an interactive expense doughnut (category &rarr; subcategory &rarr; payee), portfolio and credit charts, a cash-flow chart and spending-mix map, Live Market Overview with source and time on every price, milestone badges and the Consistency journey (Weekly Pulse, Half-Year Report, Year in Review).</div></div>
+            <div><div class="set-lbl readable-white" style="font-size:0.78rem">Dashboard</div><div class="set-desc" style="margin-top:2px">Live totals and cash flow, an interactive expense doughnut (category &rarr; subcategory &rarr; payee), credit charts, a cash-flow chart and spending-mix map, milestone badges and the Consistency journey (Weekly Pulse, Half-Year Report, Year in Review).</div></div>
           </div>
           <div style="display:flex; gap:10px; align-items:flex-start; padding:9px 10px; border:1px solid var(--glass-border); border-radius:10px; background:rgba(255,255,255,0.02);">
             <i class="fas fa-list" style="color:var(--c-inc); width:18px; text-align:center; margin-top:2px;"></i>
@@ -18253,9 +18162,7 @@ function renderDashboardImmediate() {
   // Wait for elements to be fully painted (accounting for dynamic HTML wrappers)
   const requiredElements = [
     document.getElementById('dashChart') || document.getElementById('dashChart-liquid-wrap'),
-    document.getElementById('dashDonut') || document.getElementById('dashDonut-mix-wrap'),
-    document.getElementById('dash-port-donut') || document.getElementById('dash-port-donut-wrap'),
-    document.getElementById('dash-roi-bar')
+    document.getElementById('dashDonut') || document.getElementById('dashDonut-mix-wrap')
   ];
   
   // A chart whose old holder was swapped for a redesigned one (.fx-old, hidden on purpose) counts as ready,
@@ -18284,17 +18191,6 @@ function renderDashboardImmediate() {
   document.getElementById('kpi-savings-rate').textContent = savingsRate + '%';
   document.getElementById('kpi-savings-sub').textContent  = savingsRate >= 0 ? 'of income saved' : 'overspent';
 
-  // Portfolio snapshot
-  const pd = getPortFiltered();
-  const pStats = portAggStats(pd);
-  document.getElementById('dash-port-invested').textContent = fmt(pStats.totalInv);
-  document.getElementById('dash-port-value').textContent    = fmt(pStats.totalVal);
-  const gainEl = document.getElementById('dash-port-gain');
-  gainEl.textContent = fmt(pStats.totalGain);
-  gainEl.style.color = pStats.totalGain >= 0 ? 'var(--c-inc)' : 'var(--danger)';
-  const roiEl = document.getElementById('dash-port-roi');
-  roiEl.textContent = pStats.avgRoi.toFixed(1) + '%';
-  roiEl.style.color = pStats.avgRoi >= 0 ? 'var(--c-inc)' : 'var(--danger)';
 
 // 1. Cash Flow Snapshot - Glowing Liquid Flow Bars
   destroyChart('dash');
@@ -18405,205 +18301,8 @@ function renderDashboardImmediate() {
   try { if (typeof fcsRender === 'function') fcsRender(); } catch (e) { console.error('Month-end forecast failed:', e); }
   try { if (typeof fosRemRender === 'function') fosRemRender(); } catch (e) { console.error('Recurring reminders failed:', e); }
 
- // Portfolio by asset type - Center-Stat Ring + Progress Legend
-  const byType = {};
-  pd.forEach(e => {
-    const c = portCalc(e);
-    const key = normalizeAssetType(e.assetType);
-    byType[key] = (byType[key] || 0) + c.currentValue;
-  });
-  const typeKeys   = Object.keys(byType);
-  const typeLabels = typeKeys.map(k => assetTypeLabel(k));
-  const hasPortData = typeKeys.length > 0;
-
-  destroyChart('dash-port-donut');
-  const portDonutEl = document.getElementById('dash-port-donut');
-
-  let portDonutWrap = document.getElementById('dash-port-donut-wrap');
-  if (portDonutEl && portDonutEl.tagName === 'CANVAS') {
-    portDonutWrap = document.createElement('div');
-    portDonutWrap.id = 'dash-port-donut-wrap';
-    portDonutEl.parentNode.replaceChild(portDonutWrap, portDonutEl);
-  }
-  if (!portDonutWrap) portDonutWrap = document.getElementById('dash-port-donut-wrap');
-
-  if (!hasPortData) {
-    portDonutWrap.innerHTML = '<div class="empty-state" style="padding-top:2rem"><i class="fas fa-gem"></i><p>No portfolio data</p></div>';
-  } else {
-    const portDonutTotal = typeKeys.reduce((a,k) => a + byType[k], 0) || 1;
-    portDonutWrap.style.cssText = 'display:flex;align-items:center;gap:18px;height:100%;padding:4px';
-    portDonutWrap.innerHTML = `
-      <div style="position:relative;width:130px;height:130px;flex-shrink:0">
-        <canvas id="dash-port-donut-ring"></canvas>
-        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none">
-          <div style="font-family:'DM Mono',monospace;font-weight:700;font-size:1rem;color:${chartTextColor()}">${typeKeys.length}</div>
-          <div style="font-size:0.6rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-top:1px">Assets</div>
-        </div>
-      </div>
-      <div style="flex:1;display:flex;flex-direction:column;gap:9px;min-width:0;max-height:170px;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none">
-        <style>#dash-port-donut-wrap .legend-scroll::-webkit-scrollbar{display:none}</style>
-        ${typeKeys.map(k => {
-          const hex = assetColor(k);
-          const pct = (byType[k] / portDonutTotal) * 100;
-          return `
-            <div style="display:flex;flex-direction:column;gap:4px">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-                <div style="display:flex;align-items:center;gap:6px;min-width:0">
-                  <span style="width:7px;height:7px;border-radius:50%;background:${hex};box-shadow:0 0 8px ${hex};flex-shrink:0"></span>
-                  <span style="font-size:0.74rem;font-weight:600;color:${chartTextColor()};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${assetTypeLabel(k)}</span>
-                </div>
-                <span style="font-family:'DM Mono',monospace;font-size:0.74rem;font-weight:700;color:${hex};flex-shrink:0">${pct.toFixed(0)}%</span>
-              </div>
-              <div style="height:4px;border-radius:99px;background:rgba(255,255,255,0.06);overflow:hidden">
-                <div data-bar-fill data-target-width="${pct}" style="height:100%;width:${pct}%;border-radius:99px;background:${hex};box-shadow:0 0 6px ${hex}80;transition:width 0.8s cubic-bezier(0.16,1,0.3,1)"></div>
-              </div>
-            </div>
-          `;
-        }).join('')}
-      </div>
-    `;
-
-    const ringCtx = document.getElementById('dash-port-donut-ring').getContext('2d');
-    charts['dash-port-donut'] = new Chart(ringCtx, {
-      type: 'doughnut',
-      data: {
-        labels: typeLabels,
-        datasets: [{
-          data: typeKeys.map(k => byType[k]),
-          ...donutSliceStyle(ringCtx.canvas, typeKeys.map(k => assetColor(k))),
-          spacing: 3,
-          hoverOffset: 6
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        cutout: '72%',
-        animation: { animateRotate: true, duration: 800, easing: 'easeOutQuart' },
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            backgroundColor: fosTipBg(),
-            titleFont: { family:'DM Sans', size:12, weight:'700' },
-            bodyFont:  { family:'DM Mono', size:11 },
-            callbacks: { label: ctx => `  ₹${Math.round(ctx.raw).toLocaleString('en-IN')}` }
-          }
-        }
-      }
-    });
-    animateLiquidBars(portDonutWrap);
-  }
-
-
-// ROI by asset scatter/bubble chart — True Aggregate ROI Calculation
-  const dashByTypeInv = {}, dashGainMap = {};
-  pd.forEach(e => {
-    const c = portCalc(e);
-    const key = normalizeAssetType(e.assetType);
-    dashByTypeInv[key] = (dashByTypeInv[key] || 0) + c.totalInvestment;
-    dashGainMap[key]   = (dashGainMap[key] || 0) + c.gainLoss;
-  });
-  
-  const dashRoiKeys = Object.keys(dashByTypeInv);
-  const hasRoiData = dashRoiKeys.length > 0;
-
-  // We destroy and recreate bubble charts dynamically
-  destroyChart('dash-roi-bar');
-  if (hasRoiData) {
-    const roiCtx = document.getElementById('dash-roi-bar').getContext('2d');
-    charts['dash-roi-bar'] = new Chart(roiCtx, {
-      type: 'bubble',
-      data: {
-        datasets: dashRoiKeys.map((k, i) => {
-          // Calculate True ROI: (Total Gain / Total Investment) * 100
-          const trueRoi = dashByTypeInv[k] > 0 ? (dashGainMap[k] / dashByTypeInv[k]) * 100 : 0;
-          
-          return {
-            label: assetTypeLabel(k),
-            data: [{
-              x: i + 1,
-              y: +trueRoi.toFixed(1),
-              r: Math.max(5, Math.sqrt(byType[k] || 0) / 25) // Bubble size matches overall asset value
-            }],
-            backgroundColor: assetColorA(k, 0.4),
-            borderColor: assetColor(k),
-            borderWidth: 2
-          };
-        })
-      },
-      options: {
-        ...cOpts(false),
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          ...cOpts(false).plugins,
-          legend: { display: false },
-          tooltip: {
-            ...cOpts(false).plugins.tooltip,
-            callbacks: {
-              label: ctx => `  ${ctx.dataset.label}: ${ctx.parsed.y}% ROI`
-            }
-          }
-        },
-        scales: {
-          y: {
-            display: true,
-            title: { display: true, text: 'ROI %', color: '#64748b', font: { size: 10 } },
-            ticks: { color: chartTextColor(), callback: v => v + '%' },
-            grid: { display: false },
-            border: { display: false } // <-- Removes the vertical line
-          },
-          x: { 
-            display: true,
-            ticks: { color: chartTextColor(), font: { size: 10 } },
-            grid: { display: false },
-            border: { display: false } // <-- Removes the horizontal line
-          }
-        }
-      }
-    });
-  }
-
-  // Top 3 Holdings - Liquid Flow Bars (matches Cash Flow Snapshot style)
-  const sorted = pd.map(e => ({...e, ...portCalc(e)})).sort((a,b) => b.roi - a.roi).slice(0,3);
-  const top3El = document.getElementById('dash-top3');
-
-  if (sorted.length) {
-    const top3Max = Math.max(...sorted.map(s => Math.abs(s.roi))) || 1;
-    const isLightTop3 = document.body.classList.contains('light-mode');
-    top3El.innerHTML = `<div style="display:flex;flex-direction:column;gap:18px;padding:6px 4px">` +
-      sorted.map(s => {
-        const u = s.unit === 'grams' ? 'g' : s.unit === 'units' ? 'u' : '';
-        const label = `${assetTypeLabel(s.assetType)} ${s.quantity}${u}`;
-        const hex = assetColor(s.assetType);
-        const pct = Math.max(3, (Math.abs(s.roi) / top3Max) * 100);
-        const trackBg = isLightTop3 ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.05)';
-        return `
-          <div style="display:flex;flex-direction:column;gap:6px">
-            <div style="display:flex;justify-content:space-between;align-items:baseline">
-              <div style="display:flex;align-items:center;gap:8px">
-                <span style="width:8px;height:8px;border-radius:50%;background:${hex};box-shadow:0 0 10px ${hex}"></span>
-                <span style="font-size:0.8rem;font-weight:700;color:${chartTextColor()}">${label}</span>
-              </div>
-              <div style="display:flex;align-items:baseline;gap:8px">
-                <span style="font-family:'DM Mono',monospace;font-size:0.92rem;font-weight:700;color:${hex}">${s.roi.toFixed(1)}%</span>
-                <span style="font-size:0.65rem;color:var(--text-muted);font-family:'DM Mono',monospace">₹${Math.round(s.gainLoss).toLocaleString('en-IN')}</span>
-              </div>
-            </div>
-            <div style="height:14px;border-radius:99px;background:${trackBg};overflow:hidden;position:relative;border:1px solid ${hex}22">
-              <div style="height:100%;width:${pct}%;border-radius:99px;background:linear-gradient(90deg, ${hex}aa, ${hex});box-shadow:0 0 14px ${hex}80, inset 0 1px 0 rgba(255,255,255,0.3);transition:width 0.8s cubic-bezier(0.16,1,0.3,1);position:relative">
-                <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(255,255,255,0.25), transparent 60%);border-radius:99px"></div>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('') + `</div>`;
-  } else {
-    top3El.innerHTML = '<div class="empty-state"><i class="fas fa-inbox"></i>No portfolio data</div>';
-  }
-
   // handed to the chart styling layer (fos-fx7): the exact figures computed above, never recomputed there
-  window.__fosDash = { inc: totalInc, exp: totalExp, loan: totalLoan, inv: totalInv, rv: _rv, balance, savingsRate, mix: mixEntries, roiInv: dashByTypeInv, roiGain: dashGainMap, byType, top3: sorted };
+  window.__fosDash = { inc: totalInc, exp: totalExp, loan: totalLoan, inv: totalInv, rv: _rv, balance, savingsRate, mix: mixEntries };
 
   // Phase 1 — lightweight UI, no charts, runs immediately
   renderBudgetAlerts(data);
@@ -29299,7 +28998,7 @@ function updateChartsForTheme() {
       if (!chart) return;
       
       // Prevents double-rendering charts that the dashboard already rebuilds on its own
-      const activeDashboardCharts = ['dash', 'dash-port-donut', 'dash-roi-bar', 'dash-top3-chart', 'spark-Income', 'spark-Expense', 'spark-Loan', 'spark-Investment', 'credit-bar', 'credit-type-d', 'dash-credit-donut', 'dash-credit-emi'];
+      const activeDashboardCharts = ['dash', 'spark-Income', 'spark-Expense', 'spark-Loan', 'spark-Investment', 'credit-bar', 'credit-type-d', 'dash-credit-donut', 'dash-credit-emi'];
       if (activeView === 'dashboard' && activeDashboardCharts.includes(key)) return;
       
       if (chart.options && chart.options.scales) {
@@ -29320,7 +29019,6 @@ function updateChartsForTheme() {
       chart.update('none'); 
     });
 
-    if (typeof renderTradingViewChart === 'function') renderTradingViewChart();
     if      (activeView === 'dashboard')      renderDashboard();
     else if (activeView === 'analytics')      renderAnalytics();
     else if (activeView === 'networth')       renderNetWorth();
@@ -30363,8 +30061,7 @@ const MarketEngine = {
   },
 
   init() {
-    const grid = document.getElementById('market-pulse-grid');
-    if (!grid) return;
+    const grid = document.getElementById('market-pulse-grid');   // panel removed from the dashboard: engine now runs headless (feeds Portfolio gold/silver sync)
     const saved = this.store();
     let html = '';
     this.assets.forEach(a => {
@@ -30398,7 +30095,7 @@ const MarketEngine = {
         </div>
       `;
     });
-    grid.innerHTML = html;
+    if (grid) grid.innerHTML = html;
 
     this.assets.forEach(a => {
       this.stamp(a); this.paintChange(a);
@@ -30547,39 +30244,6 @@ const MarketEngine = {
     return { gold24, silver };
   }
 };
-
-// ── NEW: Handle clicking and highlighting market cards ──
-function selectMarketCard(assetId) {
-  // 1. Remove the active class from all market cards
-  document.querySelectorAll('.market-card').forEach(card => {
-    card.classList.remove('active');
-  });
-
-  // 2. Add the active class to the clicked card
-  const selectedCard = document.getElementById('mc-card-' + assetId);
-  if (selectedCard) {
-    selectedCard.classList.add('active');
-  }
-
-  // 3. Automatically update the TradingView chart to match the clicked card
-  const assetMap = {
-    'gold24': 'OANDA:GC1!', // TradingView symbol for Gold
-    'gold22': 'OANDA:GC1!', // TradingView doesn't have 22K specifically, use standard Gold
-    'silver': 'OANDA:SI1!', // TradingView symbol for Silver
-    'nifty': 'BSE:NIFTY',
-    'sensex': 'BSE:SENSEX',
-    'usd': 'FX:USDINR',
-    'crude': 'NYMEX:CL1!',
-    'petrol': 'NYMEX:RB1!', // Gasoline proxy
-    'diesel': 'NYMEX:HO1!', // Heating Oil proxy
-    'lpg': 'NYMEX:NG1!'     // Natural Gas proxy
-  };
-
-  const tvSymbol = assetMap[assetId];
-  if (tvSymbol) {
-    updateChartSymbol(tvSymbol);
-  }
-}
 
 // ── INVESTMENT SCENARIO — ASSET CONFIG ──────────────────────────────────────
 // Central config for the Scenario module's Asset Type dropdown. Adding a future
@@ -30865,8 +30529,6 @@ window.onload = () => {
   // 2. Start the Live Market Engine
   MarketEngine.init();
 
-  // Draw the TradingView chart on load (if its script was blocked or failed, carry on loading the rest of the app)
-  try { renderTradingViewChart(); } catch (e) { console.warn('TradingView chart unavailable:', e); }
 
   // Build the dropdown HTML options FIRST
   buildFilterDropdowns();
@@ -30966,7 +30628,7 @@ window.onload = () => {
 
 function initDragAndDrop() {
   // BUMPED TO v4: Forces a clean layout reset so the new Market widgets get properly registered!
-  const LAYOUT_KEY = 'fos_dashboard_layout_v4';
+  const LAYOUT_KEY = 'fos_dashboard_layout_v5';
   
   // Get or create unique ID for an element
   function getElementId(element, viewId, index) {
@@ -31167,19 +30829,21 @@ function initDragAndDrop() {
     
     if (!allLayouts['view-dashboard']) {
       allLayouts['view-dashboard'] = [
-        'view-dashboard-section-0',   // KPI Grid
-        'view-dashboard-section-1',   // Gamification Strip  
-        'view-dashboard-section-2',   // Badge Showcase
-        'view-dashboard-section-3',   // Portfolio Snapshot
-        'view-dashboard-section-4',   // Budget Alerts
-        'view-dashboard-section-5',   // LIVE MARKET OVERVIEW (Hardcoded)
-        'view-dashboard-section-6',   // TradingView Chart (Hardcoded)
-        'view-dashboard-section-7',   // EMI Reminder
-        'view-dashboard-section-8',   // Sparkline Row
-        'view-dashboard-section-9',   // Cash Flow Snapshot + Spending Mix
-        'view-dashboard-section-10',  // Portfolio charts (3col)
-        'view-dashboard-section-11',  // Credit Overview title
-        'view-dashboard-section-12'   // Credit charts (3col)
+        // Section ids are assigned by position in the page, in order (0 = first). Portfolio Snapshot,
+        // Live Market Overview, TradingView and the portfolio charts row were removed from the dashboard.
+        'view-dashboard-section-0',
+        'view-dashboard-section-1',
+        'view-dashboard-section-2',
+        'view-dashboard-section-3',
+        'view-dashboard-section-4',
+        'view-dashboard-section-5',
+        'view-dashboard-section-6',
+        'view-dashboard-section-7',
+        'view-dashboard-section-8',
+        'view-dashboard-section-9',
+        'view-dashboard-section-10',
+        'view-dashboard-section-11',
+        'view-dashboard-section-12'
       ];
     }
     
@@ -31347,65 +31011,6 @@ function highlightTransaction(id) {
 </script>
 
 <script>
-// ── DYNAMIC TRADINGVIEW ENGINE ──
-function renderTradingViewChart(symbol = null) {
-  const isLight = document.body.classList.contains('light-mode');
-  const currentSym = symbol || window._tvSym || 'FX:USDJPY';
-  window._tvSym = currentSym;
-
-  const container = document.getElementById('tv_chart_main');
-  if (!container) return;
-  container.innerHTML = ''; 
-
-  new TradingView.widget({
-    "autosize": true,
-    "symbol": currentSym,
-    "interval": "15",
-    "timezone": "Asia/Kolkata",
-    "theme": isLight ? "light" : "dark", // <--- Dynamically switches!
-    "style": "1",
-    "locale": "en",
-    "enable_publishing": false,
-    "backgroundColor": isLight ? "#ffffff" : "rgba(7, 10, 11, 0.95)", // <--- White in light mode!
-    "gridColor": isLight ? "rgba(0, 0, 0, 0.06)" : fosBrandRgba(0.08),
-    "hide_top_toolbar": false,
-    "hide_legend": false,
-    "save_image": false,
-    "allow_symbol_change": true,
-    "container_id": "tv_chart_main"
-  });
-}
-
-// Header is display-only: it mirrors whichever symbol the chart is showing.
-function tvDisplayName(sym) {
-  var s = String(sym || '').split(':').pop().trim().toUpperCase();
-  return /^[A-Z]{6}$/.test(s) ? s.slice(0,3) + '/' + s.slice(3) : s;
-}
-function setTvHeader(sym) {
-  var el = document.getElementById('current-symbol');
-  if (el && sym) el.textContent = tvDisplayName(sym);
-}
-// Programmatic change (e.g. clicking a market card) — reloads the chart and updates the header.
-function updateChartSymbol(sym) {
-  sym = String(sym || '').trim().toUpperCase();
-  if (!sym) return;
-  setTvHeader(sym);
-  renderTradingViewChart(sym);
-}
-// Best-effort: pick up symbol changes made inside TradingView's own selector via its iframe messages.
-window.addEventListener('message', function (e) {
-  try {
-    if (!/tradingview\.com$/.test(new URL(e.origin).hostname)) return;
-    var d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
-    if (!d || typeof d !== 'object') return;
-    var tag = String(d.name || d.type || d.event || '').toLowerCase();
-    if (tag.indexOf('symbol') === -1) return;
-    var p = d.data || d.payload || d.params || d;
-    var s = p.pro_name || p.symbol || p.short_name || p.name;
-    if (typeof s === 'string' && s) { window._tvSym = s; setTvHeader(s); }
-  } catch (err) { /* ignore unrelated messages */ }
-});
-
 // ── AUTO-BACKUP REMINDER ──
 (function initBackupReminder() {
   const BACKUP_KEY   = 'financeOS_lastBackup';
@@ -36333,19 +35938,6 @@ function renderSubscriptions() {
     if(e.key==='Enter'||e.key===' '||e.key==='F4'||(e.altKey&&(e.key==='ArrowDown'||e.key==='ArrowUp'))){ e.preventDefault(); open(sel); }
   },true);
 })();
-</script>
-<script>
-/* TradingView panel minimize / expand (state remembered on this device) */
-function toggleTvPanel(force){
-  var p=document.getElementById('tv-panel'); if(!p) return;
-  var min = (typeof force==='boolean') ? force : !p.classList.contains('tv-min');
-  p.classList.toggle('tv-min', min);
-  var b=document.getElementById('tv-min-btn');
-  if(b){ b.setAttribute('aria-expanded', String(!min)); var t=min?'Expand chart':'Minimize chart'; b.title=t; b.setAttribute('aria-label',t); }
-  try{ localStorage.setItem('fos_tv_minimized', String(min)); }catch(e){}
-  if(!min) setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 320);
-}
-(function(){ try{ if(localStorage.getItem('fos_tv_minimized')==='true') toggleTvPanel(true); }catch(e){} })();
 </script>
 <!-- ══════════════════════════════════════════════════════════════════════════
      TRANSACTION ANALYTICS MODAL  (Transactions page → "Analytics" button)
@@ -42658,9 +42250,6 @@ body.light-mode #adm-root{--fs-ok:#059669;--fs-bad:#dc2626;--fs-warn:#b45309}
   var SECTIONS = [
     ['kpi', 'Key figures (balance, income, spending)', function (c) { return c.classList.contains('kpi-grid'); }],
     ['game', 'Streaks & achievements strip', function (c) { return c.classList.contains('gamification-strip'); }],
-    ['snap', 'Portfolio snapshot', function (c) { return c.classList.contains('mob-snap'); }],
-    ['market', 'Live market overview', function (c) { return /^\s*LIVE MARKET OVERVIEW/i.test(c.textContent || '') && c.id !== 'tv-panel'; }],
-    ['tv', 'TradingView live feed', function (c) { return c.id === 'tv-panel'; }],
     ['emi', 'Upcoming EMI reminders', function (c) { return c.id === 'emi-reminder-strip'; }],
     ['spark', 'Trend sparklines', function (c) { return c.classList.contains('sparkline-row'); }],
     ['charts', 'Cash flow & spending mix', function (c) { return c.classList.contains('charts-row'); }],
@@ -42937,8 +42526,7 @@ body.light-mode #adm-root{--fs-ok:#059669;--fs-bad:#dc2626;--fs-warn:#b45309}
     Q('port-tax', 'Portfolio tax', 'Capital gains and tax view.'),
     Q('port-stress', 'Stress test', 'Market-fall simulations.'),
     { id: 'assetcats', label: 'Asset category shortcuts', desc: 'The Gold, Stocks, Crypto and other quick filters in the portfolio menu.', group: 'Tools & panels', sel: ['.port-sidebar .port-nav-item[onclick^="filterPortAsset"]', '.drawer-cat'] },
-    { id: 'notifications', label: 'Notifications centre', desc: 'The bell entry and the notifications panel.', group: 'Tools & panels', sel: ['#fin-nav-notifications', '#mob-notifications'], fn: ['openNotificationsPanel'] },
-    { id: 'tv', label: 'Live market feed panel', desc: 'The TradingView panel on the dashboard.', group: 'Tools & panels', sel: ['#tv-panel'] }
+    { id: 'notifications', label: 'Notifications centre', desc: 'The bell entry and the notifications panel.', group: 'Tools & panels', sel: ['#fin-nav-notifications', '#mob-notifications'], fn: ['openNotificationsPanel'] }
   ];
   var GROUPS = ['Finance pages', 'Playbook & My Zone', 'Portfolio pages', 'Tools & panels'];
   var BYID = {}; F.forEach(function (f) { BYID[f.id] = f; });
@@ -47518,14 +47106,12 @@ body.light-mode .fa-fl{background:#fff}
   'use strict';
   var mq = window.matchMedia('(max-width:900px)');
 
-  /* 1. tag KPI grid + Portfolio Snapshot so CSS can float them to the top */
+  /* 1. tag KPI grid so CSS can float it to the top */
   function tagSections() {
     var v = document.getElementById('view-dashboard');
     if (!v) return;
     function top(el) { while (el && el.parentElement !== v) el = el.parentElement; return el; }
     var k = v.querySelector('.kpi-grid'); if (k && top(k)) top(k).classList.add('mob-kpi');
-    var t = Array.prototype.find.call(v.querySelectorAll('.panel-title'), function (e) { return /portfolio snapshot/i.test(e.textContent); });
-    if (t && top(t)) top(t).classList.add('mob-snap');
   }
 
   /* 2. top bar folds away while scrolling down, comes back on scroll up / at top */
@@ -56495,6 +56081,13 @@ body.light-mode #fd-month .fm-qa button { background:#f8fafc; border-color:#e2e8
 #fd-month .fm-txt b { color:var(--text-main); }
 #fd-month .fm-txt .up { color:#fbbf24; } #fd-month .fm-txt .dn { color:#34d399; }
 body.light-mode #fd-month .fm-txt .up { color:#b45309; } body.light-mode #fd-month .fm-txt .dn { color:#047857; }
+#fd-month .fm-txt p { margin:0 0 6px; } #fd-month .fm-txt p:last-of-type { margin-bottom:0; }
+#fd-month .fm-txt .mut { color:var(--text-muted); }
+#fd-month .fm-st { margin-top:10px; }
+#fd-month .fm-chip { display:inline-block; font:800 .6rem/1 'DM Sans',system-ui,sans-serif; letter-spacing:.06em; text-transform:uppercase; padding:4px 9px; border-radius:99px; border:1px solid currentColor; cursor:help; }
+#fd-month .fm-chip.ok { color:#34d399; } #fd-month .fm-chip.warn { color:#fbbf24; } #fd-month .fm-chip.bad { color:#f87171; } #fd-month .fm-chip.flat { color:var(--text-muted); }
+body.light-mode #fd-month .fm-chip.ok { color:#047857; } body.light-mode #fd-month .fm-chip.warn { color:#b45309; } body.light-mode #fd-month .fm-chip.bad { color:#b91c1c; }
+#fd-month .fm-foot { margin-top:8px; font-size:.64rem; line-height:1.4; color:var(--text-muted); }
 /* next 7 days */
 #fd-month .fm-days { display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:6px; }
 #fd-month .fm-day { min-width:0; border-radius:12px; padding:8px 7px; background:rgba(148,163,184,.06); border:1px solid transparent; display:flex; flex-direction:column; gap:5px; min-height:92px; }
@@ -56622,33 +56215,116 @@ body.light-mode #fos-net { background:#fff; color:#0f172a; box-shadow:0 12px 32p
     });
   }
 
-  /* ── D2: this month's spending pace ── */
+  /* ── D2: this month's spending pace ──
+     The projection comes from the Month-End Forecast engine (window.fcsCompute), so this card and that panel always agree:
+        month-end = spent so far + entries already scheduled + recurring bills still due + expected everyday spending
+     Everyday spending is a per-category blend of this month's pace and your earlier months' pace, weighted by your usual weekday
+     pattern. Big one-off purchases and recurring bills are NOT stretched across the month (that is what made a straight line
+     "spent / days x days-in-month" explode when rent was paid on the 1st).
+     The verdict then compares the projection with, in this order:
+        1. your category budgets (each category against its own limit),
+        2. your own usual month (average of up to 3 earlier months with full data),
+        3. the same day last month.
+     Every number is derived from the person's own entries. When there is nothing to base an estimate on, no estimate is shown. */
+  function ord(n) { var x = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (x[(v - 20) % 10] || x[v] || x[0]); }
   function pace() {
     var t = new Date(), Y = t.getFullYear(), M = t.getMonth(), D = t.getDate(), dim = new Date(Y, M + 1, 0).getDate();
-    var mk = Y + '-' + p2(M + 1), pk = (M ? Y : Y - 1) + '-' + p2(M ? M : 12);
-    var L = fosLedger(mk), LP = fosLedger(pk), spent = L.expense, last = LP.expense;
-    var proj = D >= 3 ? spent / D * dim : null, bud = 0;
-    try { Object.keys(budgets || {}).forEach(function (k) { bud += Number(budgets[k]) || 0; }); } catch (e) { }
-    return { spent: spent, last: last, proj: proj, bud: bud, D: D, dim: dim, early: D < 7, month: MS[M], prevMonth: MS[M ? M - 1 : 11] };
-  }
-  function paceHtml(p) {
-    var top = Math.max(p.proj || p.spent, p.last, p.bud, 1) * 1.08;
-    var w = function (v) { return Math.max(0, Math.min(100, v / top * 100)).toFixed(1) + '%'; };
-    var note;
-    if (p.proj == null) note = 'Too early in ' + p.month + ' to estimate. Check back after the 3rd.';
-    else {
-      var vs = p.last > 0 ? Math.round((p.proj - p.last) / p.last * 100) : null;
-      note = 'At this rate you’ll spend about <b>' + money(p.proj) + '</b> in ' + p.month + (p.early ? ' (early estimate)' : '') + '.';
-      if (vs != null) note += ' That’s <span class="' + (vs > 0 ? 'up' : 'dn') + '">' + Math.abs(vs) + '% ' + (vs > 0 ? 'more' : 'less') + '</span> than ' + p.prevMonth + ' (' + money(p.last) + ').';
-      if (p.bud > 0) note += p.proj > p.bud ? ' It’s <span class="up">' + money(p.proj - p.bud) + ' over</span> your monthly budgets.' : ' That fits within your monthly budgets (' + money(p.bud) + ').';
+    var mk = Y + '-' + p2(M + 1), pk = (M ? Y : Y - 1) + '-' + p2(M ? M : 12), pdim = new Date(Y, M, 0).getDate();
+    var F = null; try { F = typeof window.fcsCompute === 'function' ? window.fcsCompute() : null; } catch (e) { F = null; }
+
+    /* earlier months' totals, and last month up to the same day */
+    var tot = {}, first = '9999-99-99', prevTo = 0;
+    rows().forEach(function (r) {
+      if (!r || r.type !== 'Expense') return;
+      var d = String(r.date || '').slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+      var a = Number(r.amount) || 0, k = d.slice(0, 7); tot[k] = (tot[k] || 0) + a; if (d < first) first = d;
+      if (k === pk && +d.slice(8, 10) <= Math.min(D, pdim)) prevTo += a;
+    });
+    var N = 3; try { N = FOSC('forecast.historyMonths') || 3; } catch (e) { }
+    var fk = first.slice(0, 7), fday = +first.slice(8, 10);
+    var full = Object.keys(tot).filter(function (k) { return k < mk && tot[k] > 0 && !(k === fk && fday > 5); }).sort().reverse();   // a month the person started tracking part-way is not a full month
+    var hist = full.slice(0, N), normal = hist.length ? hist.reduce(function (s, k) { return s + tot[k]; }, 0) / hist.length : 0;
+    var lastOk = full.indexOf(pk) >= 0;
+
+    var spent = 0; if (F) spent = F.T.sofar; else { try { spent = fosLedger(mk).expense; } catch (e) { } }
+    var p = { spent: spent, last: lastOk ? tot[pk] : 0, prevTo: lastOk ? prevTo : null, normal: normal, nHist: hist.length, D: D, dim: dim, month: MS[M], prevMonth: MS[M ? M - 1 : 11],
+      proj: null, lo: null, hi: null, floor: 0, sched: 0, rec: 0, rem: 0, due: [], bud: 0, budProj: 0, budLeft: 0, over: [], allow: null, conf: 'none', hn: 0,
+      st: { cls: 'flat', label: 'Too early', why: 'Not enough information in ' + MS[M] + ' yet.' }, empty: true };
+    if (!F || F.empty) return p;
+    p.empty = false;
+
+    var T = F.T; p.sched = T.sched; p.rec = T.rec; p.rem = T.rem; p.floor = T.sofar + T.sched + T.rec; p.hn = F.hist;
+    p.due = (F.recDue || []).slice().sort(function (x, y) { return y.amt - x.amt; }).slice(0, 3).map(function (x) { return { name: x.name, amt: x.amt, day: Math.round(x.day), late: !!x.late }; });
+    if (!F.early) { p.proj = F.proj; p.lo = F.lo; p.hi = F.hi; }
+
+    /* budgets: each category against its own limit */
+    F.cats.forEach(function (c) {
+      if (!(c.lim > 0)) return;
+      var used = c.sofar + c.sched + c.rec;
+      p.bud += c.lim; p.budProj += c.proj; if (c.lim > used) p.budLeft += c.lim - used;
+      if (used > c.lim) p.over.push({ k: c.k, by: used - c.lim, blown: true });                       // certain: already past the limit
+      else if (!F.early && c.proj > c.lim) p.over.push({ k: c.k, by: c.proj - c.lim, blown: false });   // projected to pass it
+    });
+    p.over.sort(function (x, y) { return y.by - x.by; });
+    var left = dim - D; if (p.bud > 0 && left > 0) p.allow = p.budLeft / left;
+
+    p.conf = F.early ? 'low' : (p.hn >= 2 && D >= 7) ? 'high' : (p.hn >= 1 || D >= 10) ? 'medium' : 'low';
+
+    /* verdict */
+    var oSum = p.over.reduce(function (s, o) { return s + o.by; }, 0);
+    if (p.over.length) p.st = { cls: (p.bud > 0 && oSum > 0.1 * p.bud) ? 'bad' : 'warn', label: 'Over budget', why: 'At least one budgeted category is past, or on course to pass, its own limit.' };
+    else if (p.proj != null && normal > 0) {
+      var q = p.proj / normal;
+      p.st = q >= 1.15 ? { cls: 'warn', label: 'Above usual', why: 'Projected at least 15% above your usual month.' }
+           : q <= 0.85 ? { cls: 'ok', label: 'Below usual', why: 'Projected at least 15% below your usual month.' }
+           : { cls: 'ok', label: 'On track', why: 'Projected within 15% of your usual month.' };
     }
-    return '<div class="fm-cap">Spending pace<span>Day ' + p.D + ' of ' + p.dim + '</span></div>' +
-      '<div class="fm-big">' + money(p.spent) + '<small>spent so far</small></div>' +
-      '<div class="fm-bar" role="img" aria-label="Spent ' + esc(money(p.spent)) + (p.proj != null ? ', on pace for ' + esc(money(p.proj)) : '') + '">' +
+    else if (p.proj != null && p.bud > 0) p.st = { cls: 'ok', label: 'Within budget', why: 'Every budgeted category is projected to stay inside its limit.' };
+    else if (p.proj != null) p.st = { cls: 'flat', label: 'Tracking', why: 'Comparisons appear once you have a full earlier month or set budgets.' };
+    return p;
+  }
+  function pct(a, b) { return b > 0 ? Math.round((a - b) / b * 100) : null; }
+  function paceHtml(p) {
+    var cap = '<div class="fm-cap">Spending pace<span>Day ' + p.D + ' of ' + p.dim + '</span></div>';
+    var big = '<div class="fm-big">' + money(p.spent) + '<small>spent so far</small></div>';
+    if (p.empty) return cap + big + '<div class="fm-txt">Add your expenses to see where ' + esc(p.month) + ' is heading, based on your own history, bills and budgets.</div>';
+
+    var showBud = p.bud > 0 && p.proj != null && p.proj > 0 && p.budProj / p.proj >= 0.6;   // the budget line only means something when budgets cover most of the spending
+    var top = Math.max(p.proj != null ? (p.hi || p.proj) : p.floor, p.spent, p.last, showBud ? p.bud : 0, 1) * 1.08;
+    var w = function (v) { return Math.max(0, Math.min(100, v / top * 100)).toFixed(1) + '%'; };
+    var bar = '<div class="fm-bar" role="img" aria-label="Spent ' + esc(money(p.spent)) + (p.proj != null ? ', on pace for ' + esc(money(p.proj)) : '') + '">' +
         (p.proj != null ? '<s style="width:' + w(p.proj) + '"></s>' : '') + '<i style="width:' + w(p.spent) + '"></i>' +
-        (p.last > 0 ? '<u style="left:' + w(p.last) + '" title="' + esc(p.prevMonth) + ' total"></u>' : '') + (p.bud > 0 ? '<u class="bud" style="left:' + w(p.bud) + '" title="Monthly budgets"></u>' : '') + '</div>' +
-      '<div class="fm-leg"><span><em></em>Spent</span>' + (p.proj != null ? '<span><em class="p"></em>On pace for</span>' : '') + (p.last > 0 ? '<span><em class="l"></em>' + esc(p.prevMonth) + '</span>' : '') + (p.bud > 0 ? '<span><em class="b"></em>Budgets</span>' : '') + '</div>' +
-      '<div class="fm-txt">' + note + '</div>';
+        (p.last > 0 ? '<u style="left:' + w(p.last) + '" title="' + esc(p.prevMonth) + ' total"></u>' : '') +
+        (showBud ? '<u class="bud" style="left:' + w(p.bud) + '" title="Total of your monthly budgets"></u>' : '') + '</div>';
+    var leg = '<div class="fm-leg"><span><em></em>Spent</span>' + (p.proj != null ? '<span><em class="p"></em>On pace for</span>' : '') +
+        (p.last > 0 ? '<span><em class="l"></em>' + esc(p.prevMonth) + '</span>' : '') + (showBud ? '<span><em class="b"></em>Budgets</span>' : '') + '</div>';
+    var chip = '<div class="fm-st"><span class="fm-chip ' + p.st.cls + '" title="' + esc(p.st.why) + '">' + esc(p.st.label) + '</span></div>';
+
+    var L = [], rng = (p.lo != null && p.hi != null && short(p.lo) !== short(p.hi)) ? ' <span class="mut">(likely ' + short(p.lo) + '–' + short(p.hi) + ')</span>' : '';
+    if (p.proj != null) {
+      L.push('At this pace you’ll spend about <b>' + money(p.proj) + '</b> by ' + p.dim + ' ' + esc(p.month) + '.' + rng);
+      var more = [];
+      if (p.rec > 0) more.push('<b>' + money(p.rec) + '</b> recurring bills');
+      if (p.sched > 0) more.push('<b>' + money(p.sched) + '</b> scheduled');
+      if (p.rem > 0) more.push('≈<b>' + money(p.rem) + '</b> everyday spending');
+      if (more.length) L.push('<span class="mut">Still to come:</span> ' + more.join(' · ') + '.');
+      if (p.due.length) L.push('<span class="mut">Bills expected:</span> ' + p.due.map(function (x) { return esc(x.name) + ' ' + money(x.amt) + ' <span class="mut">(~' + ord(x.day) + (x.late ? ', not logged yet' : '') + ')</span>'; }).join(', ') + '.');
+      var cmp = [], pn = pct(p.proj, p.normal);
+      if (pn != null) cmp.push(Math.abs(pn) < 5 ? 'In line with your usual month (' + short(p.normal) + ').' : '<span class="' + (pn > 0 ? 'up' : 'dn') + '">' + Math.abs(pn) + '% ' + (pn > 0 ? 'above' : 'below') + '</span> your usual month (' + short(p.normal) + ', average of ' + p.nHist + ' month' + (p.nHist > 1 ? 's' : '') + ').');
+      var unlogged = p.due.some(function (x) { return x.late; });   // a usual bill is missing this month, so a day-by-day comparison would be skewed
+      var pp = (p.prevTo > 0 && !unlogged) ? pct(p.spent, p.prevTo) : null;
+      if (pp != null) cmp.push('By day ' + p.D + ' last month you’d spent ' + money(p.prevTo) + ' (' + (Math.abs(pp) < 5 ? 'about the same now' : '<span class="' + (pp > 0 ? 'up' : 'dn') + '">' + Math.abs(pp) + '% ' + (pp > 0 ? 'more' : 'less') + '</span> now') + ').');
+      if (cmp.length) L.push(cmp.join(' '));
+    } else {
+      L.push('Too early for a reliable estimate: ' + esc(p.month) + ' has just started and there is no earlier history to learn from.' + (p.floor > p.spent ? ' At least <b>' + money(p.floor) + '</b> is already lined up for the month.' : ''));
+    }
+    if (p.over.length) L.push('<span class="up">Over budget:</span> ' + p.over.slice(0, 2).map(function (o) { return esc(o.k) + ' ' + (o.blown ? 'already over by ' : '+') + money(o.by); }).join(', ') + (p.over.length > 2 ? ' and ' + (p.over.length - 2) + ' more' : '') + '.');
+    else if (p.bud > 0 && p.allow != null) L.push(p.budLeft > 0 ? 'Budgeted categories can take about <b>' + money(p.allow) + '</b> a day for the rest of the month.' : 'Your budgets are fully used for ' + esc(p.month) + '.');
+    var hm = p.hn + ' earlier month' + (p.hn === 1 ? '' : 's');
+    var foot = p.conf === 'high' ? 'Based on ' + hm + ' of your own spending plus this month so far.'
+      : p.conf === 'medium' ? (p.hn >= 2 ? 'Early in the month, so this leans on your ' + hm + '.' : p.hn === 1 ? 'Based on 1 earlier month, so treat it as a guide.' : 'Built from this month alone, so treat it as a guide.')
+      : 'Rough estimate. It sharpens as the month goes on and as you add history.';
+    return cap + big + bar + leg + chip + '<div class="fm-txt">' + L.map(function (x) { return '<p>' + x + '</p>'; }).join('') + (p.proj != null ? '<div class="fm-foot">' + foot + '</div>' : '') + '</div>';
   }
 
   /* ── D3: what is due in the next 7 days ── */
@@ -56739,7 +56415,6 @@ body.light-mode #fos-net { background:#fff; color:#0f172a; box-shadow:0 12px 32p
   function place(el) {
     var v = $('view-dashboard'); if (!v) return;
     var kpi = sectionOf(v.querySelector('.kpi-grid')), after = kpi;
-    if (kpi) { var nx = kpi.nextElementSibling; if (nx && /portfolio snapshot/i.test((nx.querySelector('.panel-title') || {}).textContent || '')) after = nx; }
     var attn = $('fd-attn');
     if (el.id === 'fd-welcome') after = attn && attn.parentElement === v ? attn : null;
     if (after) { if (after.nextElementSibling !== el) after.insertAdjacentElement('afterend', el); }
