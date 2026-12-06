@@ -11,40 +11,84 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="fos-integrity" content="045a2b6814188019492a77cf79e09db144a759366e393d7b11de6945d44b0d76">
+<meta name="fos-integrity" content="dbb4ae5ef1ffa7e9c9db87f7177f2907239e69b644f8b5077541aa32d74a805c">
 <script id="fos-tamper-guard">
-/*! \u00a9 2026 MC Enterprise. Integrity check: detects a copy of this file that no longer matches the
-    official release and locks it with a notice. This checks the FILE as served, not live memory --
-    see AUDIT.md / the message in chat for exactly what it does and does not catch. */
+/*! © 2026 MC Enterprise. Integrity check: compares this file, as served, with the hash stamped into it at release.
+    On a mismatch the app is paused behind a notice. The registered owner can verify ownership with the owner key
+    (only a double hash of it is stored here) and carry on; that device is then remembered. */
 (function () {
   var PLACEHOLDER = 'FOS-INTEGRITY-PLACEHOLDER';
+  var OWNER_SALT = 'fos-owner-v1', OWNER_HASH = '99f31a173ab0e4a7a222d2ac0c3a047f7adce69a1621c9016a48523c02ebda71', OWNER_KEY = 'fos_owner_token';
+  async function sha(s) {
+    var b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+    return Array.from(new Uint8Array(b)).map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+  }
+  async function isOwner() {
+    try {
+      if (!window.crypto || !crypto.subtle) return false;
+      var t = localStorage.getItem(OWNER_KEY);
+      return !!t && (await sha(t)) === OWNER_HASH;
+    } catch (e) { return false; }
+  }
+  function unlock() {
+    window.FosOwnerOK = true;
+    var o = document.getElementById('fos-tamper-lock');
+    if (o) o.remove();
+    document.documentElement.style.overflow = '';
+  }
   function lock() {
     try {
+      if (document.getElementById('fos-tamper-lock')) return;
       var o = document.createElement('div');
       o.id = 'fos-tamper-lock';
-      o.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(5,7,8,.98);color:#e2e8f0;display:flex;align-items:center;justify-content:center;text-align:center;font-family:system-ui,-apple-system,Segoe UI,sans-serif;padding:24px';
-      o.innerHTML = '<div style="max-width:440px"><div style="font-size:1.35rem;font-weight:800;margin-bottom:10px">This copy of FinanceOS could not be verified</div><div style="opacity:.85;font-size:.95rem;line-height:1.65">The file running in this browser does not match the official release, so it has been locked rather than left to run.<br><br>Modifying, redistributing or running an altered copy of this app is unethical and is not something we allow. If this is your own deployment and you edited index.html, re-run <code>node tools/stamp.mjs index.html</code> and redeploy.<br><br>&copy; 2026 MC Enterprise. All rights reserved.</div></div>';
+      o.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#050708;color:#e2e8f0;display:flex;align-items:center;justify-content:center;text-align:center;font-family:system-ui,-apple-system,Segoe UI,sans-serif;padding:24px;overflow:auto';
+      o.innerHTML =
+        '<div style="max-width:460px;width:100%">' +
+          '<div style="font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#38bdf8;font-weight:700;margin-bottom:12px">Security check</div>' +
+          '<div style="font-size:1.35rem;font-weight:800;margin-bottom:10px">We couldn\u2019t verify this copy of FinanceOS</div>' +
+          '<div style="opacity:.85;font-size:.95rem;line-height:1.65">The file loaded in this browser does not match the verified release, so access has been paused to protect your data.</div>' +
+          '<div style="margin:22px 0 0;padding:16px;border:1px solid rgba(148,163,184,.25);border-radius:12px;background:rgba(15,23,42,.6);text-align:left">' +
+            '<div style="font-weight:700;font-size:.9rem;margin-bottom:4px">Are you the owner?</div>' +
+            '<div style="opacity:.75;font-size:.82rem;line-height:1.55;margin-bottom:10px">Enter your owner key to confirm ownership. This device will be remembered.</div>' +
+            '<input id="fos-owner-in" type="password" autocomplete="off" spellcheck="false" placeholder="Owner key" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:8px;border:1px solid rgba(148,163,184,.35);background:#0b1120;color:#e2e8f0;font-size:.95rem;outline:none">' +
+            '<div id="fos-owner-err" role="alert" style="min-height:1.2em;color:#f87171;font-size:.8rem;margin-top:6px"></div>' +
+            '<button id="fos-owner-go" type="button" style="margin-top:6px;width:100%;padding:10px;border:0;border-radius:8px;background:#0ea5e9;color:#041018;font-weight:700;font-size:.92rem;cursor:pointer">Verify ownership</button>' +
+          '</div>' +
+          '<div style="opacity:.6;font-size:.78rem;line-height:1.6;margin-top:18px">If you changed the app yourself, re-run the stamp tool on index.html and redeploy to refresh the release signature.<br><br>\u00a9 2026 MC Enterprise. All rights reserved.</div>' +
+        '</div>';
       document.documentElement.style.overflow = 'hidden';
-      var add = function () { try { document.body.appendChild(o); } catch (e) { } };
+      var add = function () {
+        try {
+          document.body.appendChild(o);
+          var inp = o.querySelector('#fos-owner-in'), btn = o.querySelector('#fos-owner-go'), err = o.querySelector('#fos-owner-err');
+          var go = async function () {
+            try {
+              var inner = await sha(String(inp.value || '').trim() + ':' + OWNER_SALT);
+              if ((await sha(inner)) === OWNER_HASH) { try { localStorage.setItem(OWNER_KEY, inner); } catch (e) { } unlock(); }
+              else { err.textContent = 'That key was not recognised. Please try again.'; inp.select(); }
+            } catch (e) { err.textContent = 'Verification is unavailable in this browser context.'; }
+          };
+          btn.addEventListener('click', go);
+          inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+        } catch (e) { }
+      };
       if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
     } catch (e) { }
   }
   async function verify() {
     try {
+      if (window.FosOwnerOK) return;
       if (location.protocol === 'file:' || !window.crypto || !crypto.subtle) return;
       var res = await fetch(location.pathname + (location.search ? location.search + '&' : '?') + '_fosv=' + Date.now(), { cache: 'no-store' });
       if (!res.ok) return;
-      var text = (await res.text()).replace(/\r\n/g, '\n');   // line endings (CRLF vs LF) don't count as a change
+      var text = (await res.text()).replace(/\r\n/g, '\n');
       var m = text.match(/<meta name="fos-integrity" content="([0-9a-f]{64})">/);
       if (!m) return;
-      var shipped = m[1];
       var probe = text.replace(m[0], '<meta name="fos-integrity" content="' + PLACEHOLDER + '">');
-      var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(probe));
-      var hex = Array.from(new Uint8Array(buf)).map(function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
-      if (hex !== shipped) lock();
+      if ((await sha(probe)) !== m[1]) lock();
     } catch (e) { }
   }
-  verify();
+  isOwner().then(function (ok) { if (ok) unlock(); else verify(); });
   setInterval(verify, 45000);
 })();
 </script>
@@ -643,7 +687,7 @@ function fosBrandRgba(a){return 'rgba('+fosBrandRgb()+','+a+')';}
   var PEND = {};
 
   /* ── console capture ───────────────────────────────────────────────── */
-  var IGNORE = /Nice try|Better luck|All rights reserved|^Stop!/;
+  var IGNORE = /FinanceOS Security|Developer tools were detected|All rights reserved|Nice try|Better luck|^Stop!/;
   function fmt(v) {
     var t = typeof v;
     if (v === null) return 'null'; if (t === 'undefined') return 'undefined'; if (t === 'string') return v;
@@ -48402,7 +48446,7 @@ body.light-mode #fos-anim-settings .fam-grp{border-color:rgba(15,23,42,.1)}
 (function () {
   var KEY = 'fos_set_code-protect';
   /* Optional domain lock: list the hostnames this app may run on, e.g. ['app.yourdomain.com']. Empty = no lock. A copy hosted elsewhere will then refuse to start. */
-  var ALLOWED_HOSTS = [];
+  var ALLOWED_HOSTS = ['chrismc1998.github.io'];
   /* LOCKED: strict protection is always on for every user. There is no setting, storage value or function that
      changes it (a future admin panel is the only place that should ever do so). Saved values from the old
      setting are ignored and removed. For debugging YOUR OWN local copy only, change LEVEL to 'off' - never deploy that. */
@@ -48411,8 +48455,8 @@ body.light-mode #fos-anim-settings .fam-grp{border-color:rgba(15,23,42,.1)}
   function level() { return LEVEL; }
   function editable(t) { return !!(t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]')); }
   try {
-    console.log('%cStop!', 'color:#ef4444;font-size:34px;font-weight:800');
-    console.log('%c\u00A9 2026 MC Enterprise. All rights reserved.\nThis application is proprietary. Copying, scraping or redistributing its code or content is prohibited. Never paste anything here that someone else gave you: it can steal your data.', 'font-size:13px;line-height:1.5');
+    console.log('%cFinanceOS Security', 'color:#38bdf8;font-size:26px;font-weight:800');
+    console.log('%c\u00A9 2026 MC Enterprise. All rights reserved.\nThis application is proprietary. Copying, scraping or redistributing its code or content is prohibited. Do not paste anything into this console that someone else gave you: it can expose your financial data.', 'font-size:13px;line-height:1.5');
   } catch (e) { }
   try {                                                               // domain lock
     var h = location.hostname;
@@ -48422,9 +48466,9 @@ body.light-mode #fos-anim-settings .fam-grp{border-color:rgba(15,23,42,.1)}
     }
   } catch (e) { }
   try { if (window.top !== window.self && ALLOWED_HOSTS.length) window.top.location = window.self.location; } catch (e) { }   // no embedding in other sites
-  document.addEventListener('contextmenu', function (e) { if (level() !== 'off' && !editable(e.target)) e.preventDefault(); }, true);
+  document.addEventListener('contextmenu', function (e) { if (level() !== 'off' && !window.FosOwnerOK && !editable(e.target)) e.preventDefault(); }, true);
   document.addEventListener('keydown', function (e) {
-    if (level() === 'off') return;
+    if (level() === 'off' || window.FosOwnerOK) return;
     var k = (e.key || '').toLowerCase(), c = e.ctrlKey || e.metaKey;
     if (k === 'f12' || (c && e.shiftKey && (k === 'i' || k === 'j' || k === 'c')) || (c && (k === 'u' || k === 's')) || (e.metaKey && e.altKey && (k === 'i' || k === 'u' || k === 'j' || k === 'c'))) { e.preventDefault(); e.stopPropagation(); }
   }, true);
@@ -48436,12 +48480,12 @@ body.light-mode #fos-anim-settings .fam-grp{border-color:rgba(15,23,42,.1)}
   function decoy() {                                                  // what an inspector sees instead of anything useful
     try {
       console.clear();
-      console.log('%cNice try \uD83D\uDE09', 'color:#f59e0b;font-size:34px;font-weight:800');
-      console.log('%cBetter luck next time. Nothing to see here.', 'font-size:14px');
+      console.log('%cFinanceOS Security', 'color:#38bdf8;font-size:26px;font-weight:800');
+      console.log('%cDeveloper tools were detected. This session is protected and has been hidden until they are closed.', 'font-size:13px');
     } catch (e) { }
   }
   function check() {
-    var strict = level() === 'strict', desk = false;
+    var strict = level() === 'strict' && !window.FosOwnerOK, desk = false;
     try { desk = matchMedia('(pointer:fine)').matches && window.innerWidth > 900; } catch (e) { }
     if (strict && desk && probe) { try { console.log(probe); } catch (e) { } }
     var open = strict && desk && (window.outerWidth - window.innerWidth > 170 || window.outerHeight - window.innerHeight > 210 || (Date.now() - seen) < 2500);
@@ -48449,7 +48493,7 @@ body.light-mode #fos-anim-settings .fam-grp{border-color:rgba(15,23,42,.1)}
       var first = !cover; if (cover) { try { cover.remove(); } catch (e) { } }
       cover = document.createElement('div');
       cover.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(11,17,32,.99);color:#e2e8f0;display:flex;align-items:center;justify-content:center;text-align:center;font-family:sans-serif;padding:24px';
-      cover.innerHTML = '<div><div style="font-size:1.5rem;font-weight:800;margin-bottom:8px">Nice try \uD83D\uDE09</div><div style="opacity:.85;font-size:.95rem">Better luck next time. This application is protected.<br><span style="opacity:.7">Close developer tools to continue using FinanceOS.</span><br><br>\u00A9 2026 MC Enterprise. All rights reserved.</div></div>';
+      cover.innerHTML = '<div style="max-width:420px"><div style="font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#38bdf8;font-weight:700;margin-bottom:12px">Security</div><div style="font-size:1.35rem;font-weight:800;margin-bottom:10px">Developer tools detected</div><div style="opacity:.85;font-size:.95rem;line-height:1.65">To keep your financial data private, FinanceOS is hidden while browser developer tools are open. Close them to continue. Your session and data are untouched.</div><div style="opacity:.6;font-size:.78rem;margin-top:18px">\u00A9 2026 MC Enterprise. All rights reserved.</div></div>';
       document.body.appendChild(cover);
       if (first) decoy();
     } else if (!open && cover) { try { cover.remove(); } catch (e) { } cover = null; }
