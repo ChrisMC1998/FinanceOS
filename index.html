@@ -57493,5 +57493,315 @@ body.light-mode #fos-man .fm-card { background:#fff; color:#10201e; box-shadow:0
   var tries = 0, t = setInterval(function () { if (gate() || ++tries > 60) { clearInterval(t); setTimeout(clearTray, 1500); } }, 1000);
 })();
 </script>
+<style id="fos-txn-desk-css">
+/* ── Desktop Transactions: tidy left-aligned table + click-to-open detail card ──
+   Phones and touch tablets keep their own layout (these rules only apply on desktop). */
+#fos-txn-detail { display:none; }
+@media (min-width:601px) and (pointer:fine), (min-width:1101px) {
+  html body #view-list .fos-split { display:grid; grid-template-columns:minmax(0,1fr) clamp(330px,27vw,410px); gap:16px; align-items:start; }
+  html body #view-list .fos-split > .glass-panel:first-child { min-width:0; overflow-x:hidden; }
+  html body #view-list table { table-layout:fixed; width:100%; }
+  html body #view-list table th, html body #view-list table td { text-align:left !important; padding:12px 12px !important; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  html body #view-list table th:nth-child(1), html body #view-list table td:nth-child(1) { width:72px !important; padding-left:14px !important; }
+  html body #view-list table th:nth-child(3), html body #view-list table td:nth-child(3) { width:96px; }
+  html body #view-list table th:nth-child(4), html body #view-list table td:nth-child(4) { width:19%; }
+  html body #view-list table th:nth-child(5), html body #view-list table td:nth-child(5) { width:14%; }
+  html body #view-list table th:nth-child(6), html body #view-list table td:nth-child(6) { width:118px; }
+  html body #view-list table th:nth-child(7), html body #view-list table td:nth-child(7) { width:138px; }
+  html body #view-list table th:nth-child(8), html body #view-list table td:nth-child(8) { display:none !important; }
+  html body #view-list #th-amount-total { display:block; margin:3px 0 0 !important; text-transform:none; letter-spacing:0 !important; white-space:nowrap; }
+  html body #view-list #table-body tr[data-id] { cursor:pointer; }
+  html body #view-list #table-body tr[data-id]:hover > td { background:rgba(var(--brand-rgb),.06); }
+  html body #view-list #table-body tr.fxd-active > td { background:rgba(var(--brand-rgb),.13) !important; }
+  html body #view-list #table-body tr.fxd-active > td:first-child { box-shadow:inset 3px 0 0 var(--brand); }
+
+  #fos-txn-detail { display:block; position:sticky; top:12px; max-height:calc(100vh - 28px); overflow-y:auto; padding:0 !important; overscroll-behavior:contain; scrollbar-width:thin; }
+  .fxd-empty { padding:44px 26px; text-align:center; color:var(--text-muted); }
+  .fxd-empty .fxd-ico { width:54px; height:54px; border-radius:16px; margin:0 auto 14px; display:flex; align-items:center; justify-content:center; font-size:1.25rem; color:var(--brand); background:rgba(var(--brand-rgb),.12); }
+  .fxd-empty b { display:block; color:var(--text-main); font-size:.95rem; margin-bottom:6px; }
+  .fxd-empty p { font-size:.78rem; line-height:1.55; margin:0 auto; max-width:240px; }
+  .fxd-empty kbd { font:600 .68rem 'DM Mono',monospace; padding:1px 6px; border-radius:6px; border:1px solid rgba(127,127,127,.35); }
+  .fxd-body { animation:fxdIn .22s ease; }
+  @keyframes fxdIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+  .fxd-head { padding:18px 18px 14px; border-bottom:1px solid rgba(127,127,127,.16); position:relative; }
+  .fxd-x { position:absolute; top:12px; right:12px; width:28px; height:28px; border-radius:9px; border:1px solid rgba(127,127,127,.25); background:transparent; color:var(--text-muted); cursor:pointer; }
+  .fxd-x:hover { color:var(--text-main); border-color:var(--brand); }
+  .fxd-name { font-size:1.05rem; font-weight:700; color:var(--text-main); margin:8px 30px 2px 0; overflow-wrap:anywhere; line-height:1.3; }
+  .fxd-sub { font-size:.74rem; color:var(--text-muted); }
+  .fxd-amt { font:700 1.7rem/1.1 'DM Mono',monospace; margin-top:10px; }
+  .fxd-sec { padding:14px 18px; border-bottom:1px solid rgba(127,127,127,.12); }
+  .fxd-sec:last-child { border-bottom:0; }
+  .fxd-h { font-size:.62rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--text-muted); margin-bottom:10px; }
+  .fxd-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px 14px; }
+  .fxd-k { font-size:.62rem; text-transform:uppercase; letter-spacing:.8px; color:var(--text-muted); font-weight:600; }
+  .fxd-v { font-size:.8rem; color:var(--text-main); margin-top:2px; overflow-wrap:anywhere; }
+  .fxd-chip { display:inline-block; margin:2px 4px 0 0; padding:1px 8px; border-radius:999px; font-size:.68rem; background:rgba(var(--brand-rgb),.12); color:var(--brand-2); }
+  .fxd-verdict { display:flex; gap:12px; align-items:center; padding:12px 14px; border-radius:12px; border:1px solid; margin-bottom:12px; }
+  .fxd-verdict i { font-size:1.15rem; }
+  .fxd-verdict b { display:block; font-size:.92rem; }
+  .fxd-verdict span { font-size:.72rem; opacity:.85; }
+  .fxd-verdict.good { color:#34d399; background:rgba(52,211,153,.09); border-color:rgba(52,211,153,.3); }
+  .fxd-verdict.mid { color:#fbbf24; background:rgba(251,191,36,.09); border-color:rgba(251,191,36,.3); }
+  .fxd-verdict.bad { color:#f87171; background:rgba(248,113,113,.09); border-color:rgba(248,113,113,.32); }
+  .fxd-verdict.info { color:#60a5fa; background:rgba(96,165,250,.09); border-color:rgba(96,165,250,.3); }
+  .fxd-why { list-style:none; margin:0; padding:0; }
+  .fxd-why li { display:flex; gap:9px; font-size:.76rem; line-height:1.5; color:var(--text-mid); margin-bottom:7px; }
+  .fxd-why li i { margin-top:3px; font-size:.7rem; width:12px; text-align:center; color:var(--brand); flex:none; }
+  .fxd-meter { margin-bottom:11px; }
+  .fxd-meter .r { display:flex; justify-content:space-between; font-size:.72rem; color:var(--text-mid); margin-bottom:4px; }
+  .fxd-meter .r b { color:var(--text-main); font-family:'DM Mono',monospace; font-weight:600; }
+  .fxd-meter .t { height:6px; border-radius:6px; background:rgba(127,127,127,.18); overflow:hidden; }
+  .fxd-meter .t i { display:block; height:100%; border-radius:6px; }
+  .fxd-act { display:flex; gap:8px; padding:14px 18px 18px; }
+  .fxd-btn { flex:1; height:36px; border-radius:11px; border:1px solid rgba(127,127,127,.3); background:transparent; color:var(--text-main); font:600 .78rem 'DM Sans',system-ui,sans-serif; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:7px; }
+  .fxd-btn:hover { border-color:var(--brand); color:var(--brand); }
+  .fxd-btn.del:hover { border-color:#ef4444; color:#ef4444; }
+  .fxd-btn.armed { background:#ef4444; border-color:#ef4444; color:#fff; }
+  .fxd-note { font-size:.64rem; color:var(--text-muted); padding:0 18px 14px; line-height:1.5; }
+}
+@media (min-width:601px) and (max-width:1000px) and (pointer:fine) {
+  html body #view-list .fos-split { grid-template-columns:minmax(0,1fr); }
+  #fos-txn-detail { position:static; max-height:none; }
+}
+@media (prefers-reduced-motion:reduce) { .fxd-body { animation:none; } }
+</style>
+<script id="fos-txn-desk-js">
+(function () {
+  'use strict';
+  var DESK = window.matchMedia('(min-width:601px) and (pointer:fine), (min-width:1101px)');
+  var selId = null, panel = null, armT = 0;
+  var $ = function (i) { return document.getElementById(i); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function money(n) { try { return fmt(Math.round(n)); } catch (e) { return '\u20B9' + Math.round(n).toLocaleString('en-IN'); } }
+  function pct(n) { return (Math.round(n * 10) / 10) + '%'; }
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+  function all() { try { return Array.isArray(db) ? db : []; } catch (e) { return []; } }
+  function find(id) { return all().filter(function (x) { return String(x.id) === String(id); })[0]; }
+  function isFuture(x) { try { return fosIsFutureTx(x); } catch (e) { return false; } }
+  function ymOf(x) { return String(x.date || '').slice(0, 7); }
+  function shift(ym, k) { var y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1 + k; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return y + '-' + String(m + 1).padStart(2, '0'); }
+  function catOf(x) { return String(x.category || x.sub || '').toLowerCase(); }
+  function sum(ym, type, cat) {
+    return all().reduce(function (s, x) {
+      if (x.type !== type || isFuture(x) || ymOf(x) !== ym) return s;
+      if (cat != null && catOf(x) !== cat) return s;
+      return s + (Number(x.amount) || 0);
+    }, 0);
+  }
+
+  /* ── setup: wrap the table so the card can sit beside it ── */
+  function setup() {
+    var tb = $('table-body'); if (!tb) return false;
+    var gp = tb.closest('.glass-panel'); if (!gp) return false;
+    if (!gp.parentNode.classList.contains('fos-split')) {
+      var w = document.createElement('div'); w.className = 'fos-split';
+      gp.parentNode.insertBefore(w, gp); w.appendChild(gp);
+      panel = document.createElement('aside'); panel.id = 'fos-txn-detail'; panel.className = 'glass-panel';
+      panel.setAttribute('aria-live', 'polite'); w.appendChild(panel); renderEmpty();
+    } else panel = $('fos-txn-detail');
+    if (!tb.__fxd) {
+      tb.__fxd = 1;
+      tb.addEventListener('click', onRow);
+      new MutationObserver(onRender).observe(tb, { childList: true });
+    }
+    return true;
+  }
+
+  function rowOf(id) { var tb = $('table-body'); return tb && tb.querySelector('tr[data-id="' + String(id).replace(/"/g, '') + '"]'); }
+  function markActive() {
+    var tb = $('table-body'); if (!tb) return;
+    tb.querySelectorAll('tr.fxd-active').forEach(function (r) { r.classList.remove('fxd-active'); });
+    if (selId != null) { var r = rowOf(selId); if (r) r.classList.add('fxd-active'); }
+  }
+  function onRow(e) {
+    if (!DESK.matches) return;
+    var tr = e.target.closest('tr[data-id]'); if (!tr) return;
+    if (e.target.closest('a, input, button, .fos-log-btn, .pol-lnk, .fxr-act, td:first-child')) return;
+    choose(tr.getAttribute('data-id'));
+  }
+  function choose(id) {
+    if (selId != null && String(selId) === String(id)) { close(); return; }
+    selId = id; markActive(); renderDetail();
+  }
+  function close() { selId = null; markActive(); renderEmpty(); }
+  function onRender() {
+    if (selId == null) return;
+    if (!find(selId) || !rowOf(selId)) { close(); return; }
+    markActive(); renderDetail(true);
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (!DESK.matches || selId == null) return;
+    var v = $('view-list'); if (!v || !v.classList.contains('active') && v.offsetParent === null) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || ''))) return;
+    if (e.key === 'Escape') { close(); return; }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      var cur = rowOf(selId); if (!cur) return;
+      var nx = e.key === 'ArrowDown' ? cur.nextElementSibling : cur.previousElementSibling;
+      if (nx && nx.getAttribute('data-id')) { e.preventDefault(); selId = nx.getAttribute('data-id'); markActive(); renderDetail(); nx.scrollIntoView({ block: 'nearest' }); }
+    }
+  });
+
+  /* ── rendering ── */
+  function renderEmpty() {
+    if (!panel) return;
+    panel.innerHTML = '<div class="fxd-empty"><div class="fxd-ico"><i class="fas fa-hand-pointer"></i></div><b>Pick a transaction</b>' +
+      '<p>Click any row to see the full breakdown, how it compares with your usual spending, and whether it is helping or hurting your month.</p>' +
+      '<p style="margin-top:12px"><kbd>\u2191</kbd> <kbd>\u2193</kbd> to move &nbsp; <kbd>Esc</kbd> to close</p></div>';
+  }
+  function meter(label, val, p, tone) {
+    var c = tone === 'bad' ? '#f87171' : tone === 'mid' ? '#fbbf24' : '#34d399';
+    return '<div class="fxd-meter"><div class="r"><span>' + esc(label) + '</span><b>' + esc(val) + '</b></div><div class="t"><i style="width:' + Math.max(2, Math.min(100, p)) + '%;background:' + c + '"></i></div></div>';
+  }
+  function spark(ym, type, cat) {
+    var vals = [], labs = [], i;
+    for (i = 5; i >= 0; i--) { var m = shift(ym, -i); vals.push(sum(m, type, cat)); labs.push(MON[+m.slice(5, 7) - 1]); }
+    var mx = Math.max.apply(null, vals.concat([1])), W = 300, H = 64, bw = 34, gap = (W - bw * 6) / 5, out = '';
+    vals.forEach(function (v, k) {
+      var h = Math.max(2, (v / mx) * (H - 8)), x = k * (bw + gap), cur = k === 5;
+      out += '<rect x="' + x.toFixed(1) + '" y="' + (H - h) + '" width="' + bw + '" height="' + h.toFixed(1) + '" rx="5" fill="' + (cur ? 'var(--brand)' : 'rgba(127,127,127,.38)') + '"><title>' + labs[k] + ': ' + esc(money(v)) + '</title></rect>';
+      out += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H + 13) + '" text-anchor="middle" font-size="10" fill="var(--text-muted)">' + labs[k] + '</text>';
+    });
+    return '<svg viewBox="0 0 ' + W + ' ' + (H + 18) + '" width="100%" role="img" aria-label="Last six months">' + out + '</svg>';
+  }
+
+  var ESSENTIAL = /rent|provision|grocer|utilit|electric|water|gas\b|fuel|petrol|diesel|medic|pharm|health|insur|school|tuition|educat|transport|commute|recharge|internet|broadband|mobile bill|tax|maintenance|repair/;
+  var WANTS = /snack|ice ?cream|restaurant|dining|zomato|swiggy|cafe|coffee|entertain|movie|game|shopping|fashion|salon|groom|hair|gift|subscription|netflix|travel|trip|accessor|perfume|luxury|party|liquor|pocket money|toy|gadget/;
+
+  function analysis(it) {
+    var ym = ymOf(it), amt = Number(it.amount) || 0, cat = catOf(it);
+    var inc = sum(ym, 'Income'), exp = sum(ym, 'Expense'), why = [], meters = '', verdict, series = '', seriesTitle = '';
+    var label = it.category || it.sub || it.type;
+    var who = String(it.payee || it.name || '').toLowerCase();
+    var same = all().filter(function (x) { return String(x.payee || x.name || '').toLowerCase() === who && x.type === it.type && !isFuture(x); });
+    var sameMonth = same.filter(function (x) { return ymOf(x) === ym; });
+    var sameTotal = same.reduce(function (s, x) { return s + (Number(x.amount) || 0); }, 0);
+    var sameMonthTotal = sameMonth.reduce(function (s, x) { return s + (Number(x.amount) || 0); }, 0);
+
+    if (isFuture(it)) {
+      verdict = { t: 'info', i: 'fa-calendar-check', h: 'Scheduled', s: 'Not counted in totals until its date arrives' };
+      why.push(['fa-clock', 'This is planned for ' + esc(fmtDate(it.date)) + '. Keep ' + esc(money(amt)) + ' free for it.']);
+    } else if (it.type === 'Expense') {
+      var text = (cat + ' ' + String(it.subcategory || '') + ' ' + String(it.name || '')).toLowerCase();
+      var bucket = ESSENTIAL.test(text) ? 'need' : WANTS.test(text) ? 'want' : 'everyday';
+      var catMonth = sum(ym, 'Expense', cat);
+      var avg = (sum(shift(ym, -1), 'Expense', cat) + sum(shift(ym, -2), 'Expense', cat) + sum(shift(ym, -3), 'Expense', cat)) / 3;
+      var shareInc = inc > 0 ? amt / inc * 100 : 0, shareExp = exp > 0 ? amt / exp * 100 : 0, lvl = bucket === 'want' ? 1 : 0;
+      if (bucket === 'need') why.push(['fa-shield-heart', esc(label) + ' is a need \u2014 hard to avoid, so it earns its place.']);
+      else if (bucket === 'want') why.push(['fa-wand-magic-sparkles', 'This is a want, not a need \u2014 the easiest kind of spending to trim.']);
+      else why.push(['fa-utensils', 'Everyday spending \u2014 fine in moderation, worth watching when it repeats.']);
+      if (inc > 0) {
+        if (shareInc >= 10) lvl += 2; else if (shareInc >= 5) lvl += 1;
+        why.push(['fa-percent', 'One payment taking ' + pct(shareInc) + ' of this month\u2019s income (' + esc(money(inc)) + ').']);
+        meters += meter('Share of income', pct(shareInc), shareInc * 4, shareInc >= 10 ? 'bad' : shareInc >= 5 ? 'mid' : 'good');
+      }
+      if (exp > 0) meters += meter('Share of month\u2019s expenses', pct(shareExp), shareExp, shareExp >= 35 ? 'bad' : shareExp >= 15 ? 'mid' : 'good');
+      if (avg > 0) {
+        var diff = (catMonth - avg) / avg * 100;
+        if (diff > 30) lvl += 1;
+        why.push([diff > 30 ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down', esc(label) + ' is ' + esc(money(catMonth)) + ' this month vs ' + esc(money(avg)) + ' usual (' + (diff >= 0 ? '+' : '') + Math.round(diff) + '%).']);
+        meters += meter(label + ' vs 3-month usual', (diff >= 0 ? '+' : '') + Math.round(diff) + '%', Math.abs(diff), diff > 30 ? 'bad' : diff > 10 ? 'mid' : 'good');
+      } else why.push(['fa-circle-info', 'No earlier ' + esc(label) + ' spending to compare against yet.']);
+      if (sameMonth.length >= 4) {
+        if (bucket !== 'need' && inc > 0 && sameMonthTotal / inc >= 0.03) lvl += 1;
+        why.push(['fa-repeat', esc(it.payee || it.name) + ' came up ' + sameMonth.length + ' times this month, ' + esc(money(sameMonthTotal)) + ' in all \u2014 small ones add up.']);
+      }
+      if (bucket === 'need' && lvl > 0) lvl -= 1;
+      if (inc > 0) {
+        var now = (inc - exp) / inc * 100, wo = (inc - (exp - amt)) / inc * 100;
+        why.push(['fa-piggy-bank', 'Savings rate this month: ' + pct(now) + (amt > 0 ? ' \u2014 would be ' + pct(wo) + ' without it.' : '.')]);
+      }
+      if (it.recurring) why.push(['fa-redo', 'Recurring: about ' + esc(money(amt * 12)) + ' a year if it repeats monthly.']);
+      verdict = lvl <= 0 ? { t: 'good', i: 'fa-circle-check', h: 'Worthwhile', s: 'Fits comfortably within your finances' }
+        : lvl === 1 ? { t: 'mid', i: 'fa-eye', h: 'Keep an eye on it', s: 'Fine on its own, but it is leaning on your budget' }
+        : { t: 'bad', i: 'fa-triangle-exclamation', h: 'Hurting your budget', s: 'Heavy for this month \u2014 worth a second look' };
+      series = spark(ym, 'Expense', cat); seriesTitle = 'Last 6 months \u00B7 ' + esc(label);
+    } else if (it.type === 'Income') {
+      var sh = inc > 0 ? amt / inc * 100 : 0;
+      verdict = { t: 'good', i: 'fa-arrow-down', h: 'Money in', s: 'Adds to this month\u2019s income' };
+      if (inc > 0) { why.push(['fa-percent', 'This is ' + pct(sh) + ' of the ' + esc(money(inc)) + ' you have received this month.']); meters += meter('Share of month\u2019s income', pct(sh), sh, 'good'); }
+      if (inc > 0) why.push(['fa-piggy-bank', 'After expenses of ' + esc(money(exp)) + ', you are at ' + pct((inc - exp) / inc * 100) + ' savings rate for the month.']);
+      series = spark(ym, 'Income'); seriesTitle = 'Income \u00B7 last 6 months';
+    } else if (it.type === 'Investment') {
+      var si = inc > 0 ? amt / inc * 100 : 0, tot = sum(ym, 'Investment');
+      verdict = { t: 'good', i: 'fa-seedling', h: 'Building wealth', s: 'Money put to work, not spent' };
+      if (inc > 0) { why.push(['fa-percent', 'This is ' + pct(si) + ' of income. Invested this month: ' + esc(money(tot)) + ' (' + pct(tot / inc * 100) + ').']); meters += meter('Invested vs income', pct(tot / inc * 100), tot / inc * 100 * 2.5, tot / inc >= 0.2 ? 'good' : tot / inc >= 0.1 ? 'mid' : 'bad'); }
+      if (it.recurring) why.push(['fa-redo', 'Recurring: about ' + esc(money(amt * 12)) + ' a year at this pace.']);
+      series = spark(ym, 'Investment'); seriesTitle = 'Invested \u00B7 last 6 months';
+    } else if (it.type === 'Loan') {
+      var lt = sum(ym, 'Loan'), dti = inc > 0 ? lt / inc * 100 : 0;
+      verdict = dti >= 35 ? { t: 'bad', i: 'fa-triangle-exclamation', h: 'Debt is stretching you', s: 'Repayments are a heavy share of income' }
+        : dti >= 20 ? { t: 'mid', i: 'fa-eye', h: 'Manageable, watch it', s: 'Repayments are a noticeable share of income' }
+        : { t: 'good', i: 'fa-circle-check', h: 'Comfortable', s: 'Repayments are a light share of income' };
+      if (inc > 0) { why.push(['fa-percent', 'Loan outflow this month is ' + esc(money(lt)) + ' (' + pct(dti) + ' of income). Under ~20% is comfortable, over ~35% is stretched.']); meters += meter('Debt payments vs income', pct(dti), dti * 2.5, dti >= 35 ? 'bad' : dti >= 20 ? 'mid' : 'good'); }
+      if (it.recurring) why.push(['fa-redo', 'Recurring: about ' + esc(money(amt * 12)) + ' a year.']);
+      series = spark(ym, 'Loan'); seriesTitle = 'Loan outflow \u00B7 last 6 months';
+    } else {
+      verdict = { t: 'info', i: 'fa-hand-holding-dollar', h: it.type, s: 'Tracked outside your regular spending' };
+    }
+    if (same.length > 1) why.push(['fa-clock-rotate-left', esc(it.payee || it.name) + ': ' + same.length + ' entries so far, ' + esc(money(sameTotal)) + ' in total.']);
+    return { verdict: verdict, why: why, meters: meters, series: series, seriesTitle: seriesTitle };
+  }
+
+  function renderDetail(keepScroll) {
+    if (!panel) return;
+    var it = find(selId); if (!it) { renderEmpty(); return; }
+    var tr = rowOf(selId), amtCell = tr && tr.cells[6], amtTxt = amtCell ? amtCell.textContent.trim() : money(it.amount);
+    var amtColor = amtCell ? getComputedStyle(amtCell).color : 'var(--text-main)';
+    var badge = tr && tr.cells[2] ? tr.cells[2].innerHTML : esc(it.type);
+    var a; try { a = analysis(it); } catch (err) { console.error(err); a = { verdict: { t: 'info', i: 'fa-circle-info', h: it.type, s: '' }, why: [], meters: '', series: '', seriesTitle: '' }; }
+    var d = null; try { d = new Date(it.date + 'T00:00:00'); } catch (e) { }
+    var dayName = d && !isNaN(d) ? DAYS[d.getDay()] + ' \u00B7 ' : '';
+    var pay = ''; try { pay = it.pay ? (typeof payLabel === 'function' ? payLabel(it.pay) : it.pay) : ''; } catch (e) { pay = it.pay || ''; }
+    var tags = (it.tags || []).map(function (t) { return '<span class="fxd-chip">#' + esc(t) + '</span>'; }).join('');
+    var catLine = esc(it.category || it.sub || '\u2014') + (it.subcategory ? ' \u203A ' + esc(it.subcategory) : '');
+    var keep = keepScroll ? panel.scrollTop : 0;
+    panel.innerHTML =
+      '<div class="fxd-body">' +
+      '<div class="fxd-head"><button class="fxd-x" type="button" aria-label="Close" title="Close (Esc)"><i class="fas fa-xmark"></i></button>' + badge +
+      '<div class="fxd-name">' + esc(it.name) + '</div><div class="fxd-sub">' + dayName + esc(fmtDate(it.date)) + '</div>' +
+      '<div class="fxd-amt" style="color:' + amtColor + '">' + esc(amtTxt) + '</div></div>' +
+      '<div class="fxd-sec"><div class="fxd-h">Details</div><div class="fxd-grid">' +
+      '<div><div class="fxd-k">Category</div><div class="fxd-v">' + catLine + '</div></div>' +
+      '<div><div class="fxd-k">Payment</div><div class="fxd-v">' + (esc(pay) || '\u2014') + '</div></div>' +
+      (it.payee ? '<div><div class="fxd-k">Payee</div><div class="fxd-v">' + esc(it.payee) + '</div></div>' : '') +
+      '<div><div class="fxd-k">Repeats</div><div class="fxd-v">' + (it.recurring ? 'Recurring' : 'One-time') + '</div></div>' +
+      (tags ? '<div style="grid-column:1/-1"><div class="fxd-k">Tags</div><div class="fxd-v">' + tags + '</div></div>' : '') +
+      (it.notes ? '<div style="grid-column:1/-1"><div class="fxd-k">Notes</div><div class="fxd-v">' + esc(it.notes) + '</div></div>' : '') +
+      '</div></div>' +
+      '<div class="fxd-sec"><div class="fxd-h">Is it worth it?</div>' +
+      '<div class="fxd-verdict ' + a.verdict.t + '"><i class="fas ' + a.verdict.i + '"></i><div><b>' + esc(a.verdict.h) + '</b><span>' + esc(a.verdict.s) + '</span></div></div>' +
+      a.meters + (a.why.length ? '<ul class="fxd-why">' + a.why.map(function (w) { return '<li><i class="fas ' + w[0] + '"></i><span>' + w[1] + '</span></li>'; }).join('') + '</ul>' : '') + '</div>' +
+      (a.series ? '<div class="fxd-sec"><div class="fxd-h">' + a.seriesTitle + '</div>' + a.series + '</div>' : '') +
+      '<div class="fxd-act"><button class="fxd-btn ed" type="button"><i class="fas fa-pen"></i> Edit</button><button class="fxd-btn del" type="button"><i class="fas fa-trash-can"></i> <span>Delete</span></button></div>' +
+      '<div class="fxd-note">A quick guide worked out from your own entries \u2014 not financial advice.</div></div>';
+    panel.scrollTop = keep;
+  }
+
+  /* panel buttons */
+  document.addEventListener('click', function (e) {
+    if (!panel || !e.target.closest) return;
+    var x = e.target.closest('#fos-txn-detail .fxd-x'); if (x) { close(); return; }
+    var ed = e.target.closest('#fos-txn-detail .fxd-btn.ed');
+    if (ed) { var it = find(selId); if (it) editFinanceEntry(it.id); return; }
+    var del = e.target.closest('#fos-txn-detail .fxd-btn.del');
+    if (del) {
+      var item = find(selId); if (!item) return;
+      if (!del.classList.contains('armed')) {
+        del.classList.add('armed'); del.querySelector('span').textContent = 'Tap again to delete';
+        clearTimeout(armT); armT = setTimeout(function () { del.classList.remove('armed'); var s = del.querySelector('span'); if (s) s.textContent = 'Delete'; }, 3000);
+        return;
+      }
+      clearTimeout(armT); deleteItem(item.id);   /* shows the usual Undo toast; the table re-renders and the card resets */
+    }
+  });
+
+  function boot() { setup(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  window.addEventListener('load', function () { setTimeout(boot, 150); });
+})();
+</script>
 </body>
 </html>
