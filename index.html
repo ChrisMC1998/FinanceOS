@@ -11,7 +11,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="fos-integrity" content="71c1a773a81035c9fafe4363957bf5605082008301df5f22c89b0db096a39077">
+<meta name="fos-integrity" content="ba90ec6c2814bdbeb85b1bb412c48a17c2dae2a763a82793006221e74ad57488">
 <script id="fos-tamper-guard">
 /*! © 2026 MC Enterprise. Integrity check: compares this file, as served, with the hash stamped into it at release.
     On a mismatch the app is paused behind a notice. The registered owner can verify ownership with the owner key
@@ -38804,19 +38804,21 @@ window.polSeasonGoal=function(k,extra,d){var now=new Date(),y=now.getFullYear()+
   saveFinaiGoals();paint()};
 /* Goal Tracker shortcuts: open Fin AI, make sure Planning tools is expanded, scroll to the Goals panel (and focus the form for "add") */
 function polGoGoals(addNew,auto){
-  var nav=document.getElementById('fin-nav-finai')||document.querySelector('.sidebar .nav-item[onclick*="\'finai\'"]');
-  if(nav)nav.click();else if(typeof switchView==='function')switchView('finai',null,'finance');
+  /* the Goals panel is built into whichever page holds it (now Net Worth), so open that page rather than assuming Fin AI */
+  var host=document.getElementById('finai-goal-list'),vs=host&&host.closest('.view-section'),vid=vs&&vs.id?vs.id.replace(/^view-/,''):'networth';
+  var nav=document.getElementById('fin-nav-'+vid)||document.querySelector('.sidebar .nav-item[onclick*="\''+vid+'\'"]');
+  if(nav)nav.click();else if(typeof switchView==='function')switchView(vid,null,'finance');
   var tries=0;
   (function land(){
     tries++;
     var list=document.getElementById('finai-goal-list'),box=document.querySelector('[data-fai-box="plan"]');
-    if(!list||!box){if(tries<20)setTimeout(land,100);return}
+    if(!list||!box||list.offsetParent===null){if(tries<30)setTimeout(land,100);return}
     if(box.classList.contains('is-collapsed')){var tg=box.querySelector('[data-fai-toggle]');if(tg)tg.click()}
     setTimeout(function(){
       try{
         if(addNew){finaiGoalEditId=null;finaiGoalFillForm({});var a=$('fg-auto');if(a)a.checked=!!auto}
         var target=list.closest('.fai-sub')||list;
-        target.scrollIntoView({behavior:'smooth',block:'start'});
+        var go=function(sm){try{target.scrollIntoView({behavior:sm?'smooth':'auto',block:'start'})}catch(e){}};go(true);[700,1500].forEach(function(ms){setTimeout(function(){var t=target.getBoundingClientRect().top;if(t<0||t>innerHeight*.6)go(false)},ms)});   /* the page is still laying out when the first scroll starts, so check again */
         if(addNew){var n=$('fg-name');if(n)setTimeout(function(){try{n.focus({preventScroll:true})}catch(e){n.focus()}},450)}
       }catch(e){console.error('Goal shortcut failed:',e)}
     },150);
