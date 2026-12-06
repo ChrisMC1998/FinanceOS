@@ -11,7 +11,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="fos-integrity" content="dec8aeb564dfdca5b10c4eaed73a994c635fc0ebda5286385555aaa7b7746e10">
+<meta name="fos-integrity" content="d5155ff38b0078a618d839f8ec3fdf5737b7b847aa6520c3650fbac2a7f4ecee">
 <script id="fos-tamper-guard">
 /*! © 2026 MC Enterprise. Integrity check: compares this file, as served, with the hash stamped into it at release.
     On a mismatch the app is paused behind a notice. The registered owner can verify ownership with the owner key
@@ -9160,25 +9160,26 @@ function _passAppLockGateOnce() {
   <details class="drawer-cat">
     <summary><i class="fas fa-shapes" style="color:#a78bfa;width:16px;text-align:center"></i> Asset Categories <i class="fas fa-chevron-right chev"></i></summary>
     <div class="drawer-cat-grid">
-      <div class="drawer-sub-label" style="grid-column:1/-1;font-size:.64rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7c6eb3;margin:6px 0 0">Precious Metals</div>
+      <div class="drawer-sub-label" style="grid-column:1/-1;font-size:.64rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin:6px 0 0">Precious Metals</div>
       <div class="drawer-item" onclick="filterPortAsset('Gold');closeMobileDrawer()"><i class="fas fa-circle" style="color:var(--c-gold);font-size:.55rem"></i><span>Gold</span></div>
       <div class="drawer-item" onclick="filterPortAsset('Silver');closeMobileDrawer()"><i class="fas fa-circle" style="color:var(--c-silver);font-size:.55rem"></i><span>Silver</span></div>
-      <div class="drawer-sub-label" style="grid-column:1/-1;font-size:.64rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7c6eb3;margin:6px 0 0">Market Investments</div>
+      <div class="drawer-sub-label" style="grid-column:1/-1;font-size:.64rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin:6px 0 0">Market Investments</div>
       <div class="drawer-item" onclick="filterPortAsset('Stocks');closeMobileDrawer()"><i class="fas fa-circle" style="color:var(--c-stocks);font-size:.55rem"></i><span>Stocks</span></div>
       <div class="drawer-item" onclick="filterPortAsset('MutualFund');closeMobileDrawer()"><i class="fas fa-circle" style="color:var(--c-mf);font-size:.55rem"></i><span>Mutual Funds</span></div>
       <div class="drawer-item" onclick="filterPortAsset('ETFs');closeMobileDrawer()"><i class="fas fa-circle" style="color:#06b6d4;font-size:.55rem"></i><span>ETFs</span></div>
       <div class="drawer-item" onclick="filterPortAsset('International');closeMobileDrawer()"><i class="fas fa-circle" style="color:#6366f1;font-size:.55rem"></i><span>International</span></div>
-      <div class="drawer-sub-label" style="grid-column:1/-1;font-size:.64rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7c6eb3;margin:6px 0 0">Fixed Income &amp; Savings</div>
+      <div class="drawer-sub-label" style="grid-column:1/-1;font-size:.64rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin:6px 0 0">Fixed Income</div>
       <div class="drawer-item" onclick="filterPortAsset('Bonds');closeMobileDrawer()"><i class="fas fa-circle" style="color:var(--c-bonds);font-size:.55rem"></i><span>Bonds</span></div>
+      <div class="drawer-item" onclick="filterPortAsset('Retirement');closeMobileDrawer()"><i class="fas fa-circle" style="color:#f97316;font-size:.55rem"></i><span>Retirement</span></div>
+      <div class="drawer-sub-label" style="grid-column:1/-1;font-size:.64rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin:6px 0 0">Savings &amp; Cash</div>
+      <div class="drawer-item" onclick="filterPortAsset('Cash');closeMobileDrawer()"><i class="fas fa-circle" style="color:#84cc16;font-size:.55rem"></i><span>Cash &amp; Equiv.</span></div>
       <div class="drawer-item" onclick="filterPortAsset('FixedDeposit');closeMobileDrawer()"><i class="fas fa-circle" style="color:#14b8a6;font-size:.55rem"></i><span>Fixed Deposit</span></div>
       <div class="drawer-item" onclick="filterPortAsset('RecurringDeposit');closeMobileDrawer()"><i class="fas fa-circle" style="color:#0ea5e9;font-size:.55rem"></i><span>Recurring Dep.</span></div>
-      <div class="drawer-item" onclick="filterPortAsset('Cash');closeMobileDrawer()"><i class="fas fa-circle" style="color:#84cc16;font-size:.55rem"></i><span>Cash &amp; Equiv.</span></div>
-      <div class="drawer-item" onclick="filterPortAsset('Retirement');closeMobileDrawer()"><i class="fas fa-circle" style="color:#f97316;font-size:.55rem"></i><span>Retirement</span></div>
-      <div class="drawer-sub-label" style="grid-column:1/-1;font-size:.64rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7c6eb3;margin:6px 0 0">Real Assets</div>
+      <div class="drawer-sub-label" style="grid-column:1/-1;font-size:.64rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin:6px 0 0">Real Assets</div>
       <div class="drawer-item" onclick="filterPortAsset('RealEstate');closeMobileDrawer()"><i class="fas fa-circle" style="color:var(--c-realestate);font-size:.55rem"></i><span>Real Estate</span></div>
       <div class="drawer-item" onclick="filterPortAsset('REITs');closeMobileDrawer()"><i class="fas fa-circle" style="color:#d946ef;font-size:.55rem"></i><span>REITs &amp; InvITs</span></div>
       <div class="drawer-item" onclick="filterPortAsset('Commodities');closeMobileDrawer()"><i class="fas fa-circle" style="color:#92400e;font-size:.55rem"></i><span>Commodities</span></div>
-      <div class="drawer-sub-label" style="grid-column:1/-1;font-size:.64rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7c6eb3;margin:6px 0 0">Digital &amp; Alternative</div>
+      <div class="drawer-sub-label" style="grid-column:1/-1;font-size:.64rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin:6px 0 0">Digital &amp; Alternative</div>
       <div class="drawer-item" onclick="filterPortAsset('Crypto');closeMobileDrawer()"><i class="fas fa-circle" style="color:var(--c-crypto);font-size:.55rem"></i><span>Crypto</span></div>
       <div class="drawer-item" onclick="filterPortAsset('DigitalAssets');closeMobileDrawer()"><i class="fas fa-circle" style="color:#2dd4bf;font-size:.55rem"></i><span>Digital Assets</span></div>
       <div class="drawer-item" onclick="filterPortAsset('Alternatives');closeMobileDrawer()"><i class="fas fa-circle" style="color:#e11d48;font-size:.55rem"></i><span>Alternatives</span></div>
@@ -9418,7 +9419,7 @@ function _passAppLockGateOnce() {
   <div class="nav-section-label nav-cat-toggle" role="button" tabindex="0" aria-expanded="true" aria-controls="pos-cat-by-asset" aria-label="Collapse By Asset section" data-cat-key="pos_sidebar_by_asset_collapsed" data-cat-name="By Asset" title="Collapse / expand By Asset" style="color:#7c6eb3;margin-top:4px">By Asset<i class="fas fa-chevron-down nav-cat-chevron" aria-hidden="true"></i></div>
   <div class="nav-group" id="pos-cat-by-asset"><div class="nav-group-inner">
   <div class="pa-group" data-pa-group="metals">
-    <button type="button" class="pa-head" aria-expanded="false" onclick="paToggle(this)"><span class="pa-ic"><i class="fas fa-coins" style="color:var(--c-gold)"></i></span><span class="pa-name">Precious Metals</span><i class="fas fa-chevron-down pa-chev"></i></button>
+    <button type="button" class="pa-head" aria-expanded="false" onclick="paToggle(this)"><span class="nav-icon"><i class="fas fa-coins" style="color:var(--c-gold)"></i></span><span class="nav-label pa-name">Precious Metals</span><i class="fas fa-chevron-down pa-chev"></i></button>
     <div class="pa-sub">
   <div class="port-nav-item pa-item" id="port-nav-gold" onclick="filterPortAsset('Gold')">
     <div class="nav-icon"><i class="fas fa-coins" style="color:var(--c-gold)"></i></div>
@@ -9431,7 +9432,7 @@ function _passAppLockGateOnce() {
     </div>
   </div>
   <div class="pa-group" data-pa-group="market">
-    <button type="button" class="pa-head" aria-expanded="false" onclick="paToggle(this)"><span class="pa-ic"><i class="fas fa-chart-line" style="color:var(--c-stocks)"></i></span><span class="pa-name">Market Investments</span><i class="fas fa-chevron-down pa-chev"></i></button>
+    <button type="button" class="pa-head" aria-expanded="false" onclick="paToggle(this)"><span class="nav-icon"><i class="fas fa-chart-line" style="color:var(--c-stocks)"></i></span><span class="nav-label pa-name">Market Investments</span><i class="fas fa-chevron-down pa-chev"></i></button>
     <div class="pa-sub">
   <div class="port-nav-item pa-item" id="port-nav-stocks" onclick="filterPortAsset('Stocks')">
     <div class="nav-icon"><i class="fas fa-chart-line" style="color:var(--c-stocks)"></i></div>
@@ -9452,11 +9453,24 @@ function _passAppLockGateOnce() {
     </div>
   </div>
   <div class="pa-group" data-pa-group="fixed">
-    <button type="button" class="pa-head" aria-expanded="false" onclick="paToggle(this)"><span class="pa-ic"><i class="fas fa-piggy-bank" style="color:#14b8a6"></i></span><span class="pa-name">Fixed Income &amp; Savings</span><i class="fas fa-chevron-down pa-chev"></i></button>
+    <button type="button" class="pa-head" aria-expanded="false" onclick="paToggle(this)"><span class="nav-icon"><i class="fas fa-file-invoice-dollar" style="color:var(--c-bonds)"></i></span><span class="nav-label pa-name">Fixed Income</span><i class="fas fa-chevron-down pa-chev"></i></button>
     <div class="pa-sub">
   <div class="port-nav-item pa-item" id="port-nav-bonds" onclick="filterPortAsset('Bonds')">
     <div class="nav-icon"><i class="fas fa-file-invoice-dollar" style="color:var(--c-bonds)"></i></div>
     <span class="nav-label">Bonds</span>
+  </div>
+  <div class="port-nav-item pa-item" id="port-nav-retirement" onclick="filterPortAsset('Retirement')">
+    <div class="nav-icon"><i class="fas fa-umbrella-beach" style="color:#f97316"></i></div>
+    <span class="nav-label">Retirement Assets</span>
+  </div>
+    </div>
+  </div>
+  <div class="pa-group" data-pa-group="cash">
+    <button type="button" class="pa-head" aria-expanded="false" onclick="paToggle(this)"><span class="nav-icon"><i class="fas fa-piggy-bank" style="color:#14b8a6"></i></span><span class="nav-label pa-name">Savings &amp; Cash</span><i class="fas fa-chevron-down pa-chev"></i></button>
+    <div class="pa-sub">
+  <div class="port-nav-item pa-item" id="port-nav-cash" onclick="filterPortAsset('Cash')">
+    <div class="nav-icon"><i class="fas fa-wallet" style="color:#84cc16"></i></div>
+    <span class="nav-label">Cash & Equivalents</span>
   </div>
   <div class="port-nav-item pa-item" id="port-nav-fd" onclick="filterPortAsset('FixedDeposit')">
     <div class="nav-icon"><i class="fas fa-piggy-bank" style="color:#14b8a6"></i></div>
@@ -9466,18 +9480,10 @@ function _passAppLockGateOnce() {
     <div class="nav-icon"><i class="fas fa-sync-alt" style="color:#0ea5e9"></i></div>
     <span class="nav-label">Recurring Deposit</span>
   </div>
-  <div class="port-nav-item pa-item" id="port-nav-cash" onclick="filterPortAsset('Cash')">
-    <div class="nav-icon"><i class="fas fa-wallet" style="color:#84cc16"></i></div>
-    <span class="nav-label">Cash & Equivalents</span>
-  </div>
-  <div class="port-nav-item pa-item" id="port-nav-retirement" onclick="filterPortAsset('Retirement')">
-    <div class="nav-icon"><i class="fas fa-umbrella-beach" style="color:#f97316"></i></div>
-    <span class="nav-label">Retirement Assets</span>
-  </div>
     </div>
   </div>
   <div class="pa-group" data-pa-group="real">
-    <button type="button" class="pa-head" aria-expanded="false" onclick="paToggle(this)"><span class="pa-ic"><i class="fas fa-city" style="color:var(--c-realestate)"></i></span><span class="pa-name">Real Assets</span><i class="fas fa-chevron-down pa-chev"></i></button>
+    <button type="button" class="pa-head" aria-expanded="false" onclick="paToggle(this)"><span class="nav-icon"><i class="fas fa-city" style="color:var(--c-realestate)"></i></span><span class="nav-label pa-name">Real Assets</span><i class="fas fa-chevron-down pa-chev"></i></button>
     <div class="pa-sub">
   <div class="port-nav-item pa-item" id="port-nav-realestate" onclick="filterPortAsset('RealEstate')">
     <div class="nav-icon"><i class="fas fa-home" style="color:var(--c-realestate)"></i></div>
@@ -9494,7 +9500,7 @@ function _passAppLockGateOnce() {
     </div>
   </div>
   <div class="pa-group" data-pa-group="alt">
-    <button type="button" class="pa-head" aria-expanded="false" onclick="paToggle(this)"><span class="pa-ic"><i class="fas fa-rocket" style="color:#e11d48"></i></span><span class="pa-name">Digital &amp; Alternative</span><i class="fas fa-chevron-down pa-chev"></i></button>
+    <button type="button" class="pa-head" aria-expanded="false" onclick="paToggle(this)"><span class="nav-icon"><i class="fas fa-rocket" style="color:#e11d48"></i></span><span class="nav-label pa-name">Digital &amp; Alternative</span><i class="fas fa-chevron-down pa-chev"></i></button>
     <div class="pa-sub">
   <div class="port-nav-item pa-item" id="port-nav-crypto" onclick="filterPortAsset('Crypto')">
     <div class="nav-icon"><i class="fab fa-bitcoin" style="color:var(--c-crypto)"></i></div>
@@ -57912,18 +57918,33 @@ body.light-mode .dgt-track .tick { background:rgba(15,23,42,.18); }
 })();
 </script>
 <style id="fos-asset-groups-css">
-/* By Asset: categories with sub-categories */
-.port-sidebar .pa-group{display:flex;flex-direction:column}
-.port-sidebar .pa-head{display:flex;align-items:center;gap:10px;width:100%;background:transparent;border:0;color:inherit;font:inherit;font-size:.78rem;font-weight:700;padding:8px 10px;border-radius:10px;cursor:pointer;text-align:left}
-.port-sidebar .pa-head:hover{background:rgba(128,128,128,.10)}
+/* By Asset: categories with sub-categories — styled exactly like the other portfolio nav items */
+.port-sidebar .pa-group{display:flex;flex-direction:column;min-width:0}
+.port-sidebar .pa-head{display:flex;align-items:center;gap:9px;width:100%;box-sizing:border-box;min-width:0;background:transparent;border:1px solid transparent;border-radius:12px;padding:8px 10px;cursor:pointer;text-align:left;font-family:inherit;font-size:.82rem;font-weight:500;color:var(--text-mid);transition:background-color .3s,border-color .3s,color .2s}
+body:not(.light-mode) .port-sidebar .pa-head{color:var(--fos-nav-text)}
+body.light-mode .port-sidebar .pa-head{color:#475569}
+body:not(.light-mode) .port-sidebar .pa-head:hover{background:linear-gradient(180deg,rgba(var(--tn-ln-rgb,255,255,255),0.10),rgba(var(--tn-ln-rgb,255,255,255),0.045));border-color:rgba(var(--tn-ln-rgb,255,255,255),0.13);color:var(--t-text,#fff)}
+body.light-mode .port-sidebar .pa-head:hover{background:#f1f5f9;color:#0f172a}
 .port-sidebar .pa-head:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.port-sidebar .pa-ic{width:22px;text-align:center;flex:none}
-.port-sidebar .pa-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.port-sidebar .pa-chev{font-size:.62rem;opacity:.6;transition:transform .2s}
+.port-sidebar .pa-name{flex:1;min-width:0;text-align:left;text-overflow:ellipsis}
+.port-sidebar .pa-chev{font-size:.6rem;opacity:.55;flex:none;transition:transform .2s}
 .port-sidebar .pa-group.open .pa-chev{transform:rotate(180deg)}
-.port-sidebar .pa-sub{display:none;flex-direction:column;gap:3px;margin:2px 0 4px 12px;padding-left:8px;border-left:1px solid rgba(124,110,179,.35)}
+body:not(.light-mode) .port-sidebar .pa-group.has-active .pa-head{color:var(--t-text,#fff)}
+.port-sidebar .pa-sub{display:none;flex-direction:column;gap:2px;margin:2px 0 4px 14px;padding-left:6px;border-left:1px solid rgba(var(--tn-ln-rgb,255,255,255),0.12);min-width:0}
+body.light-mode .port-sidebar .pa-sub{border-left-color:#e2e8f0}
 .port-sidebar .pa-group.open .pa-sub{display:flex}
-.port-sidebar .pa-group.has-active .pa-head .pa-name{color:#a78bfa}
+.port-sidebar .pa-sub .port-nav-item{padding:7px 8px;gap:8px;font-size:.8rem;min-width:0;box-sizing:border-box}
+.port-sidebar .pa-sub .port-nav-item .nav-label{flex:1;min-width:0;text-overflow:ellipsis}
+.port-sidebar .pa-sub .port-nav-item:hover{transform:none}
+.port-sidebar .pa-sub{margin-left:10px;padding-left:4px}
+.port-sidebar .pa-sub .port-nav-item{padding:6px 6px;gap:7px}
+.port-sidebar .pa-head .nav-label,.port-sidebar .pa-sub .port-nav-item .nav-label{white-space:normal;line-height:1.2;overflow:visible;text-overflow:clip}
+.port-sidebar .pa-head{padding:7px 8px;gap:8px}
+#pos-cat-by-asset{grid-template-columns:minmax(0,1fr)}
+#pos-cat-by-asset > .nav-group-inner{min-width:0}
+.port-sidebar:not(.collapsed) #pos-cat-by-asset .nav-group-inner{gap:3px}
+.port-sidebar:not(.collapsed) #pos-cat-by-asset .pa-sub .port-nav-item{padding-top:7px;padding-bottom:7px}
+/* icon-only sidebar: headers off, sub-items as plain icons */
 .port-sidebar.collapsed .pa-head{display:none}
 .port-sidebar.collapsed .pa-sub{display:flex;margin:0;padding-left:0;border-left:0}
 </style>
