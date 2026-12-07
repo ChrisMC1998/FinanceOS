@@ -11,7 +11,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="fos-integrity" content="daf0479405f17902a32988528859b0c84d1e6be656c601bcc3d989fba804bc32">
+<meta name="fos-integrity" content="7a77bf3295187cea2415b6ef65d28f42384e0a334bae05133062d64c1f70db37">
 <script id="fos-tamper-guard">
 /*! © 2026 MC Enterprise. Integrity check: compares this file, as served, with the hash stamped into it at release.
     On a mismatch the app is paused behind a notice. The registered owner can verify ownership with the owner key
@@ -35368,9 +35368,18 @@ function renderSubscriptions() {
 
   // ── Quick filter chips ──
   const chips = ['Due This Week','Due This Month','High Cost','Annual Renewals','Trials','Auto-Renew','Credit Cards','Bank Accounts','UPI'];
-  document.getElementById('sub-quick-chips').innerHTML = chips.map(c =>
-    `<button class="sub-chip ${subActiveQuickChip===c?'active':''}" onclick="subSetQuickChip('${c}')">${c}</button>`
-  ).join('');
+  (function () {
+    const qc = document.getElementById('sub-quick-chips');
+    const cur = Array.from(qc.querySelectorAll('button.sub-chip'));
+    if (cur.length === chips.length && chips.every((c, i) => cur[i].textContent === c)) {
+      cur.forEach((b, i) => b.classList.toggle('active', subActiveQuickChip === chips[i]));
+    } else {
+      cur.forEach(b => b.remove());
+      qc.insertAdjacentHTML('beforeend', chips.map(c =>
+        `<button class="sub-chip ${subActiveQuickChip===c?'active':''}" onclick="subSetQuickChip('${c}')">${c}</button>`
+      ).join(''));
+    }
+  })();
 
   // ── Renewal Radar buckets + table ──
   const buckets = ['Due Today','Next 7 Days','8–30 Days','31–60 Days','61–90 Days','Later','Expired / Overdue'];
@@ -58477,9 +58486,9 @@ body.light-mode .fos-rk-half.moon { color:var(--text-muted); transform:none; }
     if (window.ResizeObserver) new ResizeObserver(function () { lqPlace(box, false); }).observe(box);
     lqPlace(box, false);
   }
-  function lqAll() { document.querySelectorAll('.filter-mode-toggle, .ptc-mode, .ins-filter-tabs').forEach(lqSetup); }
-  lqAll(); window.addEventListener('load', function () { lqAll(); document.querySelectorAll('.filter-mode-toggle, .ptc-mode, .ins-filter-tabs').forEach(function (b) { if (b.__lq) lqPlace(b, false); }); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { document.querySelectorAll('.filter-mode-toggle, .ptc-mode, .ins-filter-tabs').forEach(function (b) { if (b.__lq) lqPlace(b, false); }); });
+  function lqAll() { document.querySelectorAll('.filter-mode-toggle, .ptc-mode, .ins-filter-tabs, .ptc-status, .sub-chip-row').forEach(lqSetup); }
+  lqAll(); window.addEventListener('load', function () { lqAll(); document.querySelectorAll('.filter-mode-toggle, .ptc-mode, .ins-filter-tabs, .ptc-status, .sub-chip-row').forEach(function (b) { if (b.__lq) lqPlace(b, false); }); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { document.querySelectorAll('.filter-mode-toggle, .ptc-mode, .ins-filter-tabs, .ptc-status, .sub-chip-row').forEach(function (b) { if (b.__lq) lqPlace(b, false); }); });
 
   /* ═══════════════ D. rocker switch: keep aria in step with the theme ═══════════════ */
   function rkAria() { var b = $('theme-btn'); if (b) b.setAttribute('aria-checked', document.body.classList.contains('light-mode') ? 'false' : 'true'); }
@@ -58527,14 +58536,17 @@ body.light-mode .fos-rk-half.moon { color:var(--text-muted); transform:none; }
 <style id="fos-fix-dd-ins-fin-css">
 /* ── Dropdown pop-ups (month, year, subscriptions filters, every Orbit dropdown): transparent, no blur, nothing clipped ── */
 @media (min-width:641px) {
-  html body .fos-dd-pop, html body.light-mode .fos-dd-pop {
-    background:transparent !important; background-image:none !important;
-    backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
-    box-shadow:none !important; border:0 !important; padding:2px !important;
+  html body .fos-dd-pop {
+    background:rgba(14,22,28,.52) !important; background-image:none !important;
+    backdrop-filter:blur(7px) saturate(1.15) !important; -webkit-backdrop-filter:blur(7px) saturate(1.15) !important;
+    box-shadow:0 10px 30px rgba(0,0,0,.28), 0 0 0 1px rgba(var(--brand-rgb),.2) !important; border:0 !important; padding:2px !important;
+  }
+  html body.light-mode .fos-dd-pop {
+    background:rgba(255,255,255,.58) !important; background-image:none !important;
+    backdrop-filter:blur(7px) saturate(1.1) !important; -webkit-backdrop-filter:blur(7px) saturate(1.1) !important;
+    box-shadow:0 10px 28px rgba(15,23,42,.14), 0 0 0 1px rgba(var(--brand-rgb),.22) !important;
   }
   html body .fos-dd-pop::after { display:none !important; }
-  html body .fos-dd-pop .fos-dd-opt { text-shadow:0 1px 8px rgba(0,0,0,.65), 0 0 2px rgba(0,0,0,.5); }
-  html body.light-mode .fos-dd-pop .fos-dd-opt { text-shadow:0 1px 6px rgba(255,255,255,.9); }
 }
 /* room inside the list so the outline box is never cut off (December / last row, edges) */
 html body .fos-dd-list { box-sizing:border-box; padding:8px; }
@@ -58570,5 +58582,16 @@ html body #view-finai .fai-fine { white-space:nowrap !important; max-width:none 
   setTimeout(all, 400);
 })();
 </script>
+
+<style id="fos-fix-liquid-more-css">
+.ptc-status, .sub-chip-row { position:relative; isolation:isolate; }
+.ptc-status > .fos-lq-thumb { border-radius:8px; background:linear-gradient(135deg,var(--brand),rgba(var(--brand-rgb),.75)); }
+.ptc-status .port-mode-btn { position:relative; z-index:1; transition:color .3s; }
+html body .ptc-status .port-mode-btn.active { background:transparent !important; color:#04130f !important; }
+html body.light-mode .ptc-status .port-mode-btn.active { color:#fff !important; }
+.sub-chip-row > .fos-lq-thumb { border-radius:999px; background:linear-gradient(135deg,#34d399,#10b981); box-shadow:0 0 14px rgba(52,211,153,.45), inset 0 1px 0 rgba(255,255,255,.35); }
+.sub-chip-row .sub-chip { position:relative; z-index:1; transition:color .3s; }
+html body .sub-chip-row .sub-chip.active, html body.light-mode .sub-chip-row .sub-chip.active { background:transparent !important; border-color:transparent !important; color:#022c22 !important; }
+</style>
 </body>
 </html>
