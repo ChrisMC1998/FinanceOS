@@ -11,7 +11,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="fos-integrity" content="2d7dbf4fa7fa3e5a8aba0221423173782263c56fe9934e2e5974175e48e13a2b">
+<meta name="fos-integrity" content="7a77bf3295187cea2415b6ef65d28f42384e0a334bae05133062d64c1f70db37">
 <script id="fos-tamper-guard">
 /*! © 2026 MC Enterprise. Integrity check: compares this file, as served, with the hash stamped into it at release.
     On a mismatch the app is paused behind a notice. The registered owner can verify ownership with the owner key
@@ -10203,7 +10203,7 @@ function _passAppLockGateOnce() {
         <div class="tag-filter-row">
           <span style="font-size:0.7rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-right:4px">Filter by tag:</span>
           <div id="tag-filter-chips"></div>
-          <span class="tag-filter-chip active" id="tag-filter-all" onclick="setTagFilter(null,this)" style="background:rgba(var(--brand-rgb),0.18);color:var(--brand-2);border-color:rgba(var(--brand-rgb),0.4)">All</span>
+          <span class="tag-filter-chip active" id="tag-filter-all" onclick="setTagFilter(null,this)">All</span>
         </div>
       </div>
       <div id="bulk-delete-bar">
@@ -19190,8 +19190,8 @@ try { window.__recvMap = fosRecvMap(); } catch (e) { window.__recvMap = {}; }
 const allData = getFilteredData(undefined, true);   // list shows scheduled entries too
   let data = allData.filter(item => currentListFilter === 'all' ? true : item.type === currentListFilter);
   // Apply tag filter
-  if (currentTagFilter) {
-    data = data.filter(item => (item.tags||[]).includes(currentTagFilter));
+  if (currentTagFilters.length) {
+    data = data.filter(item => currentTagFilters.some(t => (item.tags||[]).includes(t)));
   }
   if (typeof polApply === 'function') data = polApply(data);
   // Apply inline name search
@@ -29389,6 +29389,7 @@ function showBadgeUnlock(badge) {
 
 // ── TAGS ───────────────────────────────────────────────────────────────────
 let currentTagFilter = null;
+let currentTagFilters = [];
 let pendingRestoreData = null;
 
 let customTagsList = JSON.parse(localStorage.getItem('fos_custom_tags') || '[]');
@@ -29507,10 +29508,17 @@ function showTagSuggestions(val) {
   box.innerHTML = matches.map(t => `<div class="tag-suggestion-item" onclick="addTag('${t}')">#${t}</div>`).join('');
 }
 
+function paintTagChips() {
+  const none = currentTagFilters.length === 0;
+  const allChip = document.getElementById('tag-filter-all'); if (allChip) allChip.classList.toggle('active', none);
+  document.querySelectorAll('#tag-filter-chips .tag-filter-chip').forEach(c => c.classList.toggle('active', currentTagFilters.includes(c.getAttribute('data-tag'))));
+}
 function setTagFilter(tag, el) {
-  currentTagFilter = tag;
-  document.querySelectorAll('.tag-filter-chip').forEach(c => c.classList.remove('active'));
-  if (el) el.classList.add('active');
+  if (tag == null) currentTagFilters = [];
+  else if (currentTagFilters.includes(tag)) currentTagFilters = currentTagFilters.filter(t => t !== tag);
+  else currentTagFilters = currentTagFilters.concat(tag);
+  currentTagFilter = currentTagFilters.length === 1 ? currentTagFilters[0] : null;
+  paintTagChips();
   renderTable();
 }
 
@@ -29523,18 +29531,21 @@ function updateTagFilterBar() {
   const allTags = [...tagSet].sort();
   if (!allTags.length) {
     if(bar) bar.style.display='none';
-    if(currentTagFilter) { currentTagFilter = null; }
+    currentTagFilters = []; currentTagFilter = null; paintTagChips();
     return;
   }
   if(bar) bar.style.display = 'block';
-  if(currentTagFilter && !tagSet.has(currentTagFilter)) {
-    currentTagFilter = null;
-    const allChip = document.getElementById('tag-filter-all');
-    if(allChip) { document.querySelectorAll('.tag-filter-chip').forEach(c=>c.classList.remove('active')); allChip.classList.add('active'); }
+  const kept = currentTagFilters.filter(t => tagSet.has(t));
+  if (kept.length !== currentTagFilters.length) { currentTagFilters = kept; currentTagFilter = kept.length === 1 ? kept[0] : null; }
+  if (chipsEl) {
+    const cur = Array.from(chipsEl.querySelectorAll('.tag-filter-chip'));
+    if (!(cur.length === allTags.length && allTags.every((t, i) => cur[i].getAttribute('data-tag') === t))) {
+      chipsEl.innerHTML = allTags.map(t =>
+        `<span class="tag-filter-chip" data-tag="${t}" onclick="setTagFilter('${t}',this)">#${t}</span>`
+      ).join('');
+    }
   }
-  if(chipsEl) chipsEl.innerHTML = allTags.map(t =>
-    `<span class="tag-filter-chip ${currentTagFilter===t?'active':''}" onclick="setTagFilter('${t}',this)">#${t}</span>`
-  ).join('');
+  paintTagChips();
 }
 
 // ── JSON BACKUP / RESTORE ──────────────────────────────────────────────────
@@ -55034,13 +55045,13 @@ body.light-mode .fos-fast-offer { background:#fff; color:#0f1d1a; }
         var tb = $('table-body'); if (!tb) return r;
         var fM = ($('filter-month') || {}).value || 'all', fY = ($('filter-year') || {}).value || 'all';
         var lf = typeof currentListFilter !== 'undefined' ? currentListFilter : 'all';
-        var tag = typeof currentTagFilter !== 'undefined' ? currentTagFilter : null, q = typeof txnSearchQuery !== 'undefined' ? txnSearchQuery : '';
+        var tags = typeof currentTagFilters !== 'undefined' ? currentTagFilters : [], q = typeof txnSearchQuery !== 'undefined' ? txnSearchQuery : '';
         var tY = (typeof fosTodayISO === 'function' ? fosTodayISO() : new Date().toISOString()).slice(0, 4), tM = (typeof fosTodayISO === 'function' ? fosTodayISO() : new Date().toISOString()).slice(5, 7);
         if ((fY !== 'all' && fY !== tY) || (fM !== 'all' && fM !== tM)) return r;   // upcoming bills belong to this month only
         var list = upcomingRows().filter(function (u) {
           var L = u.last;
           if (lf !== 'all' && L.type !== lf) return false;
-          if (tag && (L.tags || []).indexOf(tag) < 0) return false;
+          if (tags.length && !tags.some(function (x) { return (L.tags || []).indexOf(x) >= 0; })) return false;
           if (q && [L.name, L.payee, L.category, L.sub].join(' ').toLowerCase().indexOf(q) < 0) return false;
           return true;
         }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
@@ -58346,7 +58357,7 @@ body.light-mode .fos-rk-half.moon { color:var(--text-muted); transform:none; }
   };
 
   /* ═══════════════ B. ORBIT DROPDOWN ═══════════════ */
-  var DD_SEL = 'select.filter-select, select.txa-sel, select.ins-mini-select, select.rf-sel, select.pcmp-sel', cur = null;
+  var DD_SEL = 'select.filter-select, select.txa-sel, select.ins-mini-select, select.rf-sel, select.pcmp-sel, #pol-bar select', cur = null;
   var CHEV = '<svg class="fos-dd-chev" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function sync(rec) {
     var s = rec.sel, b = rec.btn, i = s.selectedIndex, o = s.options[i], v = rec.val || (rec.val = b.querySelector('.fos-dd-val'));
@@ -58593,5 +58604,68 @@ html body.light-mode .ptc-status .port-mode-btn.active { color:#fff !important; 
 .sub-chip-row .sub-chip { position:relative; z-index:1; transition:color .3s; }
 html body .sub-chip-row .sub-chip.active, html body.light-mode .sub-chip-row .sub-chip.active { background:transparent !important; border-color:transparent !important; color:#022c22 !important; }
 </style>
+
+<style id="fos-fix-tags-pi-css">
+/* Filter by tag: multi-select chips with a liquid fill */
+.tag-filter-chip { position:relative; isolation:isolate; overflow:hidden; }
+.tag-filter-chip::before { content:''; position:absolute; inset:0; z-index:-1; border-radius:inherit; background:linear-gradient(135deg,var(--brand),rgba(var(--brand-rgb),.75)); box-shadow:0 0 12px rgba(var(--brand-rgb),.4); opacity:0; transform:scale(.15,.55); transform-origin:var(--lqo,50%) 50%; transition:transform .6s cubic-bezier(.34,1.5,.5,1), opacity .25s ease, border-radius .6s ease; }
+.tag-filter-chip.active::before { opacity:1; transform:scale(1,1); }
+html body .tag-filter-chip.active, html body.light-mode .tag-filter-chip.active { background:transparent !important; border-color:transparent !important; color:#04130f !important; }
+html body.light-mode .tag-filter-chip.active { color:#fff !important; }
+html body .tag-filter-chip { transition:color .3s, border-color .3s, background .3s; }
+/* Port Intelligence: Asset allocation tabs, liquid thumb */
+.pi-tabs { position:relative; isolation:isolate; }
+.pi-tabs > .fos-lq-thumb { border-radius:999px; background:linear-gradient(135deg,#a78bfa,#8b5cf6); box-shadow:0 0 14px rgba(167,139,250,.5), inset 0 1px 0 rgba(255,255,255,.35); }
+.pi-tabs .pi-tab { position:relative; z-index:1; transition:color .3s, border-color .3s; }
+html body .pi-tabs .pi-tab.on { background:transparent !important; border-color:transparent !important; color:#fff !important; }
+</style>
+<script id="fos-fix-pi-liquid-js">
+(function () {
+  'use strict';
+  var reduce = function () { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; };
+  function place(box, from, animate) {
+    var th = box.__pit; if (!th) return;
+    var a = box.querySelector('.pi-tab.on');
+    if (!a || !box.offsetWidth || !a.offsetWidth) { th.style.opacity = 0; return; }
+    var x = a.offsetLeft, w = a.offsetWidth, h = a.offsetHeight, y = a.offsetTop;
+    th.style.opacity = 1; th.style.top = y + 'px'; th.style.height = h + 'px'; th.style.width = w + 'px'; th.style.transform = 'translateX(' + x + 'px)';
+    if (animate && from && !reduce() && th.animate && (from.x !== x || from.w !== w) && from.top === y) {
+      var l = Math.min(from.x, x), r = Math.max(from.x + from.w, x + w);
+      th.animate([
+        { transform: 'translateX(' + from.x + 'px) scale(1,1)', width: from.w + 'px', offset: 0 },
+        { transform: 'translateX(' + l + 'px) scale(1,.8)', width: (r - l) + 'px', offset: .42 },
+        { transform: 'translateX(' + x + 'px) scale(1,1.04)', width: w + 'px', offset: .78 },
+        { transform: 'translateX(' + x + 'px) scale(1,1)', width: w + 'px', offset: 1 }
+      ], { duration: 620, easing: 'cubic-bezier(.4,0,.2,1)' });
+    }
+  }
+  function setup(box, from, animate) {
+    if (!box.__pit) {
+      var th = document.createElement('i'); th.className = 'fos-lq-thumb'; th.setAttribute('aria-hidden', 'true'); box.appendChild(th); box.__pit = th;
+      if (window.ResizeObserver) new ResizeObserver(function () { place(box, null, false); }).observe(box);
+    }
+    place(box, from, animate);
+  }
+  function scanAll() { document.querySelectorAll('#pi-root .pi-tabs').forEach(function (b) { setup(b, null, false); }); }
+  function hook() {
+    var root = document.getElementById('pi-root'); if (!root) return false;
+    new MutationObserver(function () { scanAll(); }).observe(root, { childList: true });
+    scanAll();
+    var orig = window.piTab;
+    if (typeof orig === 'function' && !orig.__lq) {
+      window.piTab = function (t) {
+        var old = document.querySelector('#pi-root .pi-tabs'), a = old && old.querySelector('.pi-tab.on'), from = a ? { x: a.offsetLeft, w: a.offsetWidth, top: a.offsetTop } : null;
+        var r = orig.apply(this, arguments);
+        var nb = document.querySelector('#pi-root .pi-tabs'); if (nb) setup(nb, from, true);
+        return r;
+      };
+      window.piTab.__lq = 1;
+    }
+    return true;
+  }
+  if (!hook()) window.addEventListener('load', hook);
+  else window.addEventListener('load', function () { hook(); scanAll(); });
+})();
+</script>
 </body>
 </html>
