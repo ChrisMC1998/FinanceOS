@@ -11,7 +11,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="fos-integrity" content="7c3dd596ea294ed6af9f0f7281287bf79513cb06ffdaec392135517250072fcc">
+<meta name="fos-integrity" content="7a77bf3295187cea2415b6ef65d28f42384e0a334bae05133062d64c1f70db37">
 <script id="fos-tamper-guard">
 /*! © 2026 MC Enterprise. Integrity check: compares this file, as served, with the hash stamped into it at release.
     On a mismatch the app is paused behind a notice. The registered owner can verify ownership with the owner key
@@ -58477,9 +58477,9 @@ body.light-mode .fos-rk-half.moon { color:var(--text-muted); transform:none; }
     if (window.ResizeObserver) new ResizeObserver(function () { lqPlace(box, false); }).observe(box);
     lqPlace(box, false);
   }
-  function lqAll() { document.querySelectorAll('.filter-mode-toggle, .ptc-mode').forEach(lqSetup); }
-  lqAll(); window.addEventListener('load', function () { lqAll(); document.querySelectorAll('.filter-mode-toggle, .ptc-mode').forEach(function (b) { if (b.__lq) lqPlace(b, false); }); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { document.querySelectorAll('.filter-mode-toggle, .ptc-mode').forEach(function (b) { if (b.__lq) lqPlace(b, false); }); });
+  function lqAll() { document.querySelectorAll('.filter-mode-toggle, .ptc-mode, .ins-filter-tabs').forEach(lqSetup); }
+  lqAll(); window.addEventListener('load', function () { lqAll(); document.querySelectorAll('.filter-mode-toggle, .ptc-mode, .ins-filter-tabs').forEach(function (b) { if (b.__lq) lqPlace(b, false); }); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { document.querySelectorAll('.filter-mode-toggle, .ptc-mode, .ins-filter-tabs').forEach(function (b) { if (b.__lq) lqPlace(b, false); }); });
 
   /* ═══════════════ D. rocker switch: keep aria in step with the theme ═══════════════ */
   function rkAria() { var b = $('theme-btn'); if (b) b.setAttribute('aria-checked', document.body.classList.contains('light-mode') ? 'false' : 'true'); }
@@ -58521,6 +58521,53 @@ body.light-mode .fos-rk-half.moon { color:var(--text-muted); transform:none; }
     e.preventDefault(); e.stopPropagation();
     p.scrollTop = Math.max(0, Math.min(max, p.scrollTop + d));
   }, { passive: false, capture: true });
+})();
+</script>
+
+<style id="fos-fix-dd-ins-fin-css">
+/* ── Dropdown pop-ups (month, year, subscriptions filters, every Orbit dropdown): transparent, no blur, nothing clipped ── */
+@media (min-width:641px) {
+  html body .fos-dd-pop, html body.light-mode .fos-dd-pop {
+    background:transparent !important; background-image:none !important;
+    backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
+    box-shadow:none !important; border:0 !important; padding:2px !important;
+  }
+  html body .fos-dd-pop::after { display:none !important; }
+  html body .fos-dd-pop .fos-dd-opt { text-shadow:0 1px 8px rgba(0,0,0,.65), 0 0 2px rgba(0,0,0,.5); }
+  html body.light-mode .fos-dd-pop .fos-dd-opt { text-shadow:0 1px 6px rgba(255,255,255,.9); }
+}
+/* room inside the list so the outline box is never cut off (December / last row, edges) */
+html body .fos-dd-list { box-sizing:border-box; padding:8px; }
+html body .fos-dd-pill { box-shadow:0 0 0 1px rgba(var(--brand-rgb),.6), 0 0 10px rgba(var(--brand-rgb),.28) !important; }
+
+/* ── Insurance: All / Personal / Corporate gets the same liquid thumb ── */
+.ins-filter-tabs { position:relative; isolation:isolate; }
+.ins-filter-tabs > .fos-lq-thumb { border-radius:8px; background:linear-gradient(135deg,#34d399,#10b981); box-shadow:0 0 14px rgba(52,211,153,.45), inset 0 1px 0 rgba(255,255,255,.35); }
+.ins-filter-tabs .ins-tab { position:relative; z-index:1; transition:color .3s; }
+html body .ins-filter-tabs .ins-tab.active, html body.light-mode .ins-filter-tabs .ins-tab.active { background:transparent !important; color:#022c22 !important; }
+
+/* ── Fin AI footnote on one line ── */
+html body #view-finai .fai-fine { white-space:nowrap !important; max-width:none !important; width:100%; box-sizing:border-box; overflow:hidden; }
+@media (max-width:560px) { html body #view-finai .fai-fine { white-space:normal !important; } }
+</style>
+<script id="fos-fix-fai-fine-js">
+(function () {
+  'use strict';
+  function fit(el) {
+    if (!el || !el.offsetParent) return;
+    el.style.removeProperty('font-size');
+    if (window.innerWidth <= 560) return;
+    var px = parseFloat(getComputedStyle(el).fontSize) || 11.5, min = 7.5;
+    var cs = getComputedStyle(el), pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    var avail = el.clientWidth - pad;
+    while (px > min && el.scrollWidth - pad > avail + 0.5) { px -= 0.25; el.style.setProperty('font-size', px + 'px', 'important'); }
+  }
+  function all() { document.querySelectorAll('#view-finai .fai-fine').forEach(fit); }
+  window.addEventListener('resize', all);
+  window.addEventListener('load', all);
+  var f = document.querySelector('#view-finai .fai-fine');
+  if (f && window.ResizeObserver) new ResizeObserver(function () { fit(f); }).observe(f);
+  setTimeout(all, 400);
 })();
 </script>
 </body>
