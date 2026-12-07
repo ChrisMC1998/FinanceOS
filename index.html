@@ -3325,6 +3325,7 @@ body.light-mode .inventory-pill span:last-child { color: #475569 !important; }
   margin-bottom: 1.3rem; 
 }
 .charts-3col  { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:1.3rem; margin-bottom:1.3rem; }
+#dash-credit-charts { grid-template-columns:repeat(2, minmax(0, 1fr)); }   /* Credit Overview: two charts (Outstanding by Lender, EMI vs Outstanding); the small-screen rules below still win */
 .analytics-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.3rem; }
 .insight-kpi-card { background:rgba(255,255,255,0.03); border:1px solid var(--glass-border); border-radius:12px; padding:1.1rem; display:flex; flex-direction:column; gap:7px; transition:all 0.18s; }
 .insight-kpi-card:hover { background:rgba(255,255,255,0.055); border-color:rgba(255,255,255,0.12); transform:translateY(-2px); }
@@ -4939,7 +4940,6 @@ body.light-mode .settings-undo-btn:hover { color: white; }
 }
 
 #dash-port-donut-wrap canvas { width: 130px !important; height: 130px !important; }
-#dash-credit-summary canvas { width: 104px !important; height: 104px !important; }
 #credit-type-donut-wrap canvas { width: 130px !important; height: 130px !important; }
 #port-profit-donut-wrap canvas { width: 130px !important; height: 130px !important; }
 
@@ -7796,8 +7796,9 @@ function setCloudStatus(state) {
   if ((state === 'connected' || state === 'syncing' || state === 'synced') &&
       typeof isCloudTrackingOn === 'function' && !isCloudTrackingOn()) state = 'manual';
   const cfg = map[state] || map.offline;
-  if (dot && text) { dot.style.background = cfg.color; text.textContent = cfg.label; }
-  if (mobDot && mobText) { mobDot.style.background = cfg.color; mobText.textContent = cfg.label; }
+  if (dot && text) { dot.style.background = cfg.color; dot.style.setProperty('--st', cfg.color); text.textContent = cfg.label; }
+  const pill = document.getElementById('cloud-status-pill'); if (pill) { pill.dataset.state = state; pill.title = cfg.label; pill.setAttribute('aria-label', 'Sync status: ' + cfg.label); }
+  if (mobDot && mobText) { mobDot.style.background = cfg.color; mobDot.style.setProperty('--st', cfg.color); mobText.textContent = cfg.label; }
   if (state === 'synced' || state === 'connected') {
     localStorage.setItem('fos_last_cloud_sync', new Date().toISOString());
   }
@@ -9600,8 +9601,9 @@ function _passAppLockGateOnce() {
         <select class="filter-select ptc-sel" id="port-month" onchange="applyPortFilters()" aria-label="Month"><option value="all">All Months</option></select>
         <select class="filter-select ptc-sel" id="port-year" onchange="applyPortFilters()" aria-label="Year"><option value="all">All Years</option></select>
       </div>
-      <button class="theme-toggle-btn" onclick="toggleTheme()" id="theme-btn" title="Toggle light/dark mode">
-        <i class="fas fa-sun" id="theme-icon"></i><span id="theme-label">Light</span>
+      <button class="theme-toggle-btn fos-rk-btn" onclick="toggleTheme()" id="theme-btn" title="Toggle light/dark mode" aria-label="Dark mode" role="switch" aria-checked="true">
+        <span class="fos-rk" aria-hidden="true"><span class="fos-rk-well"><i class="fos-rk-star s1"></i><i class="fos-rk-star s2"></i><i class="fos-rk-star s3"></i></span><span class="fos-rk-cap"><span class="fos-rk-half sun"><i class="fas fa-sun"></i></span><span class="fos-rk-half moon"><i class="fas fa-moon"></i></span></span></span>
+        <i class="fas fa-sun" id="theme-icon" hidden></i><span id="theme-label" hidden>Light</span>
       </button>
       <button class="theme-toggle-btn" onclick="openSearch()" title="Search (Ctrl+K)" style="gap:8px">
         <i class="fas fa-search" style="color:var(--accent)"></i>Search
@@ -9736,12 +9738,8 @@ function _passAppLockGateOnce() {
         </div>
       </div>
 
-      <!-- EXPENSE CATEGORY BREAKDOWN (interactive doughnut: category → subcategory → payee) -->
+      <!-- FINANCIAL HEALTH SCORE + MONTH-END FORECAST -->
       <div class="fhs-row">
-      <div class="glass-panel txa-host" id="dash-expbreak-panel" style="margin-top:1.3rem;margin-bottom:0">
-        <div class="panel-title fxb-title"><span><i class="fas fa-chart-pie" style="margin-right:7px;color:var(--brand,rgb(var(--tn-a-rgb)))"></i>Expense Category Breakdown</span><small>Tap a slice to drill into subcategories and payees</small></div>
-        <div id="dash-expbreak"></div>
-      </div>
       <div class="fhs-side">
       <!-- FINANCIAL HEALTH SCORE -->
       <div class="glass-panel txa-host" id="dash-fhs-panel">
@@ -9749,7 +9747,7 @@ function _passAppLockGateOnce() {
         <div id="dash-fhs"></div>
       </div>
       </div>
-      <!-- MONTH-END FORECAST — third box, full width under the breakdown + health score -->
+      <!-- MONTH-END FORECAST — full width under the health score -->
       <div class="glass-panel txa-host" id="dash-fcs-panel">
         <div class="panel-title fhs-title"><span><i class="fas fa-calendar-check" style="margin-right:7px;color:var(--brand,rgb(var(--tn-a-rgb)))"></i>Month-End Forecast</span><small id="dash-fcs-scope"></small></div>
         <div id="dash-fcs"></div>
@@ -9776,7 +9774,7 @@ function _passAppLockGateOnce() {
       <div style="margin-top:0.5rem;margin-bottom:0.5rem">
         <div class="panel-title" style="color:#f97316;font-size:0.72rem;text-transform:uppercase;letter-spacing:1.5px;padding:0.2rem 0">Credit Overview</div>
       </div>
-      <div class="charts-3col">
+      <div class="charts-3col" id="dash-credit-charts">
         <div class="glass-panel" style="margin-bottom:0;border-color:rgba(249,115,22,0.15)">
           <div class="panel-title" style="color:#f97316">Outstanding by Lender</div>
           <div style="height:200px"><canvas id="dash-credit-bar"></canvas></div>
@@ -9784,10 +9782,6 @@ function _passAppLockGateOnce() {
         <div class="glass-panel" style="margin-bottom:0;border-color:rgba(249,115,22,0.15)">
           <div class="panel-title" style="color:#f97316">EMI vs Outstanding</div>
           <div style="height:200px"><canvas id="dash-credit-emi"></canvas></div>
-        </div>
-        <div class="glass-panel" style="margin-bottom:0;border-color:rgba(249,115,22,0.15)">
-          <div class="panel-title" style="color:#f97316">Credit Summary</div>
-          <div id="dash-credit-summary" style="padding-top:4px"></div>
         </div>
       </div>
     </div>
@@ -11215,15 +11209,15 @@ function _passAppLockGateOnce() {
   <div class="search-box" id="search-box">
     <div class="search-input-row">
       <i class="fas fa-search"></i>
-      <input class="search-input" id="search-input" placeholder="Search transactions, loans, investments…" oninput="runSearch(this.value)" onkeydown="handleSearchKey(event)">
+      <input class="search-input" id="search-input" placeholder="Search charts, pages, settings, transactions…" autocomplete="off" spellcheck="false" oninput="runSearch(this.value)" onkeydown="handleSearchKey(event)">
       <span class="search-kbd">ESC</span>
     </div>
     <div class="search-results" id="search-results">
       <div class="search-empty"><i class="fas fa-search" style="font-size:1.8rem;opacity:0.2;display:block;margin-bottom:8px"></i>Start typing to search…</div>
     </div>
     <div class="search-footer">
-      <span class="search-hint"><span class="search-kbd">↑↓</span> navigate</span>
-      <span class="search-hint"><span class="search-kbd">Enter</span> jump to view</span>
+      <span class="search-hint"><span class="search-kbd">↑↓</span> choose</span>
+      <span class="search-hint"><span class="search-kbd">Enter</span> jump &amp; highlight</span>
       <span class="search-hint"><span class="search-kbd">ESC</span> close</span>
     </div>
   </div>
@@ -13215,7 +13209,8 @@ function _passAppLockGateOnce() {
     <div class="modal-title">Export</div>
     <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:1.2rem">Select what you want to export and optionally filter by date range.</p>
 
-    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:1.2rem">
+    <div class="exp-layout"><div class="exp-main">
+    <div class="exp-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:1.2rem">
       <label class="export-check-row">
         <input type="checkbox" id="exp-transactions" checked>
         <div class="export-check-label"><i class="fas fa-list" style="color:var(--brand);margin-right:7px"></i>Transactions</div>
@@ -13281,6 +13276,7 @@ function _passAppLockGateOnce() {
         <div class="export-check-label"><i class="fas fa-balance-scale" style="color:#34d399;margin-right:7px"></i>Net worth summary</div>
       </label>
     </div>
+    </div><div class="exp-side">
 
     <div class="panel-title" style="margin-bottom:8px">Date Range (optional)</div>
     <div class="export-date-row">
@@ -13306,7 +13302,7 @@ function _passAppLockGateOnce() {
         <i class="fas fa-download"></i> Download CSV
       </button>
       <button onclick="document.getElementById('export-modal').style.display='none'" class="btn-secondary" style="justify-content:center">Cancel</button>
-    </div>
+    </div></div></div>
   </div>
 </div>
 
@@ -18321,8 +18317,6 @@ function renderDashboardImmediate() {
 // 2. Goal Tracker (replaces Spending Mix): overview of the goals set in FinAI → Goals
   try { if (typeof dashGoalsRender === 'function') dashGoalsRender(); } catch (e) { console.error('Goal tracker (dashboard) failed:', e); }
 
-  // 2b. Expense Category Breakdown (interactive doughnut with subcategory / payee drill-down)
-  try { if (typeof fosExpBreakRender === 'function') fosExpBreakRender('dash'); } catch (e) { console.error('Expense breakdown (dashboard) failed:', e); }
   try { if (typeof fhsRender === 'function') fhsRender(); } catch (e) { console.error('Financial health score failed:', e); }
   try { if (typeof fcsRender === 'function') fcsRender(); } catch (e) { console.error('Month-end forecast failed:', e); }
   try { if (typeof fosRemRender === 'function') fosRemRender(); } catch (e) { console.error('Recurring reminders failed:', e); }
@@ -27822,101 +27816,6 @@ function renderDashCreditCharts() {
     });
   }
 
- // Credit summary card - Center-Stat Ring + Progress Legend
-  const summaryEl = document.getElementById('dash-credit-summary');
-  if (summaryEl) {
-    const byType = {};
-
-    // Group active balances
-    creditDb.forEach(c => { 
-      if (c.outstandingBalance > 0) {
-        byType[c.type] = (byType[c.type] || {count:0, bal:0}); 
-        byType[c.type].count++; 
-        byType[c.type].bal += c.outstandingBalance; 
-      }
-    });
-
-    const sortedTypes = Object.entries(byType).sort((a,b) => b[1].bal - a[1].bal);
-    const typeColors = ['#f97316', '#fbbf24', '#ef4444', '#60a5fa', '#34d399', '#a78bfa'];
-
-    if (sortedTypes.length === 0) {
-      summaryEl.innerHTML = `
-        <div class="empty-state" style="padding:1.5rem 0"><i class="fas fa-credit-card"></i><p>No active balances</p></div>
-        <div style="display:flex; justify-content:space-between; align-items:center; padding-top:12px; margin-top:10px; border-top:1px solid rgba(255,255,255,0.06)">
-          <div style="font-weight:700; font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px;">Total EMI / Mo</div>
-          <div style="font-family:'DM Mono',monospace; font-weight:700; color:#fbbf24; font-size:1.15rem; text-shadow:0 0 12px rgba(251,191,36,0.3)">${fmt(totalEmi)}</div>
-        </div>`;
-    } else {
-      const creditTotal = sortedTypes.reduce((a,[,v]) => a + v.bal, 0) || 1;
-      summaryEl.innerHTML = `
-        <div style="display:flex;align-items:center;gap:16px;margin-top:5px">
-          <div style="position:relative;width:104px;height:104px;flex-shrink:0">
-            <canvas id="dash-credit-donut"></canvas>
-            <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none">
-              <div style="font-family:'DM Mono',monospace;font-weight:700;font-size:0.92rem;color:${chartTextColor()}">${sortedTypes.length}</div>
-              <div style="font-size:0.55rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px">Types</div>
-            </div>
-          </div>
-          <div style="flex:1;display:flex;flex-direction:column;gap:7px;min-width:0">
-            ${sortedTypes.map(([type, s], i) => {
-              const hex = typeColors[i % typeColors.length];
-              const pct = (s.bal / creditTotal) * 100;
-              return `
-                <div style="display:flex;flex-direction:column;gap:3px">
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-                    <div style="display:flex;align-items:center;gap:6px;min-width:0">
-                      <span style="width:6px;height:6px;border-radius:50%;background:${hex};box-shadow:0 0 7px ${hex};flex-shrink:0"></span>
-                      <span style="font-size:0.68rem;font-weight:600;color:${chartTextColor()};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${type} (${s.count})</span>
-                    </div>
-                    <span style="font-family:'DM Mono',monospace;font-size:0.68rem;font-weight:700;color:${hex};flex-shrink:0">${pct.toFixed(0)}%</span>
-                  </div>
-                  <div style="height:3.5px;border-radius:99px;background:rgba(255,255,255,0.06);overflow:hidden">
-                    <div style="height:100%;width:${pct}%;border-radius:99px;background:${hex};box-shadow:0 0 5px ${hex}80"></div>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; padding-top:12px; margin-top:10px; border-top:1px solid rgba(255,255,255,0.06)">
-          <div style="font-weight:700; font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px;">Total EMI / Mo</div>
-          <div style="font-family:'DM Mono',monospace; font-weight:700; color:#fbbf24; font-size:1.15rem; text-shadow:0 0 12px rgba(251,191,36,0.3)">${fmt(totalEmi)}</div>
-        </div>
-      `;
-
-      destroyChart('dash-credit-donut');
-      setTimeout(() => {
-        destroyChart('dash-credit-donut');   // Round 11: two quick redraws (e.g. a cloud sync) could both draw on the same canvas
-        const ringCtx = document.getElementById('dash-credit-donut')?.getContext('2d');
-        if (!ringCtx) return;
-        charts['dash-credit-donut'] = new Chart(ringCtx, {
-          type: 'doughnut',
-          data: {
-            labels: sortedTypes.map(([type]) => type),
-            datasets: [{
-              data: sortedTypes.map(([,s]) => s.bal),
-              ...donutSliceStyle(ringCtx.canvas, sortedTypes.map((_, i) => typeColors[i % typeColors.length])),
-              spacing: 3,
-              hoverOffset: 5
-            }]
-          },
-          options: {
-            responsive: true, maintainAspectRatio: false, cutout: '72%',
-            animation: { animateRotate: true, duration: 800, easing: 'easeOutQuart' },
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                backgroundColor: fosTipBg(),
-                titleFont: { family:'DM Sans', size:12, weight:'700' },
-                bodyFont:  { family:'DM Mono', size:11 },
-                callbacks: { label: ctx => `  ₹${Math.round(ctx.raw).toLocaleString('en-IN')}` }
-              }
-            }
-          }
-        });
-      }, 10);
-    }
-  }
 }
 
 
@@ -37930,22 +37829,10 @@ body.light-mode .txa-advhead h2 i{color:#0f766e}
 </script>
 
 <style id="fhs-style">
-/* Dashboard: Expense Category Breakdown (70%) + Financial Health Score (30%) */
-.fhs-row{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,4fr);gap:1.3rem;margin:1.3rem 0;align-items:stretch}
+/* Dashboard: Financial Health Score + Month-End Forecast (full-width rows) */
+.fhs-row{display:grid;grid-template-columns:minmax(0,1fr);gap:1.3rem;margin:1.3rem 0;align-items:stretch}
 .fhs-row>.glass-panel{margin:0 !important;min-width:0}
 @media (max-width:1180px){.fhs-row{grid-template-columns:minmax(0,1fr)}}
-/* slightly shorter breakdown (desktop only; mobile keeps its own sizing) */
-@media (min-width:701px){#dash-expbreak .txa-donut{flex:0 0 min(250px,46%);height:250px}#dash-expbreak .txa-legend{max-height:250px}}
-/* side-by-side: the breakdown stretches to the score panel's height and the doughnut fills it (no blank band underneath) */
-@media (min-width:1181px){
-  #dash-expbreak-panel{display:flex;flex-direction:column}
-  #dash-expbreak{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-  #dash-expbreak .txa-donut-wrap{flex:1 1 auto;min-height:260px}
-  #dash-expbreak .txa-donut{position:relative;flex:0 0 min(46%,430px);height:auto;min-height:260px;align-self:stretch}
-  #dash-expbreak .txa-donut canvas{position:absolute;left:0;top:0}
-  #dash-expbreak .txa-legend{align-self:stretch;max-height:380px}
-  #dash-expbreak .txa-inspect{flex:0 0 auto}
-}
 /* score panel */
 #dash-fhs-panel{display:flex;flex-direction:column}
 #dash-fhs-panel .fhs-title small{display:block;margin-top:2px;font-size:.66rem;font-weight:600;color:var(--text-muted);letter-spacing:0;text-transform:none}
@@ -42304,7 +42191,7 @@ body.light-mode #adm-root{--fs-ok:#059669;--fs-bad:#dc2626;--fs-warn:#b45309}
     ['emi', 'Upcoming EMI reminders', function (c) { return c.id === 'emi-reminder-strip'; }],
     ['spark', 'Trend sparklines', function (c) { return c.classList.contains('sparkline-row'); }],
     ['charts', 'Cash flow & goal tracker', function (c) { return c.classList.contains('charts-row'); }],
-    ['fhs', 'Category breakdown & health', function (c) { return c.classList.contains('fhs-row'); }],
+    ['fhs', 'Financial health & forecast', function (c) { return c.classList.contains('fhs-row'); }],
     ['rem', 'Recurring payments not yet entered', function (c) { return c.id === 'dash-rem-panel'; }],
     ['port3', 'Portfolio charts', function (c, k, all) { return c.classList.contains('charts-3col') && all.filter(function (x) { return x.classList.contains('charts-3col'); })[0] === c; }],
     ['credit', 'Credit overview', function (c) { return /^\s*Credit Overview/i.test(c.textContent || '') && !c.classList.contains('charts-3col'); }],
@@ -44318,9 +44205,10 @@ body.light-mode .tx-bar select option,body.light-mode .tx-cls option{color:#111}
     'fos_remind_v1', 'fos_reminders_v1', 'fos_lh_unlocked', 'fos_academy_v1', 'fos_loan_asof',
     'fos_finai_layout_v1', 'fos_finai_insights_v1', 'pol_views_v1', 'pol_ms_seen',
     'fos_admin_formulas_v1', 'fos_admin_charts_v1', 'fos_admin_rules_v1', 'fos_admin_badges_v1', 'fos_admin_theme_v1', 'fos_admin_flags_v1', 'fos_admin_dev_v1', 'fos_admin_snapshots_v1',
-    'fos_idle_lock_v1'];
+    'fos_idle_lock_v1',
+    'fos_finai_quiz_v1', 'fos_txn_judgements_v1', 'fos_dashboard_layout_v5'];
   const XK_UI = ['fos_sidebar_category_finance_collapsed', 'fos_sidebar_category_tools_collapsed', 'fos_sidebar_category_playbook_collapsed', 'fos_sidebar_category_insights_collapsed',
-    'fos_sidebar_category_my_zone_collapsed', 'pos_sidebar_by_asset_collapsed', 'pos_sidebar_intel_collapsed', 'fos_cc_bank_collapsed', 'fos_tv_minimized', 'fos_rem_minimized', 'fos_mobile_full_view', 'pol_me_collapsed'];
+    'fos_sidebar_category_my_zone_collapsed', 'pos_sidebar_by_asset_collapsed', 'pos_sidebar_intel_collapsed', 'fos_cc_bank_collapsed', 'fos_tv_minimized', 'fos_rem_minimized', 'fos_mobile_full_view', 'pol_me_collapsed', 'fos_pa_open_v1', 'fos_welcome_done'];
   window.fosExtraState = function () {
     const keys = {};
     XK_DATA.concat(XK_UI).forEach(k => {
@@ -44493,23 +44381,6 @@ body.light-mode .fx-mark { background:#0f172a; box-shadow:none; }
     var tot = keys.reduce(function (s, k) { return s + m[k]; }, 0);
     var segs = keys.map(function (k) { return { key: 'dp' + k, v: m[k], c: col(k), t: lbl(k), vs: F(m[k]), s: (m[k] / tot * 100).toFixed(1) + '% of your portfolio' }; });
     ringSplit(host, fosRing({ size: 200, core: 'rgba(167,139,250,.16)', rings: [{ r: 80, w: 18, segs: segs }], center: { k: 'Portfolio', v: K(tot), s: keys.length + ' asset type' + (keys.length === 1 ? '' : 's'), col: '#a78bfa' } }), rowsFor(segs, tot, { short: true }));
-  }
-
-  /* ═════ Dashboard › Credit Summary ═════ */
-  function dashCredit() {
-    var host = box(['dash-credit-summary'], 'fx-dash-credit'); if (!host) return;
-    var act = (creditDb || []).filter(function (c) { return (Number(c.outstandingBalance) || 0) > 0; });
-    var emi = (creditDb || []).filter(function (c) { return c.status === 'Active'; }).reduce(function (s, c) { return s + (Number(c.monthlyEmi) || 0); }, 0);
-    if (!act.length) { set(host, empty('fa-credit-card', 'No active balances') + '<div class="fx-chips" style="margin-top:8px">' + chip('Total EMI / month', F(emi), '#fbbf24') + '</div>'); return; }
-    var PAL = ['#f97316', '#fbbf24', '#ef4444', '#60a5fa', '#34d399', '#a78bfa', '#f472b6'], m = {}, cnt = {};
-    act.forEach(function (c) { var t = c.type || 'Loan'; m[t] = (m[t] || 0) + Number(c.outstandingBalance); cnt[t] = (cnt[t] || 0) + 1; });
-    var keys = Object.keys(m).sort(function (a, b) { return m[b] - m[a]; }), tot = keys.reduce(function (s, k) { return s + m[k]; }, 0);
-    var prin = act.reduce(function (s, c) { return s + Math.max(Number(c.principalAmount) || 0, Number(c.outstandingBalance) || 0); }, 0), paid = Math.max(0, prin - tot);
-    var segs = keys.map(function (k, i) { return { key: 'dc' + i, v: m[k], c: PAL[i % PAL.length], t: k, vs: F(m[k]), s: cnt[k] + ' account' + (cnt[k] === 1 ? '' : 's') + ' · ' + (m[k] / tot * 100).toFixed(1) + '% of what you owe' }; });
-    var ring = fosRing({ size: 200, core: 'rgba(249,115,22,.16)', rings: [
-      { r: 92, w: 4, full: prin || 1, segs: [{ v: paid, c: '#34d399', t: 'Repaid so far', vs: F(paid), s: (prin ? paid / prin * 100 : 0).toFixed(0) + '% of the original loans', key: '' }] },
-      { r: 76, w: 17, segs: segs }], center: { k: 'You owe', v: K(tot), s: F(emi) + ' EMI / month', col: '#fb923c' } });
-    ringSplit(host, ring, rowsFor(segs, tot, { short: true }) + '<div class="fx-note"><b style="color:#34d399">' + (prin ? Math.round(paid / prin * 100) : 0) + '% repaid</b> · green arc = principal already cleared</div>');
   }
 
   /* ═════ Debt Tracker › Loan Type Mix ═════ */
@@ -44756,7 +44627,6 @@ body.light-mode .fx-mark { background:#0f172a; box-shadow:none; }
   }
   function hookAll() {
     wrap('renderDashboardImmediate', [dashPort]);
-    wrap('renderDashCreditCharts', [dashCredit]);
     wrap('renderCreditCharts', [loanMix]);
     wrap('calcScenario', [scenario]);
     wrap('renderPortOverview', [valueBreakdown, roiByType, gainByType, bestPerformers]);
@@ -44766,8 +44636,8 @@ body.light-mode .fx-mark { background:#0f172a; box-shadow:none; }
   hookAll();
   // other scripts re-wrap renderDashboardImmediate later: hook again once everything has loaded
   window.addEventListener('load', function () { setTimeout(function () { hookAll(); try { if (typeof activeView !== 'undefined') {
-    if (activeView === 'dashboard') run([dashPort, dashCredit]); else if (activeView === 'credit') run([loanMix]); else if (activeView === 'port-overview') run([valueBreakdown, roiByType, gainByType, bestPerformers, rhythm]); else if (activeView === 'port-analytics') run([profitDist, velocity, gainsEngine, exposure]); } } catch (e) { } }, 0); });
-  window.fosFx5 = { run: run, dashPort: dashPort, dashCredit: dashCredit, loanMix: loanMix, scenario: scenario, valueBreakdown: valueBreakdown, roiByType: roiByType, gainByType: gainByType, bestPerformers: bestPerformers, rhythm: rhythm, profitDist: profitDist, velocity: velocity, gainsEngine: gainsEngine, exposure: exposure };
+    if (activeView === 'dashboard') run([dashPort]); else if (activeView === 'credit') run([loanMix]); else if (activeView === 'port-overview') run([valueBreakdown, roiByType, gainByType, bestPerformers, rhythm]); else if (activeView === 'port-analytics') run([profitDist, velocity, gainsEngine, exposure]); } } catch (e) { } }, 0); });
+  window.fosFx5 = { run: run, dashPort: dashPort, loanMix: loanMix, scenario: scenario, valueBreakdown: valueBreakdown, roiByType: roiByType, gainByType: gainByType, bestPerformers: bestPerformers, rhythm: rhythm, profitDist: profitDist, velocity: velocity, gainsEngine: gainsEngine, exposure: exposure };
 })();
 </script>
 
@@ -53830,8 +53700,8 @@ body.light-mode .pin-box { background:#f8fafc; border-color:#cbd5e1; color:#0f17
 </style>
 
 <style id="fos-dash-row2">
-/* Dashboard: Expense Category Breakdown | Financial Health Score side by side (equal), Month-End Forecast full width below */
-.fhs-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important; margin-bottom:var(--fxl-gap, 20px) !important; }
+/* Dashboard: Financial Health Score and Month-End Forecast, each full width, stacked */
+.fhs-row { grid-template-columns:minmax(0,1fr) !important; margin-bottom:var(--fxl-gap, 20px) !important; }
 @media (max-width:1180px) { .fhs-row { grid-template-columns:minmax(0,1fr) !important; } }
 #dash-fcs-panel { grid-column:1 / -1; margin:0 !important; min-width:0; }
 @media (min-width:1000px) {
@@ -58117,6 +57987,446 @@ body.light-mode #fos-navtip{background:#fff;color:#0f172a;border-color:rgba(15,1
   document.addEventListener('click', hide, true);
   window.addEventListener('scroll', hide, true);
   window.addEventListener('resize', hide);
+})();
+</script>
+<style id="fos-ui-r10">
+/* ═════ Round 10 — status light, transparent search, Orbit dropdown, liquid toggle, rocker switch, landscape export ═════ */
+
+/* 1 ── sidebar sync status: a light when the panel is minimised */
+#cloud-status-dot { --st:#888; transition:background .35s, box-shadow .35s; box-shadow:0 0 6px var(--st); }
+.sidebar.collapsed #cloud-status-text { display:none !important; }
+.sidebar.collapsed #cloud-status-pill { justify-content:center; width:30px; height:30px; margin:12px auto 0 !important; padding:0; border-radius:50%; opacity:1 !important; background:rgba(255,255,255,.04); box-shadow:inset 0 0 0 1px rgba(255,255,255,.08); }
+body.light-mode .sidebar.collapsed #cloud-status-pill { background:rgba(15,23,42,.05); box-shadow:inset 0 0 0 1px rgba(15,23,42,.1); }
+.sidebar.collapsed #cloud-status-dot { width:12px !important; height:12px !important; box-shadow:0 0 0 3px color-mix(in srgb,var(--st) 22%,transparent), 0 0 12px var(--st); }
+#cloud-status-pill[data-state="syncing"] #cloud-status-dot { animation:fosLight 1s ease-in-out infinite; }
+#cloud-status-pill[data-state="error"] #cloud-status-dot { animation:fosLight 1.6s ease-in-out infinite; }
+@keyframes fosLight { 0%,100% { transform:scale(1); opacity:1; } 50% { transform:scale(.78); opacity:.55; } }
+
+/* 2 ── search: transparent, borderless, blurred backdrop */
+html body:is(.light-mode,:not(.light-mode)) .search-overlay { background:rgba(4,8,18,.38) !important; backdrop-filter:blur(22px) saturate(1.25) brightness(.8) !important; -webkit-backdrop-filter:blur(22px) saturate(1.25) brightness(.8) !important; padding-top:9vh; }
+html body.light-mode .search-overlay { background:rgba(255,255,255,.36) !important; backdrop-filter:blur(22px) saturate(1.2) brightness(1.04) !important; -webkit-backdrop-filter:blur(22px) saturate(1.2) brightness(1.04) !important; }
+html body:is(.light-mode,:not(.light-mode)) .search-box { width:700px; background:transparent !important; border:0 !important; box-shadow:none !important; border-radius:0 !important; overflow:visible !important; backdrop-filter:none !important; }
+html body:is(.light-mode,:not(.light-mode)) .search-input-row { border:0 !important; background:transparent !important; padding:12px 8px 14px; gap:16px; }
+html body .search-input-row > i { font-size:1.3rem; filter:drop-shadow(0 0 10px rgba(var(--brand-rgb),.55)); }
+html body .search-input, html body .search-input:focus { outline:none !important; border:0 !important; box-shadow:none !important; background:transparent !important; }
+html body .search-input { font-size:1.55rem !important; font-weight:500; letter-spacing:-.01em; text-shadow:0 2px 16px rgba(0,0,0,.45); }
+html body.light-mode .search-input { text-shadow:0 2px 14px rgba(255,255,255,.7); }
+html body .search-input::placeholder { opacity:.6; }
+html body:is(.light-mode,:not(.light-mode)) .search-kbd { background:transparent !important; border:0 !important; padding:2px 5px; opacity:.75; letter-spacing:.04em; }
+html body .search-results { padding:4px 0; max-height:min(54vh,480px); }
+html body .search-result-item { background:transparent; border-radius:14px; padding:10px 12px; transition:background .18s, transform .18s; }
+html body .search-result-item:hover, html body .search-result-item.active { background:rgba(255,255,255,.09) !important; backdrop-filter:blur(8px); }
+html body.light-mode .search-result-item:hover, html body.light-mode .search-result-item.active { background:rgba(15,23,42,.07) !important; }
+html body .search-result-item.active { transform:translateX(3px); }
+html body .search-result-name { text-shadow:0 1px 10px rgba(0,0,0,.4); }
+html body.light-mode .search-result-name { text-shadow:none; }
+html body .search-result-meta { opacity:.85; }
+html body:is(.light-mode,:not(.light-mode)) .search-footer { border:0 !important; padding:12px 8px 0; }
+.search-group { padding:12px 12px 4px; font-size:.62rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--text-muted); opacity:.85; }
+.search-empty { text-shadow:0 1px 10px rgba(0,0,0,.35); }
+body.light-mode .search-empty { text-shadow:none; }
+/* the place a search jumps to */
+.fos-search-hit { animation:fosHit 2.8s ease-out 1; outline:2px solid rgba(var(--brand-rgb),.9); outline-offset:3px; border-radius:14px; }
+@keyframes fosHit { 0% { box-shadow:0 0 0 0 rgba(var(--brand-rgb),0); outline-color:rgba(var(--brand-rgb),0); } 12% { box-shadow:0 0 44px 6px rgba(var(--brand-rgb),.5); outline-color:rgba(var(--brand-rgb),1); } 70% { box-shadow:0 0 30px 2px rgba(var(--brand-rgb),.28); outline-color:rgba(var(--brand-rgb),.8); } 100% { box-shadow:0 0 0 0 rgba(var(--brand-rgb),0); outline-color:rgba(var(--brand-rgb),0); } }
+
+/* 3 ── Orbit dropdown */
+select.fos-dd-native { position:absolute; width:1px; height:1px; margin:-1px; padding:0; border:0; opacity:0; pointer-events:none; clip:rect(0 0 0 0); clip-path:inset(50%); overflow:hidden; }
+.fos-dd-btn { display:inline-flex !important; align-items:center; justify-content:space-between; gap:8px; text-align:left; background-image:none !important; cursor:pointer; position:relative; transition:border-color .2s, box-shadow .25s, background .2s; }
+.fos-dd-btn[hidden] { display:none !important; }
+.fos-dd-btn .fos-dd-val { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fos-dd-btn .fos-dd-chev { flex:0 0 auto; width:10px; height:10px; opacity:.75; transition:transform .32s cubic-bezier(.34,1.4,.5,1); }
+.fos-dd-btn:hover, .fos-dd-btn[aria-expanded="true"] { border-color:rgba(var(--brand-rgb),.65) !important; box-shadow:0 0 0 3px rgba(var(--brand-rgb),.12), 0 0 18px rgba(var(--brand-rgb),.2); }
+.fos-dd-btn[aria-expanded="true"] .fos-dd-chev { transform:rotate(180deg); }
+.fos-dd-btn:focus-visible { outline:2px solid rgba(var(--brand-rgb),.7); outline-offset:2px; }
+.fos-dd-btn:disabled { opacity:.5; cursor:not-allowed; }
+.fos-dd-back { position:fixed; inset:0; z-index:99999; background:rgba(2,6,14,.0); }
+.fos-dd-pop { position:fixed; z-index:100000; box-sizing:border-box; padding:8px; border-radius:18px; color:var(--text-main);
+  background:linear-gradient(160deg,rgba(20,30,56,.8),rgba(8,12,26,.86)); backdrop-filter:blur(24px) saturate(1.6); -webkit-backdrop-filter:blur(24px) saturate(1.6);
+  box-shadow:0 22px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(var(--brand-rgb),.3), inset 0 1px 0 rgba(255,255,255,.09);
+  transform-origin:var(--ox,50%) var(--oy,0); animation:fosDDin .28s cubic-bezier(.2,.9,.25,1) both; will-change:transform,opacity; }
+.fos-dd-pop.up { --oy:100%; }
+.fos-dd-pop.out { animation:fosDDout .16s ease-in both; pointer-events:none; }
+.fos-dd-pop::after { content:''; position:absolute; left:14px; right:14px; top:0; height:1px; background:linear-gradient(90deg,transparent,rgba(var(--brand-rgb),.95),transparent); transform-origin:left; animation:fosDDscan .8s cubic-bezier(.2,.8,.2,1) both; pointer-events:none; }
+body.light-mode .fos-dd-pop { background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(240,246,255,.88)); box-shadow:0 20px 50px rgba(15,23,42,.22), 0 0 0 1px rgba(var(--brand-rgb),.28), inset 0 1px 0 #fff; }
+.fos-dd-list { position:relative; display:grid; gap:3px; max-height:inherit; overflow-y:auto; overflow-x:hidden; scrollbar-width:none; overscroll-behavior:contain; }
+.fos-dd-list::-webkit-scrollbar { display:none; }
+.fos-dd-list.grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.fos-dd-pill { position:absolute; left:0; top:0; width:0; height:0; border-radius:12px; pointer-events:none; z-index:0; opacity:0;
+  background:linear-gradient(135deg,rgba(var(--brand-rgb),.38),rgba(var(--brand-rgb),.12)); box-shadow:0 0 0 1px rgba(var(--brand-rgb),.55), 0 8px 22px rgba(var(--brand-rgb),.3);
+  transition:transform .42s cubic-bezier(.3,1.35,.45,1), width .42s cubic-bezier(.3,1.35,.45,1), height .42s cubic-bezier(.3,1.35,.45,1), opacity .2s; }
+.fos-dd-pill.on { opacity:1; }
+.fos-dd-group { grid-column:1/-1; padding:8px 10px 3px; font-size:.6rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--text-muted); }
+.fos-dd-opt { position:relative; z-index:1; display:flex; align-items:center; justify-content:center; gap:7px; padding:9px 12px; border:0; border-radius:12px; background:transparent; color:inherit; font:600 .8rem 'DM Sans',sans-serif; cursor:pointer; white-space:nowrap; text-align:center;
+  opacity:0; transform:translateY(7px) scale(.96); animation:fosDDopt .34s cubic-bezier(.2,.9,.3,1) forwards; animation-delay:var(--d,0ms); -webkit-tap-highlight-color:transparent; }
+.fos-dd-list:not(.grid) .fos-dd-opt { justify-content:flex-start; text-align:left; padding:10px 14px; }
+.fos-dd-opt.sel { color:#fff; }
+body.light-mode .fos-dd-opt.sel { color:#04130f; }
+.fos-dd-opt.sel::before { content:''; width:6px; height:6px; border-radius:50%; background:rgb(var(--brand-rgb)); box-shadow:0 0 8px rgb(var(--brand-rgb)); flex:0 0 auto; }
+.fos-dd-opt[disabled] { opacity:.35 !important; cursor:not-allowed; }
+@keyframes fosDDin { from { opacity:0; transform:translateY(-8px) scale(.94); } to { opacity:1; transform:none; } }
+@keyframes fosDDout { to { opacity:0; transform:translateY(-6px) scale(.96); } }
+@keyframes fosDDopt { to { opacity:1; transform:none; } }
+@keyframes fosDDscan { from { transform:scaleX(0); opacity:1; } to { transform:scaleX(1); opacity:0; } }
+@media (max-width:640px) {
+  .fos-dd-back { background:rgba(2,6,14,.5); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); animation:fosDDfade .25s both; }
+  .fos-dd-pop { left:0 !important; right:0 !important; top:auto !important; bottom:0 !important; width:auto !important; max-width:none; border-radius:22px 22px 0 0; padding:14px 12px calc(14px + env(safe-area-inset-bottom,0px)); max-height:62vh !important; animation:fosDDsheet .34s cubic-bezier(.2,.9,.25,1) both; }
+  .fos-dd-pop.out { animation:fosDDsheetOut .2s ease-in both; }
+  .fos-dd-opt { padding:13px 12px; font-size:.9rem; }
+}
+@keyframes fosDDfade { from { opacity:0; } to { opacity:1; } }
+@keyframes fosDDsheet { from { transform:translateY(100%); } to { transform:none; } }
+@keyframes fosDDsheetOut { to { transform:translateY(100%); } }
+
+/* 4 ── liquid Only / Cumulative toggle */
+.filter-mode-toggle, .ptc-mode { position:relative; isolation:isolate; }
+.fos-lq-thumb { position:absolute; left:0; top:0; width:0; height:0; border-radius:inherit; z-index:0; pointer-events:none; opacity:0; will-change:transform,width;
+  background:linear-gradient(135deg,var(--t-accent,var(--accent,#20CDB5)),rgba(var(--brand-rgb),.78)); box-shadow:0 0 14px rgba(var(--brand-rgb),.5), inset 0 1px 0 rgba(255,255,255,.35); }
+.filter-mode-toggle > .fos-lq-thumb { border-radius:6px; }
+.ptc-mode > .fos-lq-thumb { border-radius:8px; background:linear-gradient(135deg,var(--brand),rgba(var(--brand-rgb),.75)); }
+.filter-mode-toggle .filter-mode-btn, .ptc-mode .port-mode-btn { position:relative; z-index:1; transition:color .3s; }
+html body .filter-mode-toggle .filter-mode-btn.active, html body .ptc-mode .port-mode-btn.active { background:transparent !important; }
+html body .filter-mode-toggle .filter-mode-btn.active { color:var(--t-on-accent,#fff) !important; }
+html body .ptc-mode .port-mode-btn.active { color:#04130f !important; }
+html body.light-mode .ptc-mode .port-mode-btn.active { color:#fff !important; }
+
+/* 5 ── 3D rocker day / night switch */
+.theme-toggle-btn.fos-rk-btn { padding:3px 2px !important; border:0 !important; background:transparent !important; box-shadow:none !important; border-radius:14px; -webkit-tap-highlight-color:transparent; }
+.fos-rk { position:relative; display:block; width:4.7em; height:2.4em; font-size:13px; perspective:24em; flex:0 0 auto; }
+.fos-rk-well { position:absolute; inset:0; border-radius:1.25em; overflow:hidden; transition:background .6s, box-shadow .6s;
+  background:linear-gradient(180deg,#04060e,#141c36 62%,#0a1022); box-shadow:inset 0 .25em .55em rgba(0,0,0,.9), inset 0 -.1em .2em rgba(255,255,255,.07), 0 .07em 0 rgba(255,255,255,.1), 0 0 0 .1em rgba(var(--brand-rgb),.28), 0 0 1.1em rgba(var(--brand-rgb),.18); }
+body.light-mode .fos-rk-well { background:linear-gradient(180deg,#7cc4ff,#bfe2ff 62%,#e8f5ff); box-shadow:inset 0 .25em .5em rgba(30,64,120,.4), inset 0 -.1em .2em rgba(255,255,255,.8), 0 .07em 0 rgba(255,255,255,.9), 0 0 0 .1em rgba(30,64,120,.18); }
+.fos-rk-star { position:absolute; width:.2em; height:.2em; border-radius:50%; background:#fff; box-shadow:0 0 .35em #fff; transition:opacity .5s, transform .5s; animation:fosTwinkle 2.6s ease-in-out infinite; }
+.fos-rk-star.s1 { left:56%; top:24%; } .fos-rk-star.s2 { left:72%; top:62%; width:.14em; height:.14em; animation-delay:.8s; } .fos-rk-star.s3 { left:84%; top:30%; animation-delay:1.5s; }
+body.light-mode .fos-rk-star { opacity:0 !important; transform:translateY(-.6em); animation:none; }
+@keyframes fosTwinkle { 0%,100% { opacity:1; } 50% { opacity:.25; } }
+.fos-rk-cap { --tilt:18deg; position:absolute; inset:.3em .32em; display:flex; border-radius:.95em; overflow:hidden; transform-style:preserve-3d; transform:rotateY(var(--tilt));
+  transition:transform .5s cubic-bezier(.34,1.56,.5,1), background .5s, box-shadow .5s;
+  background:linear-gradient(180deg,#46578c,#1d2750); box-shadow:0 .3em .5em rgba(0,0,0,.6), inset 0 .1em 0 rgba(255,255,255,.3), inset 0 -.15em .25em rgba(0,0,0,.45); }
+body.light-mode .fos-rk-cap { --tilt:-18deg; background:linear-gradient(180deg,#ffffff,#d3deee); box-shadow:0 .3em .5em rgba(30,64,120,.3), inset 0 .1em 0 #fff, inset 0 -.15em .25em rgba(30,64,120,.22); }
+.theme-toggle-btn.fos-rk-btn:active .fos-rk-cap { transform:rotateY(var(--tilt)) scale(.95); transition-duration:.12s; }
+.fos-rk-cap::after { content:''; position:absolute; left:50%; top:12%; bottom:12%; width:1px; background:linear-gradient(180deg,transparent,rgba(0,0,0,.35),transparent); }
+.fos-rk-half { flex:1; display:flex; align-items:center; justify-content:center; font-size:.95em; transition:color .4s, filter .4s, background .4s, transform .4s; }
+.fos-rk-half.sun { color:#93a0c4; } .fos-rk-half.moon { color:#e0e6ff; filter:drop-shadow(0 0 .45em rgba(190,205,255,.9)); background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,.12)); }
+body.light-mode .fos-rk-half.sun { color:#f59e0b; filter:drop-shadow(0 0 .45em rgba(245,158,11,.75)); background:linear-gradient(180deg,rgba(30,64,120,.14),rgba(30,64,120,.04)); }
+body.light-mode .fos-rk-half.moon { color:#9aa8c2; filter:none; background:transparent; }
+.theme-toggle-btn.fos-rk-btn:hover .fos-rk-well { box-shadow:inset 0 .25em .55em rgba(0,0,0,.9), 0 0 0 .1em rgba(var(--brand-rgb),.6), 0 0 1.4em rgba(var(--brand-rgb),.35); }
+.theme-toggle-btn.fos-rk-btn:focus-visible { outline:2px solid rgba(var(--brand-rgb),.7); outline-offset:2px; }
+@media (max-width:900px) { .fos-rk { font-size:9.6px; } }
+
+/* 6 ── export dialog: landscape on desktop (phones and tablets keep the portrait column) */
+@media (min-width:1025px) {
+  .export-modal-box { width:min(1060px,94vw) !important; padding:1.6rem 1.8rem; }
+  .export-modal-box .exp-layout { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr); gap:26px; align-items:start; }
+  .export-modal-box .exp-list { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px !important; margin-bottom:0 !important; }
+  .export-modal-box .exp-side { position:sticky; top:0; display:flex; flex-direction:column; }
+  .export-modal-box .exp-side .export-date-row { margin-bottom:0; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .fos-dd-pop, .fos-dd-opt, .fos-dd-pop::after, .fos-rk-star, #cloud-status-pill #cloud-status-dot { animation:none !important; }
+  .fos-dd-opt { opacity:1; transform:none; } .fos-dd-pill, .fos-rk-cap, .fos-dd-chev { transition:none !important; }
+}
+</style>
+<script id="fos-ui-r10-js">
+/* Round 10: search across pages / charts / actions / data, Orbit dropdown, liquid toggle, rocker state */
+(function () {
+  'use strict';
+  if (window.__fosR10) return; window.__fosR10 = true;
+  var $ = function (id) { return document.getElementById(id); };
+  var reduce = function () { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  /* ═══════════════ A. SEARCH ═══════════════ */
+  var TOPIC_SEL = '.panel-title, .txa-h, .section-title, .fhs-title, .card-title, .dgt-title, .spark-card-label, .kpi-label, [class*="-title"]:not(.modal-title):not(.nav-label), h2, h3';
+  var IDX = null, CUR = [];
+  function words(q) { return String(q || '').toLowerCase().split(/\s+/).filter(Boolean); }
+  function hl(text, ws) {
+    text = String(text == null ? '' : text); if (!ws.length) return esc(text);
+    var re = new RegExp('(' + ws.map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')', 'gi');
+    return text.split(re).map(function (p, i) { return i % 2 ? '<mark style="background:rgba(var(--brand-rgb),0.38);color:inherit;border-radius:3px;padding:0 2px">' + esc(p) + '</mark>' : esc(p); }).join('');
+  }
+  function cleanLabel(el) {
+    var c = el.cloneNode(true);
+    c.querySelectorAll('small,button,i,select,input,svg,canvas,script,style,.fxb-hint').forEach(function (n) { n.remove(); });
+    return (c.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+  function navMap() {
+    var m = {}, rx = /switchView\(\s*'([^']+)'\s*,\s*this\s*,\s*'([^']+)'\s*\)/;
+    document.querySelectorAll('[onclick*="switchView("]').forEach(function (el) {
+      var r = rx.exec(el.getAttribute('onclick') || ''); if (!r || m[r[1]]) return;
+      var l = el.querySelector('.nav-label'); m[r[1]] = { el: el, group: r[2], label: l ? l.textContent.trim() : '' };
+    });
+    return m;
+  }
+  function buildIndex() {
+    var nav = navMap(), out = [], seen = {};
+    function add(o) { var k = o.kind + '|' + o.label.toLowerCase() + '|' + (o.view || '') + '|' + (o.nth || 0); if (!o.label || seen[k]) return; seen[k] = 1; o.hay = (o.label + ' ' + (o.sec || '') + ' ' + (o.kw || '')).toLowerCase(); out.push(o); }
+    Object.keys(nav).forEach(function (v) { if (nav[v].label) add({ kind: 'page', label: nav[v].label, sec: nav[v].group === 'portfolio' ? 'Portfolio page' : 'Page', view: v, icon: 'fa-arrow-right', color: '#38bdf8' }); });
+    document.querySelectorAll('[onclick*="filterPortAsset("]').forEach(function (el) {
+      var l = el.querySelector('.nav-label'), t = l ? l.textContent.trim() : ''; if (t) add({ kind: 'page', label: t, sec: 'Portfolio asset filter', icon: 'fa-gem', color: '#a78bfa', run: function () { el.click(); } });
+    });
+    var counts = {};
+    document.querySelectorAll('.view-section').forEach(function (vs) {
+      var v = vs.id.replace(/^view-/, ''); if (!nav[v]) return;
+      vs.querySelectorAll(TOPIC_SEL).forEach(function (h) {
+        if (h.closest('.modal-overlay')) return;
+        var t = cleanLabel(h); if (t.length < 3 || t.length > 64) return;
+        var k = v + '|' + t.toLowerCase(); counts[k] = (counts[k] || 0) + 1;
+        var metric = h.classList.contains('kpi-label') || h.classList.contains('spark-card-label');
+        add({ kind: metric ? 'metric' : 'chart', label: t, sec: (nav[v].label || v) + (metric ? ' · figure' : ''), view: v, nth: counts[k] - 1, icon: metric ? 'fa-hashtag' : 'fa-chart-pie', color: metric ? '#fbbf24' : '#34d399' });
+      });
+    });
+    [['Settings', 'openSettingsModal', 'fa-gear', 'preferences options theme currency tags privacy shortcuts admin'], ['New Entry', 'openModal', 'fa-plus', 'add transaction expense income loan investment'],
+     ['Export (PDF, CSV)', 'openExportModal', 'fa-file-export', 'download report pdf csv advanced'], ['Backup & Restore', 'openBackupModal', 'fa-cloud-arrow-up', 'json save recover import'],
+     ['Notifications', 'openNotificationsPanel', 'fa-bell', 'alerts reminders'], ['Connect Drive', 'connectLocalDrive', 'fa-hdd', 'sync file folder'],
+     ['Switch light / dark mode', 'toggleTheme', 'fa-circle-half-stroke', 'theme day night appearance']].forEach(function (a) {
+      if (typeof window[a[1]] === 'function') add({ kind: 'action', label: a[0], sec: 'Action', kw: a[3], icon: a[2], color: '#f472b6', run: function () { window[a[1]](); } });
+    });
+    return { items: out, nav: nav };
+  }
+  function flash(el) {
+    if (!el) return; el.classList.remove('fos-search-hit'); void el.offsetWidth; el.classList.add('fos-search-hit');
+    try { el.scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth', block: 'center' }); } catch (e) { el.scrollIntoView(); }
+    setTimeout(function () { el.classList.remove('fos-search-hit'); }, 3000);
+  }
+  function goView(view, nav) {
+    var n = nav[view]; if (!n) return false;
+    if (typeof activeView !== 'undefined' && activeView === view) return true;
+    if (typeof switchView === 'function') switchView(view, n.el, n.group); else n.el.click();
+    return true;
+  }
+  function findHeading(view, label, nth) {
+    var vs = $('view-' + view); if (!vs) return null; var hit = [], lc = label.toLowerCase();
+    vs.querySelectorAll(TOPIC_SEL).forEach(function (h) { if (!h.closest('.modal-overlay') && cleanLabel(h).toLowerCase() === lc) hit.push(h); });
+    return hit[nth] || hit[0] || null;
+  }
+  function findByText(root, text) {
+    if (!root || !text) return null; var t = String(text).toLowerCase(), best = null, bl = 1e9;
+    root.querySelectorAll('tr, li, .glass-panel, [class*="card"], [data-id]').forEach(function (e) { var s = (e.textContent || '').toLowerCase(); if (s.indexOf(t) >= 0 && s.length < bl && e.offsetParent !== null) { best = e; bl = s.length; } });
+    return best;
+  }
+  function jumpTopic(it, nav) {
+    goView(it.view, nav);
+    var tries = 0;
+    (function look() {
+      var h = findHeading(it.view, it.label, it.nth || 0);
+      if (h && h.offsetParent !== null) { flash(h.closest('.spark-card, .glass-panel, .kpi-card, .txa-card, .set-card') || h); return; }
+      if (++tries < 8) setTimeout(look, 160);
+    })();
+  }
+  function jumpData(view, text, after) {
+    var nav = (IDX || buildIndex()).nav; goView(view, nav);
+    if (after) { try { after(); } catch (e) { } }
+    var tries = 0; (function look() { var e = findByText($('view-' + view), text); if (e) { flash(e); return; } if (++tries < 8) setTimeout(look, 160); })();
+  }
+  function dataHits(ws) {
+    var out = [];
+    function match(o, keys) { var h = keys.map(function (k) { return o[k]; }).filter(function (v) { return v != null && typeof v !== 'object'; }).join(' ').toLowerCase(); return ws.every(function (w) { return h.indexOf(w) >= 0; }); }
+    function lbl(o, ks) { for (var i = 0; i < ks.length; i++) if (o[ks[i]]) return String(o[ks[i]]); return '(untitled)'; }
+    try { (db || []).filter(function (r) { return match(r, ['name', 'sub', 'payee', 'category', 'subcategory', 'notes', 'type', 'amount']); }).slice(0, 6).forEach(function (r) {
+      var col = { Income: '#34d399', Expense: '#f472b6', Loan: '#60a5fa', Investment: '#fbbf24' }[r.type] || '#94a3b8', ic = { Income: 'fa-arrow-down', Expense: 'fa-shopping-bag', Loan: 'fa-landmark', Investment: 'fa-coins' }[r.type] || 'fa-circle';
+      out.push({ g: 'Transactions', t: r.name, m: r.type + ' · ' + (r.sub || 'General') + ' · ' + r.date, amt: fmt(r.amount), color: col, icon: ic, run: function () { highlightTransaction(r.id); } }); }); } catch (e) { }
+    function gen(arr, view, g, keys, titleKeys, icon, color, metaFn, amtFn) {
+      try { (arr || []).filter(function (r) { return match(r, keys); }).slice(0, 4).forEach(function (r) { var t = lbl(r, titleKeys); out.push({ g: g, t: t, m: metaFn(r), amt: amtFn ? amtFn(r) : '', color: color, icon: icon, run: function () { jumpData(view, t); } }); }); } catch (e) { }
+    }
+    gen(creditDb, 'credit', 'Debt tracker', ['lenderName', 'type', 'remarks', 'dueDate'], ['lenderName'], 'fa-credit-card', '#f97316', function (r) { return 'Credit · ' + (r.type || '') + (r.dueDate ? ' · Due ' + r.dueDate : ''); }, function (r) { return fmt(r.monthlyEmi) + '/mo'; });
+    try { (portDb || []).filter(function (r) { return match(r, ['assetType', 'notes', 'name', 'ticker', 'date']) || (typeof assetTypeLabel === 'function' && ws.every(function (w) { return assetTypeLabel(r.assetType).toLowerCase().indexOf(w) >= 0; })); }).slice(0, 4).forEach(function (r) {
+      var t = typeof assetTypeLabel === 'function' ? assetTypeLabel(r.assetType) : r.assetType; out.push({ g: 'Portfolio', t: t + (r.name ? ' · ' + r.name : ''), m: 'Portfolio · ' + r.date + ' · ' + r.quantity + ' ' + (r.unit || ''), amt: fmt(r.purchasePrice * r.quantity), color: '#a78bfa', icon: 'fa-gem', run: function () { searchJumpTo('portfolio', r.id); } }); }); } catch (e) { }
+    gen(insuranceDb, 'insurance', 'Insurance', ['name', 'policyName', 'insurer', 'provider', 'type', 'policyNo', 'vehicle', 'notes'], ['name', 'policyName', 'insurer', 'provider'], 'fa-shield-alt', '#0ea5e9', function (r) { return 'Insurance · ' + (r.type || r.insurer || ''); });
+    gen(subscriptionsDb, 'subscriptions', 'Subscriptions', ['name', 'provider', 'card', 'category', 'notes'], ['name', 'provider'], 'fa-redo', '#ec4899', function (r) { return 'Subscription · ' + (r.provider || r.category || ''); });
+    gen(notesDb, 'notes', 'Notes', ['title', 'text', 'body', 'content', 'tags'], ['title', 'text'], 'fa-note-sticky', '#fbbf24', function () { return 'Note'; });
+    gen(ccCards, 'ccutil', 'Cards', ['name', 'bank', 'issuer', 'last4', 'network'], ['name', 'bank'], 'fa-credit-card', '#f97316', function (r) { return 'Credit card · ' + (r.bank || r.issuer || ''); });
+    gen(finaiGoals, 'finai', 'Goals', ['name', 'title', 'notes'], ['name', 'title'], 'fa-bullseye', '#a78bfa', function () { return 'Goal'; });
+    try { Object.keys(budgets || {}).filter(function (k) { return ws.every(function (w) { return k.toLowerCase().indexOf(w) >= 0; }); }).slice(0, 3).forEach(function (k) { out.push({ g: 'Budgets', t: k, m: 'Budget category', amt: '', color: '#10b981', icon: 'fa-wallet', run: function () { jumpData('budgets', k); } }); }); } catch (e) { }
+    return out;
+  }
+  function rowHtml(r, ws) {
+    return '<div class="search-result-item" data-i="' + r.i + '"><div class="search-result-icon" style="background:' + (r.bg || 'rgba(255,255,255,0.07)') + '"><i class="fas ' + r.icon + '" style="color:' + r.color + '"></i></div>' +
+      '<div style="flex:1;min-width:0"><div class="search-result-name">' + hl(r.t, ws) + '</div><div class="search-result-meta">' + esc(r.m) + '</div></div>' + (r.amt ? '<div class="search-result-amt" style="color:' + r.color + '">' + esc(r.amt) + '</div>' : '') + '</div>';
+  }
+  window.runSearch = function (q) {
+    var el = $('search-results'); if (!el) return;
+    var ws = words(q);
+    if (!ws.length) { el.innerHTML = '<div class="search-empty"><i class="fas fa-search" style="font-size:1.8rem;opacity:0.25;display:block;margin-bottom:8px"></i>Search anything — a chart, a page, a setting, a transaction…</div>'; CUR = []; searchActiveIdx = -1; return; }
+    if (!IDX) { try { IDX = buildIndex(); } catch (e) { console.warn('Search index failed', e); IDX = { items: [], nav: {} }; } }
+    var groups = [], seenG = {};
+    function put(g, r) { if (!seenG[g]) { seenG[g] = []; groups.push(g); } seenG[g].push(r); }
+    var scored = [];
+    IDX.items.forEach(function (it) {
+      if (!ws.every(function (w) { return it.hay.indexOf(w) >= 0; })) return;
+      var l = it.label.toLowerCase(), s = l === ws.join(' ') ? 0 : l.indexOf(ws[0]) === 0 ? 1 : l.indexOf(ws.join(' ')) >= 0 ? 2 : 3;
+      scored.push([s + (it.kind === 'page' ? 0 : it.kind === 'chart' ? .1 : it.kind === 'action' ? .2 : .3), it]);
+    });
+    scored.sort(function (a, b) { return a[0] - b[0]; });
+    var lim = { page: 4, chart: 7, metric: 3, action: 3 }, used = { page: 0, chart: 0, metric: 0, action: 0 };
+    scored.forEach(function (p) {
+      var it = p[1]; if (used[it.kind]++ >= lim[it.kind]) return;
+      var g = { page: 'Pages', chart: 'Charts & sections', metric: 'Figures', action: 'Actions' }[it.kind];
+      put(g, { t: it.label, m: it.sec, icon: it.icon, color: it.color, bg: 'rgba(255,255,255,0.07)', run: it.kind === 'chart' || it.kind === 'metric' ? function () { jumpTopic(it, IDX.nav); } : it.run ? it.run : function () { goView(it.view, IDX.nav); } });
+    });
+    dataHits(ws).forEach(function (h) { h.bg = 'rgba(255,255,255,0.07)'; put(h.g, h); });
+    CUR = []; var html = '';
+    ['Pages', 'Charts & sections', 'Figures', 'Actions'].concat(groups.filter(function (g) { return ['Pages', 'Charts & sections', 'Figures', 'Actions'].indexOf(g) < 0; })).forEach(function (g) {
+      if (!seenG[g]) return; html += '<div class="search-group">' + esc(g) + '</div>';
+      seenG[g].forEach(function (r) { r.i = CUR.length; CUR.push(r); html += rowHtml(r, ws); });
+    });
+    if (!CUR.length) { el.innerHTML = '<div class="search-empty"><i class="fas fa-inbox" style="font-size:1.8rem;opacity:0.25;display:block;margin-bottom:8px"></i>No results for "<b>' + esc(q) + '</b>"</div>'; searchActiveIdx = -1; return; }
+    el.innerHTML = html; searchActiveIdx = 0; var f = el.querySelector('.search-result-item'); if (f) f.classList.add('active');
+  };
+  document.addEventListener('click', function (e) {
+    var row = e.target.closest ? e.target.closest('#search-results .search-result-item[data-i]') : null; if (!row) return;
+    var r = CUR[+row.getAttribute('data-i')]; if (!r) return; closeSearch();
+    setTimeout(function () { try { r.run(); } catch (err) { console.warn('Search jump failed', err); } }, 60);
+  });
+  var _open = window.openSearch; window.openSearch = function () { IDX = null; CUR = []; return _open.apply(this, arguments); };
+  var _jump = window.searchJumpTo;
+  window.searchJumpTo = function (type, id) {
+    if (type === 'portfolio') { var r = (portDb || []).filter(function (x) { return String(x.id) === String(id); })[0]; var t = r && typeof assetTypeLabel === 'function' ? assetTypeLabel(r.assetType) : ''; closeSearch(); jumpData('port-table', t); return; }
+    return _jump.apply(this, arguments);
+  };
+
+  /* ═══════════════ B. ORBIT DROPDOWN ═══════════════ */
+  var DD_SEL = 'select.filter-select, select.txa-sel, select.ins-mini-select, select.rf-sel, select.pcmp-sel', cur = null;
+  var CHEV = '<svg class="fos-dd-chev" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function sync(rec) {
+    var s = rec.sel, b = rec.btn, i = s.selectedIndex, o = s.options[i], v = b.querySelector('.fos-dd-val');
+    var t = o ? o.text : ''; if (v.textContent !== t) v.textContent = t;
+    if (b.disabled !== s.disabled) b.disabled = s.disabled;
+    var hide = s.hidden || getComputedStyle(s).display === 'none'; if (b.hidden !== hide) b.hidden = hide;
+  }
+  function enhance(s) {
+    if (s.__dd || s.multiple || s.size > 1 || s.hasAttribute('data-native') || s.style.display === 'none' || !s.parentNode) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = s.className + ' fos-dd-btn'; b.style.cssText = s.style.cssText;
+    b.setAttribute('aria-haspopup', 'listbox'); b.setAttribute('aria-expanded', 'false');
+    var al = s.getAttribute('aria-label') || s.title; if (al) b.setAttribute('aria-label', al); if (s.title) b.title = s.title;
+    b.innerHTML = '<span class="fos-dd-val"></span>' + CHEV;
+    var rec = { sel: s, btn: b }; s.__dd = rec; b.__dd = rec;
+    s.classList.add('fos-dd-native'); s.tabIndex = -1; s.setAttribute('aria-hidden', 'true');
+    s.parentNode.insertBefore(b, s.nextSibling);
+    ['value', 'selectedIndex'].forEach(function (p) { var d = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, p); Object.defineProperty(s, p, { configurable: true, get: function () { return d.get.call(this); }, set: function (v) { d.set.call(this, v); sync(rec); } }); });
+    s.addEventListener('change', function () { sync(rec); });
+    new MutationObserver(function () { sync(rec); }).observe(s, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'class', 'style', 'hidden'] });
+    sync(rec);
+  }
+  function scan(root) {
+    if (root.nodeType !== 1) return; if (root.matches && root.matches(DD_SEL)) enhance(root);
+    if (root.querySelectorAll) root.querySelectorAll(DD_SEL).forEach(enhance);
+  }
+  function closeDD(instant) {
+    if (!cur) return; var c = cur; cur = null; c.rec.btn.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('keydown', onKey, true); document.removeEventListener('pointerdown', onOut, true); window.removeEventListener('resize', onWin); window.removeEventListener('scroll', onScroll, true);
+    var done = function () { c.pop.remove(); if (c.back) c.back.remove(); };
+    if (instant || reduce()) done(); else { c.pop.classList.add('out'); setTimeout(done, 190); }
+  }
+  function onOut(e) { if (cur && !cur.pop.contains(e.target) && !cur.rec.btn.contains(e.target)) closeDD(); }
+  function onWin() { closeDD(true); }
+  function onScroll(e) { if (cur && !cur.pop.contains(e.target) && window.innerWidth > 640) closeDD(true); }
+  function pillTo(c, el, instant) {
+    var p = c.pill; if (!el) return; if (instant) p.style.transition = 'none';
+    p.style.width = el.offsetWidth + 'px'; p.style.height = el.offsetHeight + 'px'; p.style.transform = 'translate(' + el.offsetLeft + 'px,' + el.offsetTop + 'px)'; p.classList.add('on');
+    if (instant) { void p.offsetWidth; p.style.transition = ''; }
+  }
+  function setActive(c, i, scrollIt) {
+    if (i < 0 || i >= c.opts.length) return; c.act = i; var el = c.opts[i];
+    if (scrollIt) { var L = c.list, t = el.offsetTop, h = el.offsetHeight; if (t < L.scrollTop) L.scrollTop = t - 6; else if (t + h > L.scrollTop + L.clientHeight) L.scrollTop = t + h - L.clientHeight + 6; }
+    pillTo(c, el, false);
+  }
+  function choose(c, i) {
+    var o = c.items[i]; if (!o || o.disabled) return; var s = c.rec.sel, changed = s.selectedIndex !== o.index;
+    if (changed) { s.selectedIndex = o.index; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); }
+    closeDD(); try { c.rec.btn.focus({ preventScroll: true }); } catch (e) { }
+  }
+  var typed = '', typedT = 0;
+  function onKey(e) {
+    if (!cur) return; var c = cur, n = c.opts.length, cols = c.grid ? 3 : 1, k = e.key;
+    if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); closeDD(); try { c.rec.btn.focus(); } catch (x) { } return; }
+    if (k === 'Tab') { closeDD(); return; }
+    var next = null;
+    if (k === 'ArrowDown') next = c.act + cols; else if (k === 'ArrowUp') next = c.act - cols; else if (k === 'ArrowRight' && c.grid) next = c.act + 1; else if (k === 'ArrowLeft' && c.grid) next = c.act - 1; else if (k === 'Home') next = 0; else if (k === 'End') next = n - 1;
+    if (next !== null) { e.preventDefault(); next = Math.max(0, Math.min(n - 1, next)); setActive(c, next, true); return; }
+    if (k === 'Enter' || k === ' ') { e.preventDefault(); choose(c, c.act); return; }
+    if (k.length === 1 && !e.ctrlKey && !e.metaKey) {
+      var now = Date.now(); typed = (now - typedT > 700 ? '' : typed) + k.toLowerCase(); typedT = now;
+      for (var i = 0; i < n; i++) { var idx = (c.act + 1 + i) % n; if (c.items[idx].text.toLowerCase().indexOf(typed) === 0 && !c.items[idx].disabled) { setActive(c, idx, true); break; } }
+    }
+  }
+  function openDD(rec) {
+    if (cur && cur.rec === rec) { closeDD(); return; } closeDD(true); sync(rec);
+    var s = rec.sel, items = [], maxLen = 0, grouped = false;
+    Array.prototype.forEach.call(s.options, function (o, i) { var g = o.parentNode && o.parentNode.tagName === 'OPTGROUP' ? o.parentNode.label : ''; if (g) grouped = true; items.push({ index: i, text: o.text, disabled: o.disabled, group: g }); maxLen = Math.max(maxLen, o.text.length); });
+    if (!items.length) return;
+    var grid = !grouped && items.length <= 16 && items.length > 3 && maxLen <= 11;
+    var pop = document.createElement('div'); pop.className = 'fos-dd-pop'; pop.setAttribute('role', 'listbox');
+    var list = document.createElement('div'); list.className = 'fos-dd-list' + (grid ? ' grid' : ''); var pill = document.createElement('i'); pill.className = 'fos-dd-pill'; list.appendChild(pill);
+    var opts = [], lastG = null, selIdx = 0, mobile = window.innerWidth <= 640;
+    items.forEach(function (it, n) {
+      if (it.group && it.group !== lastG) { var gh = document.createElement('div'); gh.className = 'fos-dd-group'; gh.textContent = it.group; list.appendChild(gh); lastG = it.group; }
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'fos-dd-opt' + (it.index === s.selectedIndex ? ' sel' : ''); b.setAttribute('role', 'option'); b.setAttribute('aria-selected', it.index === s.selectedIndex ? 'true' : 'false'); b.tabIndex = -1;
+      b.textContent = it.text; b.style.setProperty('--d', Math.min(n, 15) * 16 + 'ms'); if (it.disabled) b.disabled = true; if (it.index === s.selectedIndex) selIdx = n;
+      list.appendChild(b); opts.push(b);
+    });
+    pop.appendChild(list); document.body.appendChild(pop);
+    var br = rec.btn.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
+    var back = null;
+    if (mobile) { back = document.createElement('div'); back.className = 'fos-dd-back'; back.addEventListener('pointerdown', function (e) { e.preventDefault(); closeDD(); }); document.body.insertBefore(back, pop); pop.style.maxHeight = '62vh'; }
+    else {
+      pop.style.minWidth = Math.max(br.width, grid ? 270 : 170) + 'px'; var ph = pop.offsetHeight, below = vh - br.bottom - 14, above = br.top - 14, up = below < Math.min(ph, 300) && above > below;
+      var maxH = Math.max(160, Math.min(380, up ? above : below)); pop.style.maxHeight = maxH + 'px'; ph = Math.min(ph, maxH);
+      var w = pop.offsetWidth, left = Math.min(Math.max(8, br.left), vw - w - 8); pop.style.left = left + 'px'; pop.style.top = (up ? br.top - ph - 8 : br.bottom + 8) + 'px';
+      pop.style.setProperty('--ox', Math.max(10, Math.min(w - 10, br.left + br.width / 2 - left)) + 'px'); if (up) pop.classList.add('up');
+    }
+    list.style.maxHeight = mobile ? 'calc(62vh - 28px)' : (parseInt(pop.style.maxHeight, 10) - 16) + 'px';
+    cur = { rec: rec, pop: pop, back: back, list: list, pill: pill, opts: opts, items: items.filter(function () { return true; }), act: selIdx, grid: grid };
+    // option rows are in item order, so indexes line up
+    rec.btn.setAttribute('aria-expanded', 'true');
+    opts.forEach(function (el, n) {
+      el.addEventListener('pointerenter', function () { if (cur && cur.act !== n && !el.disabled) setActive(cur, n, false); });
+      el.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); choose(cur, n); });
+    });
+    var sel = opts[selIdx]; if (sel) { var L = list; L.scrollTop = Math.max(0, sel.offsetTop - L.clientHeight / 2 + sel.offsetHeight / 2); pillTo(cur, sel, true); }
+    document.addEventListener('keydown', onKey, true); document.addEventListener('pointerdown', onOut, true); window.addEventListener('resize', onWin); window.addEventListener('scroll', onScroll, true);
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('.fos-dd-btn') : null; if (!b || !b.__dd || b.disabled) return; e.preventDefault(); openDD(b.__dd); });
+  document.addEventListener('keydown', function (e) {
+    var b = e.target && e.target.classList && e.target.classList.contains('fos-dd-btn') ? e.target : null; if (!b || cur) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); openDD(b.__dd); }
+  });
+  var pend = [], raf = 0;
+  new MutationObserver(function (ms) {
+    ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) pend.push(n); }); });
+    if (pend.length && !raf) raf = requestAnimationFrame(function () { raf = 0; var l = pend; pend = []; l.forEach(scan); });
+  }).observe(document.body, { childList: true, subtree: true });
+  scan(document.body);
+
+  /* ═══════════════ C. LIQUID Only / Cumulative TOGGLE ═══════════════ */
+  function lqPlace(box, animate) {
+    var rec = box.__lq, th = rec.th, a = box.querySelector('button.active');
+    if (!a || !box.offsetWidth || !a.offsetWidth) { th.style.opacity = 0; return; }
+    var x = a.offsetLeft, w = a.offsetWidth, h = a.offsetHeight, y = a.offsetTop;
+    th.style.opacity = 1; th.style.top = y + 'px'; th.style.height = h + 'px';
+    if (animate && rec.x != null && !reduce() && (rec.x !== x || rec.w !== w) && th.animate) {
+      var l = Math.min(rec.x, x), r = Math.max(rec.x + rec.w, x + w);
+      th.animate([
+        { transform: 'translateX(' + rec.x + 'px) scale(1,1)', width: rec.w + 'px', offset: 0 },
+        { transform: 'translateX(' + l + 'px) scale(1,.8)', width: (r - l) + 'px', offset: .42 },
+        { transform: 'translateX(' + x + 'px) scale(1,1.04)', width: w + 'px', offset: .78 },
+        { transform: 'translateX(' + x + 'px) scale(1,1)', width: w + 'px', offset: 1 }
+      ], { duration: 620, easing: 'cubic-bezier(.4,0,.2,1)' });
+    }
+    th.style.width = w + 'px'; th.style.transform = 'translateX(' + x + 'px)'; rec.x = x; rec.w = w;
+  }
+  function lqSetup(box) {
+    if (box.__lq) return; var th = document.createElement('i'); th.className = 'fos-lq-thumb'; th.setAttribute('aria-hidden', 'true'); box.appendChild(th); box.__lq = { th: th, x: null, w: null };
+    new MutationObserver(function () { lqPlace(box, true); }).observe(box, { attributes: true, attributeFilter: ['class'], subtree: true });
+    if (window.ResizeObserver) new ResizeObserver(function () { lqPlace(box, false); }).observe(box);
+    lqPlace(box, false);
+  }
+  function lqAll() { document.querySelectorAll('.filter-mode-toggle, .ptc-mode').forEach(lqSetup); }
+  lqAll(); window.addEventListener('load', function () { lqAll(); document.querySelectorAll('.filter-mode-toggle, .ptc-mode').forEach(function (b) { if (b.__lq) lqPlace(b, false); }); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { document.querySelectorAll('.filter-mode-toggle, .ptc-mode').forEach(function (b) { if (b.__lq) lqPlace(b, false); }); });
+
+  /* ═══════════════ D. rocker switch: keep aria in step with the theme ═══════════════ */
+  function rkAria() { var b = $('theme-btn'); if (b) b.setAttribute('aria-checked', document.body.classList.contains('light-mode') ? 'false' : 'true'); }
+  new MutationObserver(rkAria).observe(document.body, { attributes: true, attributeFilter: ['class'] }); rkAria();
 })();
 </script>
 </body>
