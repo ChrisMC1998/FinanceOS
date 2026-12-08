@@ -11,7 +11,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="fos-integrity" content="05b41a8f2d40c144eea946ad0564f865cf31bba08f35eb016b3373d92e40993d">
+<meta name="fos-integrity" content="034831bcdec8698fb58aabeb60710d69e8ea974efd42177ba46a85f7ecb8d10a">
 <script id="fos-ws-boot">
 /* Business workspace (Pro Plus). Chosen per device, read once when the page opens.
    In Business, the finance stores are kept under their own names on this device ("fosbiz:" + key), so the
@@ -59263,6 +59263,304 @@ html body #backup-modal #restore-confirm-btn { border-radius:14px; padding:12px;
       if (cb) cb.style.display = 'flex';
     }
   };
+})();
+</script>
+<style id="fos-biz-css">
+/* Business pack: only shown while the Business books are open */
+#fbz { display:none; }
+html.fos-biz #fbz { display:block; margin:0 0 1.3rem; }
+#fbz .fbz-hd { display:flex; align-items:center; gap:10px; margin:0 0 .7rem; }
+#fbz .fbz-hd b { font-size:.78rem; letter-spacing:1.4px; text-transform:uppercase; color:var(--text-muted); font-weight:700; }
+#fbz .fbz-hd .fbz-tag { display:inline-flex; align-items:center; gap:5px; padding:2px 9px; border-radius:99px; font-size:.64rem; font-weight:700; background:rgba(251,191,36,.14); color:#fbbf24; }
+body.light-mode #fbz .fbz-hd .fbz-tag { color:#b45309; }
+#fbz .fbz-grid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; }
+#fbz .fbz-wide { grid-column:span 2; }
+@media (max-width:1100px) { #fbz .fbz-grid { grid-template-columns:1fr; } #fbz .fbz-wide { grid-column:auto; } }
+@media (max-width:560px) { #fbz .fbz-age { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+#fbz .fbz-card { position:relative; border-radius:18px; padding:16px 18px; border:1px solid var(--glass-border, rgba(255,255,255,.08)); background:linear-gradient(150deg, rgba(var(--brand-rgb,32,205,181),.07), rgba(255,255,255,.012) 60%); min-width:0; }
+body.light-mode #fbz .fbz-card { background:linear-gradient(150deg, rgba(var(--brand-rgb,32,205,181),.08), rgba(255,255,255,.75) 60%); }
+#fbz .fbz-t { display:flex; align-items:center; gap:8px; font-size:.7rem; letter-spacing:1.2px; text-transform:uppercase; font-weight:700; color:var(--text-muted); margin-bottom:10px; }
+#fbz .fbz-t i { width:26px; height:26px; border-radius:8px; display:grid; place-items:center; font-size:.72rem; background:rgba(var(--brand-rgb,32,205,181),.14); color:rgb(var(--brand-rgb,32,205,181)); }
+#fbz .fbz-big { font-family:'DM Mono', monospace; font-size:1.55rem; font-weight:700; color:var(--text-main); line-height:1.15; }
+#fbz .fbz-big small { display:inline-block; font-size:.75rem; font-weight:600; color:var(--text-muted); font-family:inherit; margin-left:4px; }
+#fbz .fbz-sub { font-size:.74rem; color:var(--text-muted); margin-top:4px; line-height:1.5; }
+#fbz .fbz-rows { display:grid; gap:7px; margin-top:12px; }
+#fbz .fbz-row { display:flex; align-items:center; gap:10px; font-size:.76rem; color:var(--text-mid, var(--text-main)); min-width:0; }
+#fbz .fbz-row span:first-child { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#fbz .fbz-row b { font-family:'DM Mono', monospace; font-weight:700; color:var(--text-main); white-space:nowrap; }
+#fbz .fbz-good { color:var(--c-inc, #34d399) !important; }
+#fbz .fbz-bad { color:#f87171 !important; }
+#fbz .fbz-warn { color:#fbbf24 !important; }
+body.light-mode #fbz .fbz-warn { color:#b45309 !important; }
+#fbz .fbz-meter { height:8px; border-radius:99px; background:rgba(148,163,184,.16); overflow:hidden; margin-top:12px; }
+#fbz .fbz-meter i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg, rgb(var(--brand-rgb,32,205,181)), rgba(var(--brand-rgb,32,205,181),.55)); transition:width .6s cubic-bezier(.2,.8,.2,1); }
+#fbz .fbz-age { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; margin-top:4px; }
+#fbz .fbz-age div { border-radius:12px; padding:9px 10px; background:rgba(148,163,184,.07); border:1px solid rgba(148,163,184,.12); min-width:0; }
+#fbz .fbz-age div em { display:block; font-style:normal; font-size:.62rem; letter-spacing:.8px; text-transform:uppercase; color:var(--text-muted); font-weight:700; }
+#fbz .fbz-age div b { display:block; font-family:'DM Mono', monospace; font-size:.92rem; margin-top:3px; color:var(--text-main); }
+#fbz .fbz-age div.fbz-hot { border-color:rgba(248,113,113,.35); background:rgba(248,113,113,.08); }
+#fbz .fbz-age div.fbz-hot b { color:#f87171; }
+#fbz .fbz-btn { flex:0 0 auto; display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:9px; font-size:.66rem; font-weight:700; cursor:pointer; border:1px solid rgba(var(--brand-rgb,32,205,181),.4); background:rgba(var(--brand-rgb,32,205,181),.1); color:var(--text-main); }
+#fbz .fbz-btn:hover { background:rgba(var(--brand-rgb,32,205,181),.22); }
+#fbz .fbz-btn.done { opacity:.6; cursor:default; border-color:rgba(148,163,184,.3); background:transparent; }
+#fbz .fbz-bar { position:relative; height:6px; border-radius:99px; background:rgba(148,163,184,.14); flex:0 0 34%; overflow:hidden; }
+#fbz .fbz-bar i { position:absolute; inset:0 auto 0 0; border-radius:99px; background:rgb(var(--brand-rgb,32,205,181)); }
+#fbz .fbz-bar.top i { background:#fbbf24; }
+#fbz .fbz-note { margin-top:10px; font-size:.72rem; line-height:1.5; padding:8px 10px; border-radius:10px; background:rgba(251,191,36,.08); border:1px solid rgba(251,191,36,.22); color:var(--text-main); }
+#fbz .fbz-due { font-family:'DM Mono', monospace; font-size:.68rem; color:var(--text-muted); white-space:nowrap; }
+#fbz .fbz-due.soon { color:#fbbf24; }
+#fbz .fbz-due.late { color:#f87171; }
+#fbz .fbz-empty { font-size:.76rem; color:var(--text-muted); padding:6px 0; }
+/* GST field in the entry form */
+#fbz-gst-row { display:none; }
+html.fos-biz #fbz-gst-row.on { display:block; }
+#fbz-gst-row .fbz-gst-in { display:flex; gap:8px; align-items:center; }
+#fbz-gst-row select { flex:0 0 150px; }
+#fbz-gst-row .qa-hint { flex:1; margin:0; }
+</style>
+<script id="fos-biz-js">
+(function () {
+  var BIZ = !!window.__fosBiz; if (!BIZ) return;
+  var $ = function (i) { return document.getElementById(i); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var R = function (n) { return '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN'); };
+  var RL = function (n) { n = Number(n) || 0; var a = Math.abs(n), s = n < 0 ? '-' : ''; if (a >= 1e7) return s + '₹' + (a / 1e7).toFixed(2) + 'Cr'; if (a >= 1e5) return s + '₹' + (a / 1e5).toFixed(1) + 'L'; if (a >= 1e3) return s + '₹' + (a / 1e3).toFixed(1) + 'k'; return s + '₹' + Math.round(a); };
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  var iso = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  var today = function () { return typeof fosTodayISO === 'function' ? fosTodayISO() : iso(new Date()); };
+  var dayDiff = function (a, b) { return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 864e5); };
+  var MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var rows = function () { try { return typeof dbNow === 'function' ? dbNow() : (db || []); } catch (e) { return []; } };
+  var toast = function (t) { try { window.fosToast({ text: t, color: '#fbbf24', ms: 3200 }); } catch (e) { } };
+
+  /* ── 1. Business wording ───────────────────────────────── */
+  var WORDS = [
+    ['#view-dashboard .kpi-label', /^Net Balance$/, 'Net Cash Flow'], ['#view-dashboard .kpi-label', /^Total Income$/, 'Revenue'],
+    ['#view-dashboard .kpi-label', /^Savings Rate$/, 'Profit Margin'], ['#kpi-savings-sub', /of income saved/, 'of revenue kept'],
+    ['#view-dashboard .kpi-label', /^Lent Money$/, 'Advances & Deposits'], ['#kpi-lent-sub', /to get back/, 'to recover'],
+    ['#view-dashboard .kpi-label', /^Expected Income$/, 'Unpaid Invoices'], ['#kpi-exp-sub', /owed to you/, 'owed by clients'],
+    ['#view-dashboard .kpi-label', /^Investments$/, 'Treasury'], ['#view-dashboard .kpi-sub', /^Income minus outflows$/, 'Revenue minus all outflows'],
+    ['#fin-nav-networth .nav-label', /^Net Worth$/, 'Business Worth'], ['.page-title span', /^Net Worth$/, 'Business Worth'],
+    ['#fin-nav-investments .nav-label', /^Investments$/, 'Treasury']
+  ];
+  function relabel() {
+    WORDS.forEach(function (w) {
+      document.querySelectorAll(w[0]).forEach(function (el) {
+        var n = el.firstChild && el.childNodes.length === 1 && el.firstChild.nodeType === 3 ? el.firstChild : null; if (!n) return;
+        var t = n.nodeValue, u = t.trim().replace(w[1], w[2]); if (u !== t.trim()) n.nodeValue = u;
+      });
+    });
+  }
+  var rlq = 0; function relabelSoon() { if (rlq) return; rlq = requestAnimationFrame(function () { rlq = 0; relabel(); }); }
+
+  /* ── data helpers ─────────────────────────────────────── */
+  function monthKeys(n) { var d = new Date(), out = []; for (var i = 1; i <= n; i++) { var x = new Date(d.getFullYear(), d.getMonth() - i, 1); out.push(x.getFullYear() + '-' + pad(x.getMonth() + 1)); } return out; }
+  function sums(mk) { var o = { inc: 0, exp: 0, emi: 0 }; rows().forEach(function (r) { if (String(r.date || '').slice(0, 7) !== mk) return; var a = Number(r.amount) || 0; if (r.type === 'Income') o.inc += a; else if (r.type === 'Expense') o.exp += a; else if (r.type === 'Loan') o.emi += a; }); return o; }
+  function cashNow() {
+    var tot = 0, n = 0;
+    (typeof portDb !== 'undefined' ? portDb : []).forEach(function (e) {
+      if (!e || e.status === 'sold') return; var t = typeof normalizeAssetType === 'function' ? normalizeAssetType(e.assetType) : e.assetType;
+      if (t !== 'Cash') return; try { tot += portCalc(e).currentValue; n++; } catch (x) { }
+    });
+    return { tot: tot, n: n };
+  }
+  function gstOf(r) { var g = r && r.gst; if (!g || !(Number(g.rate) > 0)) return 0; return Number(g.amt) > 0 ? Number(g.amt) : (Number(r.amount) || 0) * Number(g.rate) / (100 + Number(g.rate)); }
+
+  /* ── 2. Runway ───────────────────────────────────────── */
+  function runwayCard() {
+    var ks = monthKeys(3), s = ks.map(sums).filter(function (x) { return x.inc || x.exp || x.emi; });
+    var c = cashNow();
+    if (!s.length) return card('fa-hourglass-half', 'Runway', '<div class="fbz-empty">Add a few months of revenue and costs to see your burn and runway.</div>');
+    var burn = s.reduce(function (a, x) { return a + x.exp + x.emi; }, 0) / s.length, rev = s.reduce(function (a, x) { return a + x.inc; }, 0) / s.length, net = burn - rev;
+    var cover = burn > 0 ? c.tot / burn : 0, run = net > 0 ? c.tot / net : Infinity;
+    var big = !c.n ? '<div class="fbz-big">—</div><div class="fbz-sub">Add your bank accounts under Portfolio OS &rsaquo; Cash &amp; Equivalents to see how long your cash lasts.</div>'
+      : net > 0 ? '<div class="fbz-big ' + (run < 6 ? 'fbz-bad' : run < 12 ? 'fbz-warn' : 'fbz-good') + '">' + run.toFixed(1) + '<small>months of runway</small></div><div class="fbz-sub">At today’s burn your cash of ' + RL(c.tot) + ' runs out around <b>' + (function () { var d = new Date(); d.setMonth(d.getMonth() + Math.floor(run)); return MN[d.getMonth()] + ' ' + d.getFullYear(); })() + '</b>.</div>'
+      : '<div class="fbz-big fbz-good">Profitable<small>no burn</small></div><div class="fbz-sub">Revenue covers costs. Cash of ' + RL(c.tot) + ' covers <b>' + cover.toFixed(1) + ' months</b> of costs even with zero revenue.</div>';
+    var pct = c.n && burn > 0 ? Math.min(100, cover / 12 * 100) : 0;
+    return card('fa-hourglass-half', 'Runway', big +
+      '<div class="fbz-meter" title="Months of costs your cash covers (12 = full bar)"><i style="width:' + pct.toFixed(0) + '%"></i></div>' +
+      '<div class="fbz-rows"><div class="fbz-row"><span>Monthly costs (avg of last ' + s.length + ' mo)</span><b>' + RL(burn) + '</b></div>' +
+      '<div class="fbz-row"><span>Monthly revenue (avg)</span><b>' + RL(rev) + '</b></div>' +
+      '<div class="fbz-row"><span>' + (net > 0 ? 'Net burn' : 'Net surplus') + '</span><b class="' + (net > 0 ? 'fbz-bad' : 'fbz-good') + '">' + RL(Math.abs(net)) + '/mo</b></div></div>');
+  }
+
+  /* ── 6b. GST summary ─────────────────────────────────── */
+  function gstCard() {
+    var now = today().slice(0, 7), d = new Date(), pm = new Date(d.getFullYear(), d.getMonth() - 1, 1), prev = pm.getFullYear() + '-' + pad(pm.getMonth() + 1);
+    var g = function (mk) { var o = { out: 0, inp: 0, n: 0 }; rows().forEach(function (r) { if (String(r.date || '').slice(0, 7) !== mk) return; var v = gstOf(r); if (!v) return; o.n++; if (r.type === 'Income') o.out += v; else if (r.type === 'Expense') o.inp += v; }); return o; };
+    var a = g(now), b = g(prev), any = rows().some(function (r) { return gstOf(r) > 0; });
+    if (!any) return card('fa-receipt', 'GST', '<div class="fbz-empty">Pick a GST rate when you add revenue or a business expense (the new “GST” field under the amount). FinanceOS then shows GST collected, GST paid and what you owe each month.</div>');
+    var due = new Date(d.getFullYear(), d.getMonth(), 20), lateNote = d.getDate() > 20 ? ' (was due 20 ' + MN[d.getMonth()] + ')' : ' by 20 ' + MN[d.getMonth()];
+    var pay = function (o) { return o.out - o.inp; };
+    return card('fa-receipt', 'GST', '<div class="fbz-big ' + (pay(b) > 0 ? '' : 'fbz-good') + '">' + RL(Math.max(0, pay(b))) + '<small>for ' + MN[pm.getMonth()] + lateNote + '</small></div>' +
+      '<div class="fbz-sub">' + (pay(b) > 0 ? 'GST collected minus GST paid on purchases (input credit) for last month.' : 'Your input credit covers last month’s GST: ' + RL(-pay(b)) + ' carries forward.') + '</div>' +
+      '<div class="fbz-rows"><div class="fbz-row"><span>' + MN[d.getMonth()] + ' so far: collected</span><b>' + RL(a.out) + '</b></div>' +
+      '<div class="fbz-row"><span>' + MN[d.getMonth()] + ' so far: paid (input credit)</span><b>' + RL(a.inp) + '</b></div>' +
+      '<div class="fbz-row"><span>' + MN[d.getMonth()] + ' estimate to pay</span><b class="' + (pay(a) > 0 ? 'fbz-warn' : 'fbz-good') + '">' + RL(pay(a)) + '</b></div></div>' +
+      '<div class="fbz-sub" style="margin-top:8px;font-size:.66rem">An estimate from the entries you tagged. Your CA’s GSTR-3B figure is final.</div>');
+  }
+
+  /* ── 3. Unpaid invoices by age ───────────────────────── */
+  function invoices() {
+    var all = db || [], t = today(), out = [];
+    all.forEach(function (r) {
+      if (!r || r.type !== 'Receivable' || r.recv !== 'exp') return;
+      var got = all.filter(function (x) { return x && x.parent === r.id && x.recv === 'in'; }).reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0);
+      var left = (Number(r.amount) || 0) - got; if (left <= 0.5) return;
+      var due = String(r.dueDate || r.date || t).slice(0, 10);
+      out.push({ r: r, left: left, due: due, late: dayDiff(due, t) });
+    });
+    return out.sort(function (a, b) { return b.late - a.late; });
+  }
+  function remAdd(title, msg, at, repeat) {
+    var L = []; try { L = JSON.parse(localStorage.getItem('fos_reminders_v1') || '[]') || []; } catch (e) { }
+    if (L.some(function (x) { return x.title === title && Math.abs(x.at - at) < 864e5; })) return false;
+    L.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: title, message: msg, at: at, repeat: repeat || 'none' });
+    localStorage.setItem('fos_reminders_v1', JSON.stringify(L)); try { window.fosRemReload && window.fosRemReload(); } catch (e) { } try { scheduleSave(); } catch (e) { }
+    return true;
+  }
+  function hasRem(title) { try { return (JSON.parse(localStorage.getItem('fos_reminders_v1') || '[]') || []).some(function (x) { return x.title === title && x.at > Date.now() - 864e5; }); } catch (e) { return false; } }
+  function tomorrowAt(h, m) { var d = new Date(); d.setDate(d.getDate() + 1); d.setHours(h, m || 0, 0, 0); return d.getTime(); }
+  function agingCard() {
+    var L = invoices();
+    if (!L.length) return card('fa-file-invoice', 'Unpaid invoices', '<div class="fbz-empty">No unpaid invoices. Add one with New Entry &rsaquo; Receivable &rsaquo; Owed to me.</div>', true);
+    var b = [0, 0, 0, 0]; L.forEach(function (x) { b[x.late <= 0 ? 0 : x.late <= 30 ? 1 : x.late <= 60 ? 2 : 3] += x.left; });
+    var tot = b.reduce(function (a, v) { return a + v; }, 0), lateTot = b[1] + b[2] + b[3];
+    var age = '<div class="fbz-age">' + [['Not due yet', b[0]], ['1–30 days late', b[1]], ['31–60 days', b[2]], ['60+ days', b[3]]].map(function (x, i) { return '<div class="' + (i && x[1] ? 'fbz-hot' : '') + '"><em>' + x[0] + '</em><b>' + RL(x[1]) + '</b></div>'; }).join('') + '</div>';
+    var list = L.slice(0, 5).map(function (x) {
+      var who = (typeof fosPayeeOf === 'function' ? fosPayeeOf(x.r) : x.r.name) || x.r.name, title = 'Chase ' + who;
+      var due = x.late > 0 ? '<span class="fbz-due late">' + x.late + 'd late</span>' : x.late === 0 ? '<span class="fbz-due soon">due today</span>' : '<span class="fbz-due' + (x.late >= -7 ? ' soon' : '') + '">in ' + (-x.late) + 'd</span>';
+      var done = hasRem(title);
+      return '<div class="fbz-row"><span title="' + esc(x.r.notes || '') + '">' + esc(who) + (x.r.notes ? ' <i style="opacity:.6;font-style:normal">· ' + esc(x.r.notes) + '</i>' : '') + '</span>' + due + '<b>' + R(x.left) + '</b>' +
+        '<button type="button" class="fbz-btn' + (done ? ' done' : '') + '" data-chase="' + esc(String(x.r.id)) + '"' + (done ? ' disabled' : '') + '><i class="fas fa-bell"></i>' + (done ? 'Set' : 'Chase') + '</button></div>';
+    }).join('');
+    return card('fa-file-invoice', 'Unpaid invoices', '<div class="fbz-big">' + RL(tot) + '<small>' + L.length + ' open' + (lateTot ? ' · <span class="fbz-bad">' + RL(lateTot) + ' late</span>' : '') + '</small></div>' + age + '<div class="fbz-rows">' + list + '</div>', true);
+  }
+
+  /* ── 4. India tax calendar ───────────────────────────── */
+  function taxItems() {
+    var t = new Date(), out = [], SHORT = { 'GSTR-3B and GST payment': 'GSTR-3B', 'Advance tax instalment': 'Advance tax', 'TDS return (24Q / 26Q)': 'TDS return', 'Income tax return (audited)': 'ITR (audit)', 'Income tax return': 'ITR' }, add = function (y, m, d, title, msg, rep) { var dt = new Date(y, m, d); out.push({ date: iso(dt), title: title, short: SHORT[title] || title, msg: msg, rep: rep || 'none' }); };
+    for (var i = 0; i < 3; i++) {
+      var y = t.getFullYear(), m = t.getMonth() + i; var Y = new Date(y, m, 1).getFullYear(), M = new Date(y, m, 1).getMonth();
+      add(Y, M, M === 3 ? 30 : 7, 'TDS deposit', 'Pay TDS deducted last month (challan ITNS 281)', 'monthly');
+      add(Y, M, 11, 'GSTR-1', 'File GSTR-1 (sales) for last month', 'monthly');
+      add(Y, M, 20, 'GSTR-3B and GST payment', 'File GSTR-3B and pay GST for last month', 'monthly');
+      if ([5, 8, 11, 2].indexOf(M) >= 0) add(Y, M, 15, 'Advance tax instalment', 'Pay the advance tax instalment due today');
+      if ([6, 9, 0, 4].indexOf(M) >= 0) add(Y, M, 31, 'TDS return (24Q / 26Q)', 'File the quarterly TDS return');
+      if (M === 9) add(Y, M, 31, 'Income tax return (audited)', 'File the ITR for businesses that need a tax audit');
+      if (M === 6) add(Y, M, 31, 'Income tax return', 'File the ITR (no tax audit)');
+    }
+    var td = today();
+    return out.filter(function (x) { return x.date >= td; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }).slice(0, 6);
+  }
+  function taxCard() {
+    var L = taxItems(), td = today();
+    var list = L.map(function (x, i) {
+      var dd = dayDiff(td, x.date), d = new Date(x.date + 'T00:00:00'), done = hasRem(x.title + ' (' + x.date.slice(5) + ')');
+      return '<div class="fbz-row"><span title="' + esc(x.title) + '">' + esc(x.short) + '</span><span class="fbz-due' + (dd <= 3 ? ' late' : dd <= 10 ? ' soon' : '') + '">' + d.getDate() + ' ' + MN[d.getMonth()] + ' · ' + (dd === 0 ? 'today' : dd + 'd') + '</span>' +
+        '<button type="button" class="fbz-btn' + (done ? ' done' : '') + '" data-tax="' + i + '"' + (done ? ' disabled' : '') + '><i class="fas fa-bell"></i>' + (done ? 'Set' : 'Remind') + '</button></div>';
+    }).join('');
+    return card('fa-landmark', 'Tax calendar (India)', '<div class="fbz-rows" style="margin-top:0">' + list + '</div><div class="fbz-sub" style="margin-top:9px;font-size:.66rem">Standard due dates. Government extensions are not shown.</div>');
+  }
+
+  /* ── 5. Revenue by client ───────────────────────────── */
+  function clientCard() {
+    var from = new Date(); from.setDate(from.getDate() - 90); var f = iso(from), by = {}, tot = 0;
+    rows().forEach(function (r) {
+      if (r.type !== 'Income' || String(r.date || '') < f) return; var c = String(r.category || r.sub || '');
+      if (/interest|refund|cashback|tax refund|reimburse|gift/i.test(c)) return;
+      var who = (typeof fosPayeeOf === 'function' ? fosPayeeOf(r) : r.name) || r.name || 'Other'; by[who] = (by[who] || 0) + (Number(r.amount) || 0); tot += Number(r.amount) || 0;
+    });
+    var L = Object.keys(by).map(function (k) { return [k, by[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
+    if (!L.length) return card('fa-users', 'Revenue by client', '<div class="fbz-empty">Revenue entries from the last 90 days show here, grouped by client (the payee name).</div>');
+    var top = L[0][1] / tot * 100;
+    var list = L.slice(0, 6).map(function (x, i) { var p = x[1] / tot * 100; return '<div class="fbz-row"><span>' + esc(x[0]) + '</span><span class="fbz-bar' + (i === 0 && p > 40 ? ' top' : '') + '"><i style="width:' + p.toFixed(1) + '%"></i></span><b>' + p.toFixed(0) + '%</b></div>'; }).join('');
+    var more = L.length > 6 ? '<div class="fbz-sub">+' + (L.length - 6) + ' more client' + (L.length - 6 > 1 ? 's' : '') + '</div>' : '';
+    var warn = top > 40 ? '<div class="fbz-note"><i class="fas fa-triangle-exclamation fbz-warn"></i> <b>' + esc(L[0][0]) + '</b> brings ' + top.toFixed(0) + '% of your revenue. Losing one client this big would hurt; try to keep any single client under 40%.</div>' : '';
+    return card('fa-users', 'Revenue by client', '<div class="fbz-big">' + RL(tot) + '<small>last 90 days · ' + L.length + ' client' + (L.length > 1 ? 's' : '') + '</small></div><div class="fbz-rows">' + list + '</div>' + more + warn);
+  }
+
+  function card(ic, t, body, wide) { return '<div class="fbz-card' + (wide ? ' fbz-wide' : '') + '"><div class="fbz-t"><i class="fas ' + ic + '"></i>' + t + '</div>' + body + '</div>'; }
+
+  /* ── panel ─────────────────────────────────────────── */
+  function sectionOf(el) { var v = $('view-dashboard'); while (el && el.parentElement && el.parentElement !== v) el = el.parentElement; return el && el.parentElement === v ? el : null; }
+  function host() {
+    var v = $('view-dashboard'); if (!v) return null;
+    var p = $('fbz'); if (!p) { p = document.createElement('section'); p.id = 'fbz'; p.setAttribute('aria-label', 'Business'); p.setAttribute('data-no-count', ''); p.addEventListener('click', onClick); }
+    var kpi = sectionOf(v.querySelector('.kpi-grid'));
+    if (kpi) { if (kpi.nextElementSibling !== p) kpi.insertAdjacentElement('afterend', p); } else if (p.parentElement !== v) v.insertBefore(p, v.firstChild);
+    return p;
+  }
+  var lastSig = '';
+  function sig() { var d = db || [], s = d.length + ':' + today(); for (var i = 0; i < d.length; i++) s += '|' + d[i].id + ':' + d[i].amount + ':' + (d[i].gst ? d[i].gst.rate : ''); return s + '#' + (typeof portDb !== 'undefined' ? portDb.length + ':' + portDb.reduce(function (a, e) { return a + (Number(e.currentPrice) || 0); }, 0) : '') + '#' + (localStorage.getItem('fos_reminders_v1') || '').length; }
+  function render(force) {
+    var p = host(); if (!p) return; var s = sig(); if (!force && s === lastSig && p.firstChild) return; lastSig = s;
+    try {
+      p.innerHTML = '<div class="fbz-hd"><b>Business</b><span class="fbz-tag"><i class="fas fa-briefcase"></i>Business books</span></div>' +
+        '<div class="fbz-grid">' + runwayCard() + agingCard() + gstCard() + clientCard() + taxCard() + '</div>';
+    } catch (e) { console.warn('Business pack', e); }
+  }
+  function onClick(e) {
+    var b = e.target.closest('button.fbz-btn'); if (!b || b.disabled) return;
+    if (b.hasAttribute('data-chase')) {
+      var id = b.getAttribute('data-chase'), x = invoices().find(function (i) { return String(i.r.id) === id; }); if (!x) return;
+      var who = (typeof fosPayeeOf === 'function' ? fosPayeeOf(x.r) : x.r.name) || x.r.name;
+      if (remAdd('Chase ' + who, R(x.left) + ' still due' + (x.r.notes ? ' (' + x.r.notes + ')' : '') + '. Send a reminder or call.', tomorrowAt(10), 'none')) toast('Reminder set for tomorrow, 10 am');
+    } else if (b.hasAttribute('data-tax')) {
+      var it = taxItems()[Number(b.getAttribute('data-tax'))]; if (!it) return;
+      var at = new Date(it.date + 'T09:30:00'); at.setDate(at.getDate() - 2); if (at.getTime() < Date.now()) at = new Date(Date.now() + 36e5);
+      if (remAdd(it.title + ' (' + it.date.slice(5) + ')', it.msg + ' (due ' + it.date.split('-').reverse().join('/') + ')', at.getTime(), 'none')) toast('Reminder set 2 days before ' + it.title);
+    }
+    render(true);
+  }
+
+  /* ── 6a. GST field in the entry form ─────────────────── */
+  function gstUi() {
+    if ($('fbz-gst-row')) return;
+    var amt = $('inp-amt'); if (!amt) return; var grp = amt.closest('.input-group'); if (!grp) return;
+    var d = document.createElement('div'); d.className = 'input-group'; d.id = 'fbz-gst-row';
+    d.innerHTML = '<label>GST <span style="color:var(--text-muted);font-weight:400;text-transform:none;letter-spacing:0">(included in the amount)</span></label><div class="fbz-gst-in"><select id="fbz-gst" class="input-field"><option value="0">No GST</option><option value="5">5%</option><option value="12">12%</option><option value="18">18%</option><option value="28">28%</option></select><div class="qa-hint" id="fbz-gst-hint"></div></div>';
+    grp.insertAdjacentElement('afterend', d);
+    $('fbz-gst').addEventListener('change', gstHint); amt.addEventListener('input', gstHint);
+  }
+  function gstShow() { var r = $('fbz-gst-row'), t = $('inp-cat'); if (r && t) r.classList.toggle('on', t.value === 'Income' || t.value === 'Expense'); gstHint(); }
+  function gstHint() {
+    var s = $('fbz-gst'), h = $('fbz-gst-hint'), a = Number(($('inp-amt') || {}).value) || 0; if (!s || !h) return;
+    var r = Number(s.value) || 0, t = ($('inp-cat') || {}).value;
+    h.textContent = r && a ? R(a * r / (100 + r)) + ' is GST ' + (t === 'Income' ? 'you collected' : 'you can claim back') + ' · ' + R(a * 100 / (100 + r)) + ' before GST' : '';
+  }
+  function wrap(name, after, before) {
+    var f = window[name]; if (typeof f !== 'function' || f.__fbz) return;
+    var g = function () { var ctx = before ? before.apply(this, arguments) : null; var out = f.apply(this, arguments); try { after && after(ctx, arguments); } catch (e) { console.warn(e); } return out; };
+    g.__fbz = true; window[name] = g;
+  }
+  function hook() {
+    gstUi();
+    wrap('openModal', function () { var s = $('fbz-gst'); if (s) s.value = '0'; gstShow(); });
+    wrap('editFinanceEntry', function (c, a) { var e = (db || []).find(function (x) { return x.id === a[0]; }), s = $('fbz-gst'); if (s) s.value = e && e.gst ? String(e.gst.rate) : '0'; gstShow(); });
+    wrap('setEntryType', function () { gstShow(); });
+    wrap('saveEntry', function (ctx) {
+      if (!ctx || !(ctx.type === 'Income' || ctx.type === 'Expense')) return;
+      var rec = ctx.edit ? (db || []).find(function (x) { return x.id === ctx.edit; }) : (db || []).filter(function (x) { return !ctx.ids.has(x.id); }).pop();
+      if (!rec || (ctx.edit && ctx.ids.has(-1))) return;
+      if (ctx.rate > 0) rec.gst = { rate: ctx.rate, amt: Math.round((Number(rec.amount) || 0) * ctx.rate / (100 + ctx.rate) * 100) / 100 }; else delete rec.gst;
+      try { localStorage.setItem('fos_db_v3', JSON.stringify(db)); scheduleSave(); } catch (e) { }
+      render(true);
+    }, function () {
+      var s = $('fbz-gst'), t = ($('inp-cat') || {}).value;
+      return { rate: s ? Number(s.value) || 0 : 0, type: t, edit: typeof editingFinanceId !== 'undefined' ? editingFinanceId : null, ids: new Set((db || []).map(function (x) { return x.id; })) };
+    });
+  }
+
+  function boot() {
+    hook(); relabel(); render(true);
+    var kg = document.querySelector('#view-dashboard .kpi-grid'); if (kg) new MutationObserver(relabelSoon).observe(kg, { childList: true, subtree: true, characterData: true });
+    var pt = document.querySelector('.page-title'); if (pt) new MutationObserver(relabelSoon).observe(pt, { childList: true, subtree: true, characterData: true });
+    setInterval(function () { var v = $('view-dashboard'); if (v && v.offsetParent !== null) render(false); relabel(); }, 2500);
+    window.addEventListener('storage', function () { render(false); });
+  }
+  if (document.readyState === 'complete') setTimeout(boot, 600); else window.addEventListener('load', function () { setTimeout(boot, 600); });
+  window.fosBizRender = function () { render(true); };
 })();
 </script>
 </body>
