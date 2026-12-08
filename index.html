@@ -11,7 +11,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="fos-integrity" content="664bd1a39283f18ac720b2de5d943c1b8d524ea334ebf2ce3c50bd84ce478f45">
+<meta name="fos-integrity" content="05b41a8f2d40c144eea946ad0564f865cf31bba08f35eb016b3373d92e40993d">
 <script id="fos-ws-boot">
 /* Business workspace (Pro Plus). Chosen per device, read once when the page opens.
    In Business, the finance stores are kept under their own names on this device ("fosbiz:" + key), so the
@@ -29687,6 +29687,7 @@ async function downloadBackup() {
   const payload = {
     version: 5,
     exportedAt: new Date().toISOString(),
+    workspace: window.__fosBiz ? 'business' : 'personal',
     db, portDb, creditDb, budgets,
     insuranceDb,
     notesDb,
@@ -52161,7 +52162,7 @@ body.light-mode .ana-kpi { background:#f8fafc; border-color:rgba(15,23,42,.08); 
     var ch = charts && charts['trend']; if (!ch) return;
     try {
       var names = ['Income', 'Outflow (spending + EMIs)', 'Net saved'];
-      ch.data.datasets.forEach(function (d, i) { if (names[i]) d.label = names[i]; });
+      ch.data.datasets.forEach(function (d, i) { if (names[i]) d.label = names[i]; d.cubicInterpolationMode = 'monotone'; });
       ch.options.scales.y.ticks = Object.assign({}, ch.options.scales.y.ticks, { display: true, color: tc(), callback: function (v) { return K(v); }, maxTicksLimit: 5 });
       ch.options.scales.y.grid = Object.assign({}, ch.options.scales.y.grid, { display: true, color: grid() });
       ch.update('none');
@@ -59089,6 +59090,15 @@ html body #backup-modal .restore-preview { margin:12px 0 0; padding:12px 14px; b
 .bkx-pv-c b u { text-decoration:none; font-family:'DM Mono',monospace; color:rgb(var(--brand-rgb)); margin-right:3px; }
 .bkx-pv-w { margin-top:8px; font-size:.68rem; color:#fbbf24; }
 body.light-mode .bkx-pv-w { color:#b45309; }
+.bkx-ws { display:inline-flex; align-items:center; gap:5px; margin-left:auto; margin-right:8px; padding:2px 9px; border-radius:99px; font-size:.66rem; font-weight:700; background:rgba(var(--brand-rgb),.14); color:rgb(var(--brand-rgb)); }
+.bkx-ws-biz { background:rgba(251,191,36,.14); color:#fbbf24; }
+body.light-mode .bkx-ws-biz { color:#b45309; }
+.bkx-pv-h:has(.bkx-ws) em { margin-left:0 !important; }
+.bkx-pv-w.bkx-pv-mis b { padding:0; margin:0; background:none; }
+.bkx-ws-biz i { color:inherit !important; }
+.bkx-pv-w.bkx-pv-mis { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; line-height:1.5; }
+.bkx-ws-go { margin-left:auto; display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:10px; border:1px solid rgba(var(--brand-rgb),.5); background:rgba(var(--brand-rgb),.16); color:var(--text-main,#fff); font-weight:700; font-size:.72rem; cursor:pointer; }
+.bkx-ws-go:hover { background:rgba(var(--brand-rgb),.28); }
 .bkx-actions { display:flex; gap:8px; margin-top:12px; }
 .bkx-actions:empty, .bkx-actions:has(> #restore-confirm-btn[style*="display: none"]), .bkx-actions:has(> #restore-confirm-btn[style*="display:none"]) { margin-top:0; }
 html body #backup-modal #restore-confirm-btn { border-radius:14px; padding:12px; background:linear-gradient(135deg,var(--t-accent,rgb(var(--brand-rgb))),rgba(var(--brand-rgb),.75)) !important; color:var(--t-on-accent,#04130f) !important; box-shadow:0 10px 26px rgba(var(--brand-rgb),.35) !important; animation:fdpIn .3s ease both; }
@@ -59239,6 +59249,17 @@ html body #backup-modal #restore-confirm-btn { border-radius:14px; padding:12px;
       z.classList.add('done'); if (t) t.textContent = 'Loaded'; if (dd) dd.textContent = '100% · ready to restore';
       var when = data.exportedAt ? new Date(data.exportedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'unknown date';
       if (pv) { pv.innerHTML = '<div class="bkx-pv-h"><i class="fas fa-file-circle-check"></i><span>' + esc(file.name) + '</span><em>Saved ' + esc(when) + '</em></div><div class="bkx-pv-c">' + chips(data) + '</div><div class="bkx-pv-w"><i class="fas fa-triangle-exclamation"></i> Restoring replaces what is on this device now.</div>'; pv.style.display = 'block'; }
+      var fileWs = data.workspace === 'business' ? 'biz' : data.workspace === 'personal' ? 'personal' : '', here = window.__fosBiz ? 'biz' : 'personal';
+      var lbl = function (w) { return w === 'biz' ? 'Business' : 'Personal'; };
+      if (pv && fileWs) pv.querySelector('.bkx-pv-h em').insertAdjacentHTML('beforebegin', '<b class="bkx-ws bkx-ws-' + fileWs + '"><i class="fas ' + (fileWs === 'biz' ? 'fa-briefcase' : 'fa-user') + '"></i>' + lbl(fileWs) + '</b>');
+      if (fileWs && fileWs !== here) {
+        var p = null; try { p = typeof window.fosPlan === 'function' ? window.fosPlan() : null; } catch (x) { }
+        var canBiz = !p || !p.known || p.admin || p.rank >= 3, canGo = fileWs === 'personal' || canBiz;
+        var w = pv && pv.querySelector('.bkx-pv-w');
+        if (w) { w.classList.add('bkx-pv-mis'); w.innerHTML = '<i class="fas fa-triangle-exclamation"></i><span style="flex:1;min-width:200px">This is a <b>' + lbl(fileWs) + '</b> backup, but your <b>' + lbl(here) + '</b> books are open. ' + (canGo ? 'Switch first, then drop the file again.' : 'Business books are not part of this plan.') + '</span>' + (canGo ? '<button type="button" class="bkx-ws-go"><i class="fas ' + (fileWs === 'biz' ? 'fa-briefcase' : 'fa-user') + '"></i> Switch to ' + lbl(fileWs) + ' books</button>' : ''); var g = w.querySelector('.bkx-ws-go'); if (g) g.onclick = function () { pendingRestoreData = null; try { window.fosSwitchWorkspace(fileWs); } catch (x) { } }; }
+        pendingRestoreData = null; if (cb) cb.style.display = 'none';
+        return;
+      }
       if (cb) cb.style.display = 'flex';
     }
   };
