@@ -15,7 +15,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script id="fos-noframe">/* Security: the app never runs inside another site's frame (clickjacking). */
 (function(){try{if(window.top!==window.self){var same=false;try{same=window.top.location.origin===location.origin}catch(e){same=false}if(!same){document.documentElement.style.display='none';try{window.top.location.replace(location.href)}catch(e){}}}}catch(e){}})();</script>
-<meta name="fos-integrity" content="1165c252a2074b31a67be2f2b7d7ccf2e7196569ee6c81fa45eede397f763c1f">
+<meta name="fos-integrity" content="5ac230bbc119c80bc2abcecd71926a927b5833dafcd44c31c1e9bbd18a87590a">
 <script id="fos-ws-boot">
 /* Business workspace (Pro Plus). Chosen per device, read once when the page opens.
    In Business, the finance stores are kept under their own names on this device ("fosbiz:" + key), so the
@@ -47729,7 +47729,7 @@ function fosPushRefreshUI() {
      to ONE device (sign-in session, Face ID / PC lock credentials, caches, device logs, the auto-sync switch itself).
      The finance data itself syncs through its own tables (CLOUD_TABLES), not here. */
   var DEVICE_SET = ['fos_set_app-theme', 'fos_set_auto-sync', 'fos_set_code-protect'];   // theme follows the account through its own sign-in setting
-  var NEVER = /^(fos_db_v3|fos_port_v3|fos_credit_v1|fos_insurance_v1|fos_notes_v1|fos_subscriptions_v1|financeOS_ccCards|fos_budgets|fos_current_user|fos_users|fos_last_cloud_uid|fos_last_cloud_sync|fos_last_login_method|fos_kv_meta_u_.*|fos_kv_reloaded|fos_prefs_u_.*|fos_theme|fos_theme_u_.*|fos_theme_migrated|fos_biometric_.*|fos_pc_lock_.*|fos_idle_locked|fos_device_id|fos_mkt_last_v1|fos_fx_v1|fos_refresh_v1|fos_notifications|fos_notes_media|fos_docs_v1|fos_tracking_mode|fos_sync_report_pending|fos_sync_fail_sent|fos_last_active_view|fos_mobile_full_view|fos_tv_minimized|fos_rem_minimized|fos_remind_toast|fos_push_prompt_off|fos_master_topup_v2|financeOS_backupDismissed|financeOS_lastBackup|fos_admin_sess|fos_admin_boot_v1|fos_admin_safe_v1|fos_admin_snapshots_v1|fos_admin_audit_v1|fos_admin_dev_v1|fos_admtools_.*|fos_admsec_last|fos_captcha_site_key|fos_admin_integrity_.*|fos_admin_.*_(log|undo|quar)_v1)$/;
+  var NEVER = /^(fos_db_v3|fos_port_v3|fos_credit_v1|fos_insurance_v1|fos_notes_v1|fos_subscriptions_v1|financeOS_ccCards|fos_budgets|fos_current_user|fos_users|fos_last_cloud_uid|fos_last_cloud_sync|fos_last_login_method|fos_kv_meta_u_.*|fos_kv_reloaded|fos_prefs_u_.*|fos_theme|fos_theme_u_.*|fos_theme_migrated|fos_biometric_.*|fos_pc_lock_.*|fos_idle_locked|fos_device_id|fos_mkt_last_v1|fos_fx_v1|fos_refresh_v1|fos_notifications|fos_notes_media|fos_docs_v1|fos_tracking_mode|fos_sync_report_pending|fos_sync_fail_sent|fos_last_active_view|fos_mobile_full_view|fos_tv_minimized|fos_rem_minimized|fos_remind_toast|fos_push_prompt_off|fos_master_topup_v2|financeOS_backupDismissed|financeOS_lastBackup|fos_admin_sess|fos_admin_boot_v1|fos_admin_safe_v1|fos_admin_snapshots_v1|fos_admin_audit_v1|fos_admin_dev_v1|fos_admtools_.*|fos_admsec_last|fos_build_seen|fos_ann_closed|fos_captcha_site_key|fos_admin_integrity_.*|fos_admin_.*_(log|undo|quar)_v1)$/;
   var TOMB = ['fos_admin_pin_v1', 'fos_set_anim-master', 'fos_set_anim-groups', 'fos_set_anim-items'];   // keys whose REMOVAL means something (PIN reset, "all animations on")
   var MAXLEN = 1500000;   // a single setting larger than ~1.5 MB stays on this device
   function syncable(k) { return typeof k === 'string' && (SYNC.indexOf(k) > -1 || (/^(fos_|financeOS_|pol_|pos_)/.test(k) && !NEVER.test(k) && DEVICE_SET.indexOf(k) < 0)); }
@@ -59930,6 +59930,139 @@ html.fos-no-admtools .set-nav-admin,html.fos-no-admtools #set-tab-admin,html.fos
   if (typeof oCs === 'function') window.setCloudStatus = function (x) { st.state = x; return oCs.apply(this, arguments); };
   var oSw2 = window.switchSettingsTab;
   window.switchSettingsTab = function () { var r = oSw2.apply(this, arguments); try { drawCard(); if (tools.ok === false) applyTools(false); } catch (e) { } return r; };
+})();
+</script>
+<style id="fos-r17-css">
+/* round 17: announcement card, maintenance pause, new-version bar */
+.fos-ann{position:fixed;z-index:9000;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));display:flex;gap:12px;align-items:flex-start;padding:14px 12px 14px 14px;border-radius:16px;background:rgba(14,22,20,.94);color:#f3faf7;border:1px solid rgba(56,189,248,.45);box-shadow:0 18px 50px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-family:inherit;animation:fosanIn .35s cubic-bezier(.2,.8,.2,1)}
+.fos-ann.success{border-color:rgba(52,211,153,.5)}.fos-ann.warning{border-color:rgba(251,191,36,.55)}
+.fos-ann.out{animation:fosanOut .2s ease forwards}
+.fos-ann>i{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.82rem;background:#0284c7;color:#fff}
+.fos-ann.success>i{background:#059669}.fos-ann.warning>i{background:#d97706}
+.fosan-b{flex:1;min-width:0}.fosan-b b{display:block;font-size:.95rem;line-height:1.3}.fosan-b p{margin:3px 0 0;font-size:.86rem;line-height:1.45;color:#c4d4ce;overflow-wrap:anywhere;white-space:pre-line}
+.fosan-r{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:6px}.fosan-r:empty{display:none}
+.fosan-r a{color:#34d399;font-weight:700;font-size:.85rem;text-decoration:none}
+.fosan-n{border:0;background:none;color:#a7b6b0;font:inherit;font-size:.8rem;cursor:pointer;padding:0}
+.fosan-x{flex:none;border:0;background:none;color:#a7b6b0;font-size:1.3rem;line-height:1;cursor:pointer;padding:2px 6px;border-radius:8px}
+.fosan-x:hover{color:#fff;background:rgba(255,255,255,.08)}
+@keyframes fosanIn{from{opacity:0;transform:translate(-50%,-14px)}}
+@keyframes fosanOut{to{opacity:0;transform:translate(-50%,-14px)}}
+html.fos-mt-on,html.fos-mt-on body{overflow:hidden!important}
+#fos-mt{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:24px;background:radial-gradient(700px 380px at 50% 0%,rgba(16,185,129,.22),transparent 70%),#0a0f0d;color:#f3faf7;text-align:center;font-family:inherit}
+.fm-box{max-width:440px;display:grid;gap:12px;justify-items:center}
+.fm-box h2{font-size:1.55rem;margin:4px 0 0}.fm-box p{margin:0;color:#a7b6b0;line-height:1.55}.fm-box .fm-u{color:#fff;font-weight:600}.fm-box .fm-n{font-size:.85rem}
+.fm-sp{width:44px;height:44px;border-radius:50%;border:4px solid rgba(255,255,255,.12);border-top-color:#34d399;animation:fmS 1s linear infinite}
+@keyframes fmS{to{transform:rotate(360deg)}}
+#fm-r{margin-top:6px;padding:12px 26px;border-radius:12px;border:0;background:#059669;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.fm-l{border:0;background:none;color:#a7b6b0;font:inherit;font-size:.82rem;text-decoration:underline;cursor:pointer}
+#fos-upd{position:fixed;z-index:9001;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));width:min(520px,calc(100vw - 24px));display:flex;gap:10px;align-items:center;padding:12px 12px 12px 16px;border-radius:16px;background:rgba(14,22,20,.95);color:#f3faf7;border:1px solid rgba(52,211,153,.5);box-shadow:0 18px 50px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-family:inherit;animation:fuIn .35s ease}
+#fos-upd span{flex:1;min-width:0}#fos-upd b{display:block;font-size:.9rem}#fos-upd small{display:block;color:#a7b6b0;font-size:.78rem;margin-top:2px}
+#fu-go{flex:none;padding:10px 16px;border-radius:11px;border:0;background:#059669;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+#fu-x{flex:none;padding:10px 8px;border:0;background:none;color:#a7b6b0;font:inherit;font-size:.85rem;cursor:pointer}
+@media(min-width:1101px){#fos-upd{bottom:24px}}
+@keyframes fuIn{from{opacity:0;transform:translate(-50%,14px)}}
+@media(prefers-reduced-motion:reduce){.fos-ann,#fos-upd{animation:none}.fm-sp{animation:none}}
+</style>
+<script id="fos-r17">
+/* ══ Round 17: announcements, maintenance pause and "new version" nudge (set from the command center) ══ */
+(function () {
+  function C() { try { return typeof sb !== 'undefined' && sb && sb.rpc ? sb : null; } catch (e) { return null; } }
+  function U() { try { return (typeof cloudSession !== 'undefined' && cloudSession && cloudSession.user) ? cloudSession.user : null; } catch (e) { return null; } }
+  function J(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function W(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+  function E(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var ICN = { info: 'i', success: '✓', warning: '!' }, admin = null, adminFor = '';
+  async function isAdmin() {
+    var u = U(), c = C(); if (!u || !c) return false; if (adminFor === u.id && admin !== null) return admin;
+    try { var r = await c.rpc('billing_is_admin'); admin = !r.error && r.data === true; adminFor = u.id; } catch (e) { admin = false; }
+    return admin;
+  }
+  /* banners */
+  var list = [], idx = 0;
+  function draw() {
+    var shut = J('fos_ann_closed', []), L = list.filter(function (a) { return shut.indexOf(a.id) < 0; }), box = document.getElementById('fos-ann');
+    if (!L.length || document.documentElement.classList.contains('fos-mt-on')) { if (box) box.remove(); return; }
+    if (idx >= L.length) idx = 0;
+    var a = L[idx], t = ICN[a.tone] ? a.tone : 'info';
+    if (!box) { box = document.createElement('div'); box.id = 'fos-ann'; box.setAttribute('role', 'status'); document.body.appendChild(box); }
+    box.className = 'fos-ann ' + t;
+    box.innerHTML = '<i aria-hidden="true">' + ICN[t] + '</i><div class="fosan-b"><b>' + E(a.title) + '</b><p>' + E(a.body) + '</p>' +
+      '<div class="fosan-r">' + (a.link_url && /^https:\/\//.test(a.link_url) ? '<a href="' + E(a.link_url) + '" target="_blank" rel="noopener">' + E(a.link_label || 'Learn more') + ' →</a>' : '') +
+      (L.length > 1 ? '<button type="button" class="fosan-n" data-fa="next">' + (idx + 1) + ' of ' + L.length + ' · Next</button>' : '') + '</div></div>' +
+      '<button type="button" class="fosan-x" data-fa="close" aria-label="Close this message">×</button>';
+    box.setAttribute('data-id', a.id);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-fa]'); if (!b) return;
+    if (b.getAttribute('data-fa') === 'next') { idx++; draw(); return; }
+    var box = document.getElementById('fos-ann'), id = box && +box.getAttribute('data-id'), s = J('fos_ann_closed', []);
+    if (id) { s.push(id); W('fos_ann_closed', s.slice(-60)); } if (box) { box.classList.add('out'); setTimeout(draw, 200); }
+  });
+  async function anns() {
+    var c = C(); if (!c || !U()) { list = []; draw(); return; }
+    try { var r = await c.rpc('billing_my_announcements'); if (!r.error && Array.isArray(r.data)) { list = r.data; draw(); } } catch (e) { }
+  }
+  /* maintenance pause */
+  function mtShow(m) {
+    var o = document.getElementById('fos-mt');
+    if (!m) { if (o) o.remove(); document.documentElement.classList.remove('fos-mt-on'); draw(); return; }
+    if (!o) { o = document.createElement('div'); o.id = 'fos-mt'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'FinanceOS is being updated'); document.body.appendChild(o); }
+    document.documentElement.classList.add('fos-mt-on');
+    o.innerHTML = '<div class="fm-box"><div class="fm-sp" aria-hidden="true"></div><h2>We’ll be right back</h2><p>' + E(m.message || 'We’re making FinanceOS better. Please check back shortly.') + '</p>' +
+      (m.until ? '<p class="fm-u">Expected back by ' + E(new Date(m.until).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' })) + '</p>' : '') +
+      '<p class="fm-n">Your data is safe on this device and in the cloud. Nothing is lost.</p><button type="button" id="fm-r">Try again</button>' +
+      (U() ? '' : '<button type="button" id="fm-a" class="fm-l">Admin? Sign in</button>') + '</div>';
+    document.getElementById('fm-r').onclick = function () { check(true); };
+    var ab = document.getElementById('fm-a'); if (ab) ab.onclick = function () { try { sessionStorage.setItem('fos_mt_admin', '1'); } catch (e) { } mtShow(null); };
+  }
+  /* new version nudge */
+  function nudge(st) {
+    var b = st.build || '', n = st.nudge || {}, seen = J('fos_build_seen', null), bar = document.getElementById('fos-upd');
+    if (!b) { if (bar) bar.remove(); return; }
+    if (seen === null) { W('fos_build_seen', b); return; }         /* first time on this device: it already has the newest version */
+    if (seen === b) { if (bar) bar.remove(); return; }
+    if (n.force) { forceReload(b); return; }
+    if (!bar) { bar = document.createElement('div'); bar.id = 'fos-upd'; bar.setAttribute('role', 'status'); document.body.appendChild(bar); }
+    bar.innerHTML = '<span><b>' + E(n.message || 'A new version of FinanceOS is ready.') + '</b><small>It takes a second. Your data stays as it is.</small></span><button type="button" id="fu-go">Update</button><button type="button" id="fu-x" aria-label="Later">Later</button>';
+    document.getElementById('fu-go').onclick = function () { update(b); };
+    document.getElementById('fu-x').onclick = function () { bar.remove(); };
+  }
+  async function update(b) {
+    W('fos_build_seen', b);
+    var go = document.getElementById('fu-go'); if (go) { go.disabled = true; go.textContent = 'Updating…'; }
+    try { if ('serviceWorker' in navigator) { var regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(function (r) { return r.update().catch(function () { }); })); } } catch (e) { }
+    /* a fresh address skips any copy of the page the browser kept, so the new version really loads */
+    try { var u = new URL(location.href); u.searchParams.set('v', b); location.replace(u.toString()); } catch (e) { location.reload(); }
+  }
+  function forceReload(b) {
+    var t0 = Date.now();
+    (function wait() {   /* never reload while someone is typing */
+      var a = document.activeElement, typing = a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable);
+      if (typing && Date.now() - t0 < 90000) { setTimeout(wait, 3000); return; }
+      try { if (a && a.blur) a.blur(); } catch (e) { }
+      setTimeout(function () { update(b); }, 600);
+    })();
+  }
+  var busy = false, last = 0;
+  async function check(force) {
+    var c = C(); if (!c || busy || (!force && Date.now() - last < 60000)) return; busy = true; last = Date.now();
+    try {
+      var r = await c.from('billing_settings').select('value').eq('key', 'site_status').maybeSingle();
+      if (!r.error) {
+        var st = (r.data && r.data.value) || {}, m = st.maintenance || {}, skip = false;
+        try { skip = sessionStorage.getItem('fos_mt_admin') === '1' && !U(); } catch (e) { }
+        if (m.on && m.app && !skip && !(await isAdmin())) mtShow(m); else mtShow(null);
+        nudge(st);
+      }
+    } catch (e) { }
+    busy = false;
+    anns();
+  }
+  setTimeout(function () { check(true); }, 2500);
+  setInterval(function () { if (!document.hidden) check(); }, 300000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+  var lastUid = '';
+  setInterval(function () { var u = U(), id = u ? u.id : ''; if (id !== lastUid) { lastUid = id; admin = null; check(true); } }, 4000);
 })();
 </script>
 </body>
