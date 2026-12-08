@@ -15,7 +15,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script id="fos-noframe">/* Security: the app never runs inside another site's frame (clickjacking). */
 (function(){try{if(window.top!==window.self){var same=false;try{same=window.top.location.origin===location.origin}catch(e){same=false}if(!same){document.documentElement.style.display='none';try{window.top.location.replace(location.href)}catch(e){}}}}catch(e){}})();</script>
-<meta name="fos-integrity" content="5ac230bbc119c80bc2abcecd71926a927b5833dafcd44c31c1e9bbd18a87590a">
+<meta name="fos-integrity" content="b8717b33c8e24b8b09290088b03ffcdcafd5a2fa1fd3cf1c68f665158745fa7c">
 <script id="fos-ws-boot">
 /* Business workspace (Pro Plus). Chosen per device, read once when the page opens.
    In Business, the finance stores are kept under their own names on this device ("fosbiz:" + key), so the
@@ -60063,6 +60063,51 @@ html.fos-mt-on,html.fos-mt-on body{overflow:hidden!important}
   document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
   var lastUid = '';
   setInterval(function () { var u = U(), id = u ? u.id : ''; if (id !== lastUid) { lastUid = id; admin = null; check(true); } }, 4000);
+})();
+</script>
+<style id="fos-mob17">/* Mobile layout fixes (Dec 2026) */
+#theme-btn.fos-rk-btn > #theme-icon[hidden], #theme-btn.fos-rk-btn > #theme-label[hidden] { display:none !important; }
+@media (max-width:600px) {
+  .topbar-right { grid-template-columns:minmax(0,1fr) 54px 44px !important; }
+  .topbar-right > #theme-btn { width:54px !important; min-width:0 !important; overflow:visible; }
+  .topbar-right > #filter-month + .fos-dd-btn { grid-column:1 / 2 !important; grid-row:2 !important; }
+  .topbar-right > #filter-year + .fos-dd-btn  { grid-column:2 / 4 !important; grid-row:2 !important; }
+  .topbar-right > .fos-dd-btn { width:100% !important; min-width:0 !important; box-sizing:border-box; }
+  .topbar-right > .fos-dd-btn .fos-dd-val { display:block !important; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1 1 auto; text-align:left; }
+  .topbar-right > select.fos-dd-native { max-width:100% !important; }
+  .ccx-kpis > .ccx-kpi:last-child:nth-child(odd),
+  .credit-kpi-strip > :last-child:nth-child(odd),
+  #sub-kpi-grid > :last-child:nth-child(odd),
+  .pst-sum > :last-child:nth-child(odd),
+  .fx6-chips > :last-child:nth-child(odd) { grid-column:1 / -1; }
+}
+@media (min-width:601px) and (max-width:900px) {
+  .topbar-right > #filter-month + .fos-dd-btn { grid-column:2; grid-row:1; }
+  .topbar-right > #filter-year + .fos-dd-btn  { grid-column:3; grid-row:1; }
+  .topbar-right > .fos-dd-btn { width:100% !important; min-width:0 !important; box-sizing:border-box; }
+  .topbar-right > select.fos-dd-native { max-width:100% !important; }
+  .topbar-right > #theme-btn { overflow:visible; }
+}
+/* Spending rhythm: wheel beside its day list on phones, both centred */
+@media (max-width:520px) {
+  .fx7-rad { grid-template-columns:120px minmax(0,1fr) !important; justify-items:stretch !important; justify-content:center; max-width:360px; margin-left:auto !important; margin-right:auto !important; }
+  .fx7-rad svg { width:120px !important; height:120px !important; justify-self:center; }
+  .fx7-legd { width:100%; min-width:0; }
+}
+@media (max-width:340px) {
+  .fx7-rad { grid-template-columns:minmax(0,1fr) !important; }
+  .fx7-legd { max-width:260px; justify-self:center; }
+}
+</style>
+<script id="fos-mob17-js">/* Chart colours: canvas cannot read CSS variables, so turn var(--x) into its value */
+(function(){
+  function res(v){ if(typeof v!=='string'||v.indexOf('var(')<0) return v;
+    try{ var cs=getComputedStyle(document.body||document.documentElement);
+      return v.replace(/var\(\s*(--[\w-]+)\s*(?:,\s*([^()]*))?\)/g,function(_,n,fb){var x=cs.getPropertyValue(n).trim()||getComputedStyle(document.documentElement).getPropertyValue(n).trim();return x||(fb||'').trim()||'32,205,181';});
+    }catch(e){ return v; } }
+  function wrap(){ var f=window.__fT; if(typeof f!=='function'||f.__fosVar) return;
+    var g=function(def){ return res(f.apply(this,arguments)); }; g.__fosVar=1; window.__fT=g; }
+  wrap(); document.addEventListener('DOMContentLoaded',wrap); window.addEventListener('load',wrap);
 })();
 </script>
 </body>
