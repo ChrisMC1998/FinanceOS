@@ -15,7 +15,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script id="fos-noframe">/* Security: the app never runs inside another site's frame (clickjacking). */
 (function(){try{if(window.top!==window.self){var same=false;try{same=window.top.location.origin===location.origin}catch(e){same=false}if(!same){document.documentElement.style.display='none';try{window.top.location.replace(location.href)}catch(e){}}}}catch(e){}})();</script>
-<meta name="fos-integrity" content="1d4de8122dec3252479e7c33d24cbdcbad4b4421bdef6e660c25e407fab2800e">
+<meta name="fos-integrity" content="1165c252a2074b31a67be2f2b7d7ccf2e7196569ee6c81fa45eede397f763c1f">
 <script id="fos-ws-boot">
 /* Business workspace (Pro Plus). Chosen per device, read once when the page opens.
    In Business, the finance stores are kept under their own names on this device ("fosbiz:" + key), so the
@@ -47729,7 +47729,7 @@ function fosPushRefreshUI() {
      to ONE device (sign-in session, Face ID / PC lock credentials, caches, device logs, the auto-sync switch itself).
      The finance data itself syncs through its own tables (CLOUD_TABLES), not here. */
   var DEVICE_SET = ['fos_set_app-theme', 'fos_set_auto-sync', 'fos_set_code-protect'];   // theme follows the account through its own sign-in setting
-  var NEVER = /^(fos_db_v3|fos_port_v3|fos_credit_v1|fos_insurance_v1|fos_notes_v1|fos_subscriptions_v1|financeOS_ccCards|fos_budgets|fos_current_user|fos_users|fos_last_cloud_uid|fos_last_cloud_sync|fos_last_login_method|fos_kv_meta_u_.*|fos_kv_reloaded|fos_prefs_u_.*|fos_theme|fos_theme_u_.*|fos_theme_migrated|fos_biometric_.*|fos_pc_lock_.*|fos_idle_locked|fos_device_id|fos_mkt_last_v1|fos_fx_v1|fos_refresh_v1|fos_notifications|fos_notes_media|fos_docs_v1|fos_tracking_mode|fos_sync_report_pending|fos_sync_fail_sent|fos_last_active_view|fos_mobile_full_view|fos_tv_minimized|fos_rem_minimized|fos_remind_toast|fos_push_prompt_off|fos_master_topup_v2|financeOS_backupDismissed|financeOS_lastBackup|fos_admin_sess|fos_admin_boot_v1|fos_admin_safe_v1|fos_admin_snapshots_v1|fos_admin_audit_v1|fos_admin_dev_v1|fos_admin_integrity_.*|fos_admin_.*_(log|undo|quar)_v1)$/;
+  var NEVER = /^(fos_db_v3|fos_port_v3|fos_credit_v1|fos_insurance_v1|fos_notes_v1|fos_subscriptions_v1|financeOS_ccCards|fos_budgets|fos_current_user|fos_users|fos_last_cloud_uid|fos_last_cloud_sync|fos_last_login_method|fos_kv_meta_u_.*|fos_kv_reloaded|fos_prefs_u_.*|fos_theme|fos_theme_u_.*|fos_theme_migrated|fos_biometric_.*|fos_pc_lock_.*|fos_idle_locked|fos_device_id|fos_mkt_last_v1|fos_fx_v1|fos_refresh_v1|fos_notifications|fos_notes_media|fos_docs_v1|fos_tracking_mode|fos_sync_report_pending|fos_sync_fail_sent|fos_last_active_view|fos_mobile_full_view|fos_tv_minimized|fos_rem_minimized|fos_remind_toast|fos_push_prompt_off|fos_master_topup_v2|financeOS_backupDismissed|financeOS_lastBackup|fos_admin_sess|fos_admin_boot_v1|fos_admin_safe_v1|fos_admin_snapshots_v1|fos_admin_audit_v1|fos_admin_dev_v1|fos_admtools_.*|fos_admsec_last|fos_captcha_site_key|fos_admin_integrity_.*|fos_admin_.*_(log|undo|quar)_v1)$/;
   var TOMB = ['fos_admin_pin_v1', 'fos_set_anim-master', 'fos_set_anim-groups', 'fos_set_anim-items'];   // keys whose REMOVAL means something (PIN reset, "all animations on")
   var MAXLEN = 1500000;   // a single setting larger than ~1.5 MB stays on this device
   function syncable(k) { return typeof k === 'string' && (SYNC.indexOf(k) > -1 || (/^(fos_|financeOS_|pol_|pos_)/.test(k) && !NEVER.test(k) && DEVICE_SET.indexOf(k) < 0)); }
@@ -59818,8 +59818,35 @@ html.fos-no-admtools .set-nav-admin,html.fos-no-admtools #set-tab-admin,html.fos
   };
   var oTx = window.txOpenAdmin;
   if (typeof oTx === 'function') window.txOpenAdmin = function () { if (tools.ok === false) return; return oTx.apply(this, arguments); };
+  /* sections of the Admin Panel this person may open (file 16); null = all */
+  var SECK = 'fos_admsec_last', ALLSEC = ['overview','lab','formula','chart','rules','unlocks','data','tax','port','theme','flags','integrity','backups','audit','dev'];
+  function fixTab() {
+    var l = J(SECK); if (!Array.isArray(l) || !l.length) return;
+    var on = document.querySelector('.adm-tab.on'); if (!on) return;
+    if (l.indexOf(on.getAttribute('data-tab')) < 0) { var f = document.getElementById('adm-t-' + l.filter(function (x) { return ALLSEC.indexOf(x) >= 0; })[0]); if (f) f.click(); }
+  }
+  function applySections(list) {
+    W(SECK, Array.isArray(list) ? list : null);
+    var st = document.getElementById('fos-admsec');
+    if (!Array.isArray(list)) { if (st) st.remove(); return; }
+    var hide = ALLSEC.filter(function (x) { return list.indexOf(x) < 0; });
+    if (!st) { st = document.createElement('style'); st.id = 'fos-admsec'; document.head.appendChild(st); }
+    st.textContent = hide.length ? hide.map(function (x) { return '#adm-t-' + x; }).join(',') + '{display:none!important}' : '';
+    if (hide.indexOf('dev') >= 0) { try { if (localStorage.getItem('fos_admin_dev_v1')) localStorage.removeItem('fos_admin_dev_v1'); } catch (e) { } }
+    fixTab();
+  }
+  (function () { var l = J(SECK); if (Array.isArray(l)) applySections(l); })();
+  (function () { var q = 0; try { new MutationObserver(function () { if (q || !Array.isArray(J(SECK))) return; q = 1; requestAnimationFrame(function () { q = 0; fixTab(); }); }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); } catch (e) { } })();
+  window.fosAdminSectionAllowed = function (id) { var l = J(SECK); return !Array.isArray(l) || l.indexOf(id) >= 0; };
   async function checkTools() {
     var s = sess(), c = client(); if (!s || !c) return;
+    try {
+      var a = await c.rpc('billing_my_admin_access');
+      if (!a.error && a.data) {
+        var okA = a.data.panel !== false; W('fos_admtools_' + s.user.id, okA); W('fos_admtools_last', okA); applyTools(okA);
+        applySections(okA && Array.isArray(a.data.sections) ? a.data.sections : null); return;
+      }
+    } catch (e) { }
     try {
       var r = await c.rpc('billing_my_admin_tools');
       if (r.error) { if (/PGRST202|does not exist|could not find/i.test((r.error.message || '') + (r.error.code || ''))) { applyTools(true); W('fos_admtools_last', true); } return; }  // file 14 not run yet: same as today
