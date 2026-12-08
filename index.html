@@ -11,7 +11,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="fos-integrity" content="034831bcdec8698fb58aabeb60710d69e8ea974efd42177ba46a85f7ecb8d10a">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdn.sheetjs.com https://challenges.cloudflare.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: wss://fvkzhydshoklketmfqzz.supabase.co; frame-src 'self' blob: https://challenges.cloudflare.com; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script id="fos-noframe">/* Security: the app never runs inside another site's frame (clickjacking). */
+(function(){try{if(window.top!==window.self){var same=false;try{same=window.top.location.origin===location.origin}catch(e){same=false}if(!same){document.documentElement.style.display='none';try{window.top.location.replace(location.href)}catch(e){}}}}catch(e){}})();</script>
+<meta name="fos-integrity" content="1d4de8122dec3252479e7c33d24cbdcbad4b4421bdef6e660c25e407fab2800e">
 <script id="fos-ws-boot">
 /* Business workspace (Pro Plus). Chosen per device, read once when the page opens.
    In Business, the finance stores are kept under their own names on this device ("fosbiz:" + key), so the
@@ -33,6 +37,98 @@
   SP.getItem = function (k) { return g.call(this, m(this, k)); };
   SP.setItem = function (k, v) { return s.call(this, m(this, k), v); };
   SP.removeItem = function (k) { return r.call(this, m(this, k)); };
+})();
+</script>
+<script id="fos-safe-data">
+/* Security: saved text is always shown as text, never run as code. Every finance store is cleaned when it is read
+   or saved: < > " in names, notes, categories, tags… become look-alike characters (‹ › ”), so a shared backup,
+   an import or a synced record cannot inject HTML. Rich note text keeps its formatting through a strict allow-list. */
+(function () {
+  'use strict';
+  var SP = Storage.prototype, g = SP.getItem, s = SP.setItem, LS = null;
+  try { LS = window.localStorage; } catch (e) { }
+  var KEYS = { fos_db_v3: 'db', fos_port_v3: 'portDb', fos_credit_v1: 'creditDb', fos_insurance_v1: 'insuranceDb', fos_notes_v1: 'notesDb',
+    fos_subscriptions_v1: 'subscriptionsDb', financeOS_ccCards: 'ccCards', fos_budgets: 'budgets', fos_master_v1: 1, fos_custom_tags: 1,
+    fos_finai_goals_v1: 'finaiGoals', fos_reminders_v1: 1, fos_notifications: 1 };
+  var RX = /[<>"]/, MAP = { '<': '‹', '>': '›', '"': '”' };
+  function txt(v) { return RX.test(v) ? v.replace(/[<>"]/g, function (c) { return MAP[c]; }) : v; }
+  function okData(v) { return /^data:image\/(png|jpe?g|gif|webp|svg\+xml)[;,]/i.test(v) && v.indexOf('"') < 0; }
+  /* rich note HTML: allowed tags and attributes only */
+  var TAGS = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, S: 1, STRIKE: 1, BR: 1, P: 1, DIV: 1, SPAN: 1, UL: 1, OL: 1, LI: 1, H1: 1, H2: 1, H3: 1, H4: 1, H5: 1, H6: 1,
+    BLOCKQUOTE: 1, PRE: 1, CODE: 1, HR: 1, A: 1, IMG: 1, FONT: 1, SUB: 1, SUP: 1, MARK: 1, TABLE: 1, THEAD: 1, TBODY: 1, TR: 1, TD: 1, TH: 1, SMALL: 1, LABEL: 1, INPUT: 1 };
+  var DROP = { SCRIPT: 1, STYLE: 1, IFRAME: 1, OBJECT: 1, EMBED: 1, LINK: 1, META: 1, BASE: 1, FORM: 1, TEXTAREA: 1, SELECT: 1, BUTTON: 1, SVG: 1, MATH: 1, TEMPLATE: 1, NOSCRIPT: 1, FRAME: 1, FRAMESET: 1, AUDIO: 1, VIDEO: 1, SOURCE: 1 };
+  var ATTRS = { style: 1, class: 1, href: 1, src: 1, alt: 1, title: 1, color: 1, face: 1, size: 1, align: 1, colspan: 1, rowspan: 1, type: 1, checked: 1, 'data-checked': 1, width: 1, height: 1, target: 1, rel: 1 };
+  function safeUrl(u, img) { u = String(u || '').trim(); return img ? /^(https:|blob:|data:image\/(png|jpe?g|gif|webp);)/i.test(u) : /^(https?:|mailto:|tel:|#)/i.test(u); }
+  function cleanNode(n) {
+    var kids = Array.prototype.slice.call(n.childNodes);
+    for (var i = 0; i < kids.length; i++) {
+      var c = kids[i];
+      if (c.nodeType === 3) continue;
+      if (c.nodeType !== 1) { c.remove(); continue; }
+      var t = c.tagName.toUpperCase();
+      if (DROP[t]) { c.remove(); continue; }
+      if (!TAGS[t]) { cleanNode(c); while (c.firstChild) n.insertBefore(c.firstChild, c); c.remove(); continue; }
+      Array.prototype.slice.call(c.attributes).forEach(function (a) {
+        var k = a.name.toLowerCase(), v = a.value;
+        if (!ATTRS[k]) { c.removeAttribute(a.name); return; }
+        if (k === 'href' && !safeUrl(v, false)) c.removeAttribute(a.name);
+        else if (k === 'src' && !safeUrl(v, true)) c.removeAttribute(a.name);
+        else if (k === 'style' && /expression|url\s*\(|javascript:|@import|behavior/i.test(v)) c.removeAttribute(a.name);
+        else if (k === 'type' && t === 'INPUT' && v !== 'checkbox') c.remove();
+      });
+      if (t === 'A') { c.setAttribute('rel', 'noopener noreferrer'); c.setAttribute('target', '_blank'); }
+      cleanNode(c);
+    }
+  }
+  var htmlCache = {};
+  function richHtml(v) {
+    if (!/[<>]/.test(v)) return v;
+    if (htmlCache[v] !== undefined) return htmlCache[v];
+    var out = v;
+    try { var d = new DOMParser().parseFromString('<body>' + v + '</body>', 'text/html'); cleanNode(d.body); out = d.body.innerHTML; } catch (e) { out = txt(v); }
+    htmlCache[v] = out; return out;
+  }
+  window.fosSafeHtml = richHtml; window.fosSafeText = txt;
+  /* walk a parsed store and clean in place; returns true when something changed */
+  function walk(o, notes, depth) {
+    if (!o || typeof o !== 'object' || depth > 12) return false;
+    var ch = false, isArr = Array.isArray(o);
+    var ks = isArr ? null : Object.keys(o);
+    if (isArr) { for (var i = 0; i < o.length; i++) { var v = o[i]; if (typeof v === 'string') { var nv = okData(v) ? v : txt(v); if (nv !== v) { o[i] = nv; ch = true; } } else if (v && typeof v === 'object') { if (walk(v, notes, depth + 1)) ch = true; } } return ch; }
+    for (var j = 0; j < ks.length; j++) {
+      var k = ks[j], val = o[k], nk = txt(k);
+      if (typeof val === 'string') {
+        var n2 = (notes && (k === 'content' || k === 'html')) ? richHtml(val) : okData(val) ? val : txt(val);
+        if (n2 !== val) { o[k] = val = n2; ch = true; }
+      } else if (val && typeof val === 'object') { if (walk(val, notes, depth + 1)) ch = true; }
+      if (nk !== k) { if (!(nk in o)) o[nk] = o[k]; delete o[k]; ch = true; }
+    }
+    return ch;
+  }
+  function suspicious(raw) { return raw.indexOf('<') > -1 || raw.indexOf('>') > -1 || raw.indexOf('\\"') > -1; }
+  function base(k) { return typeof k === 'string' && k.indexOf('fosbiz:') === 0 ? k.slice(7) : k; }
+  var cache = {};
+  function cleanRaw(k, raw) {
+    if (typeof raw !== 'string' || !suspicious(raw)) return raw;
+    if (cache[k] && cache[k][0] === raw) return cache[k][1];
+    var out = raw;
+    try { var o = JSON.parse(raw); if (walk(o, base(k) === 'fos_notes_v1', 0)) out = JSON.stringify(o); } catch (e) { }
+    cache[k] = [raw, out]; return out;
+  }
+  function liveArr(name) { try { switch (name) { case 'db': return db; case 'portDb': return portDb; case 'creditDb': return creditDb; case 'insuranceDb': return insuranceDb; case 'notesDb': return notesDb; case 'subscriptionsDb': return subscriptionsDb; case 'ccCards': return ccCards; case 'budgets': return budgets; case 'finaiGoals': return finaiGoals; } } catch (e) { } return null; }
+  var sg = SP.getItem, ss = SP.setItem;   // whatever is installed now (the Business mapping runs inside these)
+  SP.getItem = function (k) {
+    var v = sg.call(this, k);
+    if (this !== LS || !KEYS[base(k)]) return v;
+    return cleanRaw(k, v);
+  };
+  SP.setItem = function (k, v) {
+    if (this === LS && KEYS[base(k)] && typeof v === 'string' && suspicious(v)) {
+      var c = cleanRaw(k, v);
+      if (c !== v) { v = c; var nm = KEYS[base(k)]; if (typeof nm === 'string') { var a = liveArr(nm); if (a && typeof a === 'object') walk(a, nm === 'notesDb', 0); } }
+    }
+    return ss.call(this, k, v);
+  };
 })();
 </script>
 <script id="fos-tamper-guard">
@@ -548,7 +644,7 @@ function fosBrandRgb(){try{var v=getComputedStyle(document.body).getPropertyValu
 function fosBrandRgba(a){return 'rgba('+fosBrandRgb()+','+a+')';}
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script id="fos-ws-sb">
 /* Business workspace: every finance table (and the settings table) is read from and saved to its own biz_ table,
    so the personal cloud copy is never touched while Business is open. Needs SQL file 13 (biz_ tables). */
@@ -572,7 +668,95 @@ function fosBrandRgba(a){return 'rgba('+fosBrandRgb()+','+a+')';}
   } catch (e) { }
 })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script id="fos-captcha">
+/* Security: bot check (Cloudflare Turnstile) on sign-up, password sign-in, magic links and password reset.
+   The site key is public and is set in the command center (Settings › Bot check). With no key set, nothing changes.
+   Supabase checks the token on its side once CAPTCHA protection is switched on (Authentication › Attack Protection). */
+(function () {
+  'use strict';
+  if (!window.supabase || typeof window.supabase.createClient !== 'function' || window.supabase.__fosCap) return;
+  var LK = 'fos_captcha_site_key', SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  var key = null; try { key = localStorage.getItem(LK) || null; } catch (e) { }
+  var keyAt = 0, loadP = null, box = null, wid = null, pend = null;
+  function load() {
+    if (window.turnstile) return Promise.resolve(window.turnstile);
+    if (loadP) return loadP;
+    loadP = new Promise(function (res, rej) {
+      var s = document.createElement('script'); s.src = SRC; s.async = true; s.defer = true;
+      s.onload = function () { var n = 0; (function w() { if (window.turnstile) res(window.turnstile); else if (n++ > 100) rej(new Error('Bot check did not load')); else setTimeout(w, 50); })(); };
+      s.onerror = function () { loadP = null; rej(new Error('Bot check could not load. Check your connection and try again.')); };
+      document.head.appendChild(s);
+    });
+    return loadP;
+  }
+  function ensureBox() {
+    if (box && document.body.contains(box)) return box;
+    box = document.createElement('div'); box.id = 'fos-cap-box'; box.setAttribute('aria-live', 'polite');
+    box.style.cssText = 'position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483000;';
+    document.body.appendChild(box); return box;
+  }
+  async function token() {
+    if (!key) return undefined;
+    var ts = await load();
+    return new Promise(function (res, rej) {
+      var done = false, t = setTimeout(function () { if (!done) { done = true; pend = null; rej(new Error('The bot check took too long. Please try again.')); } }, 45000);
+      pend = { res: function (v) { if (done) return; done = true; clearTimeout(t); pend = null; res(v); }, rej: function (e) { if (done) return; done = true; clearTimeout(t); pend = null; rej(e); } };
+      try {
+        if (wid == null) {
+          wid = ts.render(ensureBox(), { sitekey: key, execution: 'execute', appearance: 'interaction-only', theme: 'auto',
+            callback: function (v) { pend && pend.res(v); },
+            'error-callback': function () { pend && pend.rej(new Error('The bot check failed. Please try again.')); },
+            'expired-callback': function () { try { ts.reset(wid); } catch (e) { } } });
+        } else { try { ts.reset(wid); } catch (e) { } }
+        ts.execute(wid);
+      } catch (e) { pend && pend.rej(e); }
+    });
+  }
+  function errOut(e) { return { data: { user: null, session: null }, error: { name: 'CaptchaError', status: 400, message: (e && e.message) || 'The bot check failed. Please try again.' } }; }
+  function refreshKey(c) {
+    if (Date.now() - keyAt < 5 * 60000) return; keyAt = Date.now();
+    try {
+      c.from('billing_settings').select('value').eq('key', 'captcha_site_key').maybeSingle().then(function (r) {
+        if (!r || r.error) return;
+        var v = r.data && typeof r.data.value === 'string' ? r.data.value.trim() : '';
+        key = v || null; try { if (key) localStorage.setItem(LK, key); else localStorage.removeItem(LK); } catch (e) { }
+      }, function () { });
+    } catch (e) { }
+  }
+  var DONE = new WeakSet();
+  function wrap(c) {
+    if (!c || !c.auth || DONE.has(c.auth)) return c;
+    var a = c.auth;
+    function withTok(fn, place) {
+      var o = a[fn]; if (typeof o !== 'function') return;
+      a[fn] = async function () {
+        var args = Array.prototype.slice.call(arguments);
+        if (!key) return o.apply(a, args);
+        var tk; try { tk = await token(); } catch (e) { return errOut(e); }
+        place(args, tk); return o.apply(a, args);
+      };
+    }
+    function inOpts(i) { return function (args, tk) { var x = args[i] = Object.assign({}, args[i] || {}); x.options = Object.assign({}, x.options || {}, { captchaToken: tk }); }; }
+    withTok('signUp', inOpts(0));
+    withTok('signInWithPassword', inOpts(0));
+    withTok('signInWithOtp', inOpts(0));
+    withTok('signInAnonymously', function (args, tk) { var x = args[0] = Object.assign({}, args[0] || {}); x.options = Object.assign({}, x.options || {}, { captchaToken: tk }); });
+    withTok('resetPasswordForEmail', function (args, tk) { args[1] = Object.assign({}, args[1] || {}, { captchaToken: tk }); });
+    DONE.add(a);
+    refreshKey(c); setTimeout(function () { refreshKey(c); }, 1500);
+    return c;
+  }
+  try {
+    var S = window.supabase, cc = S.createClient, W = {};
+    for (var k in S) { try { W[k] = S[k]; } catch (e) { } }
+    W.createClient = function () { return wrap(cc.apply(this, arguments)); };
+    W.__fosCap = true;
+    window.supabase = W;
+  } catch (e) { }
+  window.fosCaptchaKey = function () { return key; };
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha384-15+MaZPOQzB6LgzespevqKOM2SRE6r5627BhWsFOtm0OQQS0adbw35Gsmt3mxPVE" crossorigin="anonymous"></script>
 <script id="fos-chart-speed">
 /* Speed (S1): charts below the fold are built without the draw-in animation and play it when they scroll into view.
    Canvas resolution is capped at 2x (phones are 3x), animations are shorter and resizes are debounced. */
@@ -1962,7 +2146,6 @@ function fosBrandRgba(a){return 'rgba('+fosBrandRgb()+','+a+')';}
 </script>
 <script>try{if(window.FosMotion)FosMotion.apply();}catch(e){}</script>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -13465,9 +13648,9 @@ function _passAppLockGateOnce() {
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js" integrity="sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@5.0.9/dist/jspdf.plugin.autotable.min.js" integrity="sha384-A77YsHWitrPuAj8E0AuB033EXzymUxIajnWKPzrrzqFoYYSCEpFennDUjMG2R1L3" crossorigin="anonymous"></script>
 <script>
 
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -14055,15 +14238,29 @@ async function pushTableToCloud(key, table, uid) {
   if (selErr) throw selErr;
   const cloudIds = (existing || []).map(r => r.id);
 
+  // Deletes go first: removing entries always frees cloud space, even when the account is full.
+  const liveIds0 = new Set(localArr.map(r => String(r.id)));
+  const del0 = cloudIds.filter(id => !liveIds0.has(String(id)));
+  if (del0.length) {
+    const { error } = await sb.from(table).delete().eq('user_id', uid).in('id', del0);
+    if (error) throw error;
+  }
   if (localArr.length) {
     const rows = localArr.map(r => ({ id: r.id, user_id: uid, data: r, updated_at: new Date().toISOString() }));
     const { error } = await sb.from(table).upsert(rows, { onConflict: 'user_id,id' });
-    if (error) throw error;
+    if (error) {
+      if (!/FOS_STORAGE_FULL/.test(error.message || '')) throw error;
+      // Storage full (file 14): still sync changes to entries already in the cloud; new ones wait on this device.
+      const known = new Set(cloudIds.map(String));
+      const old = rows.filter(r => known.has(String(r.id)));
+      if (old.length) { try { await sb.from(table).upsert(old, { onConflict: 'user_id,id' }); } catch (e) { } }
+      window.__fosStorageFull = error;
+    }
   }
   // Compare ids as strings (subscription ids are strings, cloud may return numbers) and
   // against the LIVE array, so a record added while this push was running is never deleted.
   const liveIds = new Set((getLocalArray(key) || []).map(r => String(r.id)));
-  const toDelete = cloudIds.filter(id => !liveIds.has(String(id)));
+  const toDelete = cloudIds.filter(id => !liveIds.has(String(id)) && !del0.includes(id));
   if (toDelete.length) {
     const { error } = await sb.from(table).delete().eq('user_id', uid).in('id', toDelete);
     if (error) throw error;
@@ -14093,8 +14290,10 @@ async function pushAllToCloud() {
   if (!dataOwnerOk()) return;
   const uid = cloudSession.user.id;
   setCloudStatus('syncing');
+  window.__fosStorageFull = null;
   for (const { key, table } of CLOUD_TABLES) await pushTableToCloud(key, table, uid);
   await pushBudgetsToCloud(uid);
+  if (window.__fosStorageFull) { const e = window.__fosStorageFull; window.__fosStorageFull = null; throw e; }
 }
 
 async function pullAllFromCloud() {
@@ -14123,6 +14322,7 @@ function syncNow(opts) {
     } catch (err) {
       console.error('Cloud sync error:', err);
       setCloudStatus('error');
+      try { if (/FOS_STORAGE_FULL/.test((err && err.message) || '') && window.fosStorageFullNotice) window.fosStorageFullNotice(err); } catch (e) { }
     } finally {
       _syncPromise = null;
     }
@@ -59561,6 +59761,148 @@ html.fos-biz #fbz-gst-row.on { display:block; }
   }
   if (document.readyState === 'complete') setTimeout(boot, 600); else window.addEventListener('load', function () { setTimeout(boot, 600); });
   window.fosBizRender = function () { render(true); };
+})();
+</script>
+<style id="fos-r14-css">
+#fos-stor-card .fst-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:8px;border:1px solid var(--glass-border)}
+#fos-stor-card .fst-bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:inherit;transition:width .6s ease}
+#fos-stor-card.warn .fst-bar i{background:#f59e0b}
+#fos-stor-card.full .fst-bar i{background:#ef4444}
+#fos-stor-card .fst-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:.4rem;font-size:.8rem}
+#fos-stor-card .fst-top b{font-weight:700}
+#fos-stor-card .fst-sub{font-size:.72rem;color:var(--text-mid);margin-top:6px;line-height:1.45}
+#fos-stor-card.full .fst-sub{color:#f87171}
+.fos-stor-note{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;z-index:100050;width:min(440px,calc(100vw - 24px));
+ padding:14px 16px;border-radius:16px;background:rgba(20,22,30,.82);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.12);
+ color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.45);display:flex;gap:12px;align-items:flex-start;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .3s}
+.fos-stor-note.in{transform:translate(-50%,0);opacity:1}
+.fos-stor-note .fsn-ic{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;background:rgba(239,68,68,.18);color:#f87171}
+.fos-stor-note.warn .fsn-ic{background:rgba(245,158,11,.18);color:#fbbf24}
+.fos-stor-note .fsn-t{font-weight:700;font-size:.86rem}
+.fos-stor-note .fsn-d{font-size:.76rem;opacity:.85;margin-top:3px;line-height:1.45}
+.fos-stor-note button{margin-left:auto;flex:none;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;border-radius:10px;padding:6px 12px;font-size:.76rem;font-weight:600;cursor:pointer}
+body.light-mode .fos-stor-note{background:rgba(255,255,255,.9);color:#0f172a;border-color:rgba(15,23,42,.1)}
+body.light-mode .fos-stor-note button{color:#0f172a;border-color:rgba(15,23,42,.15);background:rgba(15,23,42,.04)}
+html.fos-no-admtools .set-nav-admin,html.fos-no-admtools #set-tab-admin,html.fos-no-admtools .fos-admtools-row,html.fos-no-admtools .tx-btn[onclick^="txOpenAdmin"]{display:none!important}
+</style>
+<script id="fos-r14-js">
+/* Round 14: cloud storage limit (file 14) + who may open Settings › Admin Panel (set in the command center). */
+(function () {
+  'use strict';
+  function J(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function W(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+  function sess() { try { return (typeof cloudSession !== 'undefined' && cloudSession && cloudSession.user) ? cloudSession : null; } catch (e) { return null; } }
+  function client() { try { return typeof sb !== 'undefined' && sb && sb.rpc ? sb : null; } catch (e) { return null; } }
+  function fmtB(n) { n = Math.max(0, +n || 0); return n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(n < 10240 ? 1 : 0).replace(/\.0$/, '') + ' KB' : (n / 1048576).toFixed(n < 10485760 ? 2 : 1).replace(/\.?0+$/, '') + ' MB'; }
+
+  /* ── 1. Admin Panel access ── */
+  var tools = { ok: null };
+  function applyTools(ok) {
+    tools.ok = ok;
+    document.documentElement.classList.toggle('fos-no-admtools', ok === false);
+    if (ok === false) {
+      try { if (localStorage.getItem('fos_admin_dev_v1')) localStorage.removeItem('fos_admin_dev_v1'); } catch (e) { }
+      document.querySelectorAll('.set-lbl').forEach(function (l) { if (l.textContent.trim() === 'Admin Panel') { var r = l.closest('div[style*="border"]'); if (r) r.classList.add('fos-admtools-row'); } });
+      document.querySelectorAll('select option[value="admin"]').forEach(function (o) { o.hidden = true; o.disabled = true; });
+      var pane = document.getElementById('set-tab-admin');
+      if (pane && pane.classList.contains('active')) { try { window.switchSettingsTab('general', document.querySelector('.set-nav-item')); } catch (e) { } }
+    } else {
+      document.querySelectorAll('select option[value="admin"]').forEach(function (o) { o.hidden = false; o.disabled = false; });
+    }
+  }
+  (function () { var c = J('fos_admtools_last'); if (c === false) applyTools(false); })();
+  var oSw = window.switchSettingsTab;
+  if (typeof oSw === 'function') window.switchSettingsTab = function (t) {
+    if (t === 'admin' && tools.ok === false) return oSw.call(this, 'general', document.querySelector('.set-nav-item'));
+    return oSw.apply(this, arguments);
+  };
+  var oTx = window.txOpenAdmin;
+  if (typeof oTx === 'function') window.txOpenAdmin = function () { if (tools.ok === false) return; return oTx.apply(this, arguments); };
+  async function checkTools() {
+    var s = sess(), c = client(); if (!s || !c) return;
+    try {
+      var r = await c.rpc('billing_my_admin_tools');
+      if (r.error) { if (/PGRST202|does not exist|could not find/i.test((r.error.message || '') + (r.error.code || ''))) { applyTools(true); W('fos_admtools_last', true); } return; }  // file 14 not run yet: same as today
+      var ok = r.data !== false; W('fos_admtools_' + s.user.id, ok); W('fos_admtools_last', ok); applyTools(ok);
+    } catch (e) { }
+  }
+  window.fosAdminToolsAllowed = function () { return tools.ok !== false; };
+
+  /* ── 2. Storage ── */
+  var st = { d: null, at: 0, warned: 0, noted: 0 };
+  async function checkStorage(force) {
+    var s = sess(), c = client(); if (!s || !c) return null;
+    if (!force && Date.now() - st.at < 60000) return st.d;
+    st.at = Date.now();
+    try { var r = await c.rpc('billing_my_storage'); if (r.error) return null; st.d = r.data || null; } catch (e) { return null; }
+    drawCard(); maybeWarn(); return st.d;
+  }
+  function pct() { var d = st.d; return d && d.on && d.limit ? d.used / d.limit * 100 : null; }
+  function drawCard() {
+    var d = st.d, host = document.getElementById('tracking-mode-card'), card = document.getElementById('fos-stor-card');
+    if (!d || !d.on || !d.limit || !host) { if (card) card.remove(); return; }
+    if (!card) {
+      card = document.createElement('div'); card.className = 'set-card'; card.id = 'fos-stor-card'; card.setAttribute('data-no-count', '');
+      card.innerHTML = '<div style="display:flex; gap:10px; align-items:center;"><div style="width:32px; height:32px; border-radius:50%; background:rgba(var(--brand-rgb),0.15); color:var(--accent); display:flex; align-items:center; justify-content:center"><i class="fas fa-database"></i></div>'
+        + '<div class="set-label-block"><div class="set-lbl readable-white">Cloud storage</div><div class="set-desc" style="margin-top:0">Space your synced data takes in the cloud. Personal and Business books count together.</div></div></div>'
+        + '<div class="fst-top"><span class="fst-u"></span><span class="fst-p"></span></div><div class="fst-bar" role="progressbar" aria-label="Cloud storage used" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="fst-sub"></div>';
+      host.parentNode.insertBefore(card, host.nextSibling);
+    }
+    var p = pct(), full = p >= 100 || !!st.blocked, warn = !full && p >= (d.warn || 80);
+    card.classList.toggle('full', full); card.classList.toggle('warn', warn);
+    card.querySelector('.fst-u').innerHTML = '<b>' + fmtB(d.used) + '</b> of ' + fmtB(d.limit) + ' used';
+    card.querySelector('.fst-p').textContent = Math.floor(p) + '%';
+    card.querySelector('.fst-bar').setAttribute('aria-valuenow', String(Math.min(100, Math.floor(p))));
+    card.querySelector('.fst-bar i').style.width = Math.min(100, p).toFixed(1) + '%';
+    card.querySelector('.fst-sub').textContent = (full && p < 100) ? 'Your newest entries did not fit in your cloud storage, so they are kept on this device for now. Deleting old entries frees space, and they upload with the next sync.'
+      : full ? 'Your cloud storage is full. New entries are kept on this device and will upload once you free up space. Deleting old entries frees space straight away.'
+      : warn ? 'You are close to your cloud storage. Deleting entries you no longer need frees up space.'
+      : (d.business ? 'Personal ' + fmtB(d.personal) + ' · Business ' + fmtB(d.business) + '. ' : '') + fmtB(Math.max(0, d.limit - d.used)) + ' left.';
+  }
+  function note(kind, title, text) {
+    var old = document.querySelector('.fos-stor-note'); if (old) old.remove();
+    var n = document.createElement('div'); n.className = 'fos-stor-note ' + kind; n.setAttribute('role', 'status');
+    n.innerHTML = '<div class="fsn-ic"><i class="fas ' + (kind === 'warn' ? 'fa-database' : 'fa-cloud-arrow-up') + '"></i></div><div><div class="fsn-t"></div><div class="fsn-d"></div></div><button type="button">Got it</button>';
+    n.querySelector('.fsn-t').textContent = title; n.querySelector('.fsn-d').textContent = text;
+    document.body.appendChild(n); requestAnimationFrame(function () { n.classList.add('in'); });
+    var close = function () { n.classList.remove('in'); setTimeout(function () { n.remove(); }, 350); };
+    n.querySelector('button').onclick = close; setTimeout(close, 12000);
+  }
+  function maybeWarn() {
+    var p = pct(); if (p == null || p >= 100) return;
+    if (p >= (st.d.warn || 80)) {
+      var k = 'fos_stor_warned_' + new Date().toISOString().slice(0, 10);
+      if (localStorage.getItem(k)) return; try { localStorage.setItem(k, '1'); } catch (e) { }
+      note('warn', 'Cloud storage ' + Math.floor(p) + '% full', fmtB(st.d.used) + ' of ' + fmtB(st.d.limit) + ' used. Deleting entries you no longer need frees up space.');
+    }
+  }
+  window.fosStorageFullNotice = function () {
+    st.blocked = Date.now(); drawCard();
+    if (Date.now() - st.noted < 30 * 60000) return; st.noted = Date.now();
+    checkStorage(true).then(function (d) {
+      var t = d && d.limit ? fmtB(d.used) + ' of ' + fmtB(d.limit) + ' used. ' : '';
+      note('full', 'Cloud storage is full', t + 'New entries are saved on this device and will upload once you free up space. Changes to existing entries still sync.');
+    });
+  };
+  window.fosStorageInfo = function () { return st.d; };
+
+  /* ── run ── */
+  var lastUid = null;
+  function tick(force) {
+    var s = sess(); var uid = s ? s.user.id : null;
+    if (uid !== lastUid) { lastUid = uid; force = true; if (uid) { var c = J('fos_admtools_' + uid); if (c === false || c === true) applyTools(c); } }
+    if (!uid) return;
+    checkTools(); checkStorage(force);
+  }
+  setTimeout(function () { tick(true); }, 2500);
+  setInterval(function () { if (!document.hidden) tick(false); }, 5 * 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(false); });
+  var oSync = window.syncNow;
+  if (typeof oSync === 'function') window.syncNow = function () { var t0 = Date.now(), p = oSync.apply(this, arguments); Promise.resolve(p).then(function () { if (st.blocked && st.blocked < t0) { if (st.state !== 'error') { st.blocked = 0; drawCard(); } } setTimeout(function () { checkStorage(true); }, 800); }); return p; };
+  var oCs = window.setCloudStatus;
+  if (typeof oCs === 'function') window.setCloudStatus = function (x) { st.state = x; return oCs.apply(this, arguments); };
+  var oSw2 = window.switchSettingsTab;
+  window.switchSettingsTab = function () { var r = oSw2.apply(this, arguments); try { drawCard(); if (tools.ok === false) applyTools(false); } catch (e) { } return r; };
 })();
 </script>
 </body>
