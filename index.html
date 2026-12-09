@@ -15,7 +15,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script id="fos-noframe">/* Security: the app never runs inside another site's frame (clickjacking). */
 (function(){try{if(window.top!==window.self){var same=false;try{same=window.top.location.origin===location.origin}catch(e){same=false}if(!same){document.documentElement.style.display='none';try{window.top.location.replace(location.href)}catch(e){}}}}catch(e){}})();</script>
-<meta name="fos-integrity" content="b8717b33c8e24b8b09290088b03ffcdcafd5a2fa1fd3cf1c68f665158745fa7c">
+<meta name="fos-integrity" content="361542937bc4a8ca18194d9d6a185980e694f1525bb6cbe26b7b3b32afc6088a">
 <script id="fos-ws-boot">
 /* Business workspace (Pro Plus). Chosen per device, read once when the page opens.
    In Business, the finance stores are kept under their own names on this device ("fosbiz:" + key), so the
@@ -27780,7 +27780,17 @@ function saveActiveNote(manual) {
   document.getElementById('notes-save-status').textContent = 'All changes saved';
   document.getElementById('note-meta-updated').textContent = `Last edited ${fmtNoteDate(note.updatedAt)}`;
   renderNotesList(document.getElementById('notes-search-input')?.value || '');
-  if (manual) { /* keep editor open */ }
+  if (manual) {
+    // Manual save: confirm it and close the editor so it's clear the note is saved
+    clearTimeout(noteSaveTimer);
+    if (note.locked) unlockedNoteIds.delete(note.id);
+    activeNoteId = null;
+    document.getElementById('notes-editor-body').style.display = 'none';
+    document.getElementById('notes-empty-state').style.display = 'flex';
+    renderNotesList(document.getElementById('notes-search-input')?.value || '');
+    const msg = 'Note saved: ' + note.title;
+    try { if (typeof window.fosToast === 'function') window.fosToast({ text: msg, color: '#fbbf24', ms: 3000 }); else if (typeof showSettingsToast === 'function') showSettingsToast(msg); } catch (e) { }
+  }
 }
 
 function deleteActiveNote() {
