@@ -15,7 +15,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script id="fos-noframe">/* Security: the app never runs inside another site's frame (clickjacking). */
 (function(){try{if(window.top!==window.self){var same=false;try{same=window.top.location.origin===location.origin}catch(e){same=false}if(!same){document.documentElement.style.display='none';try{window.top.location.replace(location.href)}catch(e){}}}}catch(e){}})();</script>
-<meta name="fos-integrity" content="6c2ad734e0774d386cbfa3043b963866170eb899a150d662a566a14c80ac0d30">
+<meta name="fos-integrity" content="d2fdbe07e5e997cc66feca3e5e4c35c640febfe3f510a9c4285848b5e5663036">
 <script id="fos-ws-boot">
 /* Business workspace (Pro Plus). Chosen per device, read once when the page opens.
    In Business, the finance stores are kept under their own names on this device ("fosbiz:" + key), so the
@@ -48707,7 +48707,7 @@ body.light-mode #fos-anim-settings .fam-grp{border-color:rgba(15,23,42,.1)}
 (function () {
   var KEY = 'fos_set_code-protect';
   /* Optional domain lock: list the hostnames this app may run on, e.g. ['app.yourdomain.com']. Empty = no lock. A copy hosted elsewhere will then refuse to start. */
-  var ALLOWED_HOSTS = ['financeos-mc.vercel.app', 'financeos-app-gamma.vercel.app', 'financeosdesk.github.io', 'finance-os-ops-one.vercel.app', 'chrismc1998.github.io'];   /* main: Vercel. GitHub kept as backup */
+  var ALLOWED_HOSTS = ['financeos-mc.vercel.app', 'financeos-app-gamma.vercel.app', 'financeosdesk.github.io', 'finance-os-ops.vercel.app', 'chrismc1998.github.io'];   /* main: Vercel. GitHub kept as backup */
   var ALLOWED_SUFFIX = '-chrismc1998s-projects.vercel.app';   /* Vercel preview/branch links of Chris's own team only */
   /* LOCKED: strict protection is always on for every user. There is no setting, storage value or function that
      changes it (a future admin panel is the only place that should ever do so). Saved values from the old
