@@ -15,7 +15,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script id="fos-noframe">/* Security: the app never runs inside another site's frame (clickjacking). */
 (function(){try{if(window.top!==window.self){var same=false;try{same=window.top.location.origin===location.origin}catch(e){same=false}if(!same){document.documentElement.style.display='none';try{window.top.location.replace(location.href)}catch(e){}}}}catch(e){}})();</script>
-<meta name="fos-integrity" content="9d7bb59c26547644a2046e3493dfe87297b80ff7fb096512c47efcd4c444ebe0">
+<meta name="fos-integrity" content="ee41128ba6ba30a7e0107f2131a48e59403ecbe3543f447ff008497165ff37ec">
 <script id="fos-ws-boot">
 /* Business workspace (Pro Plus). Chosen per device, read once when the page opens.
    In Business, the finance stores are kept under their own names on this device ("fosbiz:" + key), so the
@@ -48707,7 +48707,7 @@ body.light-mode #fos-anim-settings .fam-grp{border-color:rgba(15,23,42,.1)}
 (function () {
   var KEY = 'fos_set_code-protect';
   /* Optional domain lock: list the hostnames this app may run on, e.g. ['app.yourdomain.com']. Empty = no lock. A copy hosted elsewhere will then refuse to start. */
-  var ALLOWED_HOSTS = ['chrismc1998.github.io', 'financeos-mc.vercel.app', 'financeos-app-gamma.vercel.app'];
+  var ALLOWED_HOSTS = ['financeos-mc.vercel.app', 'financeos-app-gamma.vercel.app', 'chrismc1998.github.io'];   /* main: Vercel. GitHub kept as backup */
   var ALLOWED_SUFFIX = '-chrismc1998s-projects.vercel.app';   /* Vercel preview/branch links of Chris's own team only */
   /* LOCKED: strict protection is always on for every user. There is no setting, storage value or function that
      changes it (a future admin panel is the only place that should ever do so). Saved values from the old
@@ -54278,7 +54278,7 @@ html.fos-theme-swap *, html.fos-theme-swap *::before, html.fos-theme-swap *::aft
    (billing_my_access) and billing_is_admin. Admins see everything. If the server cannot be reached,
    the last known plan on this device is used, and nobody is locked out. */
 (function () {
-  var SITE = 'https://chrismc1998.github.io/Fin-Port-OS/', MAIL = 'financeosdesk@gmail.com';
+  var SITE = 'https://fin-port-web.vercel.app/', MAIL = 'financeosdesk@gmail.com';
   var BLOCK_DEFAULT = 'Please complete your monthly subscription to access FinanceOS. If you have already paid or need help, email us at ' + MAIL + '.';
   var NAMES = { 1: 'Starter', 2: 'Pro', 3: 'Pro Plus' };
   // which plan each page needs (anything not listed is in every plan)
