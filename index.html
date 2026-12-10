@@ -15,7 +15,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script id="fos-noframe">/* Security: the app never runs inside another site's frame (clickjacking). */
 (function(){try{if(window.top!==window.self){var same=false;try{same=window.top.location.origin===location.origin}catch(e){same=false}if(!same){document.documentElement.style.display='none';try{window.top.location.replace(location.href)}catch(e){}}}}catch(e){}})();</script>
-<meta name="fos-integrity" content="d89b1377fd6ffcc8bccc846b96783d5d2637091a9edadec37d4744fb92034651">
+<meta name="fos-integrity" content="e9be3009e4788583221ea9c1620735798a09230c12e1320b1648616afc0d63ae">
 <script id="fos-ws-boot">
 /* Business workspace (Pro Plus). Chosen per device, read once when the page opens.
    In Business, the finance stores are kept under their own names on this device ("fosbiz:" + key), so the
@@ -48707,8 +48707,8 @@ body.light-mode #fos-anim-settings .fam-grp{border-color:rgba(15,23,42,.1)}
 (function () {
   var KEY = 'fos_set_code-protect';
   /* Optional domain lock: list the hostnames this app may run on, e.g. ['app.yourdomain.com']. Empty = no lock. A copy hosted elsewhere will then refuse to start. */
-  var ALLOWED_HOSTS = ['financeos-mc.vercel.app', 'financeos-app-gamma.vercel.app', 'financeosdesk.github.io', 'finance-os-ops.vercel.app', 'chrismc1998.github.io'];   /* main: Vercel. GitHub kept as backup */
-  var ALLOWED_SUFFIX = '-chrismc1998s-projects.vercel.app';   /* Vercel preview/branch links of Chris's own team only */
+  var ALLOWED_HOSTS = ['finance-os-ops.vercel.app', 'financeosdesk.github.io', 'financeos-mc.vercel.app', 'financeos-app-gamma.vercel.app', 'chrismc1998.github.io'];   /* main: Vercel. GitHub kept as backup */
+  var ALLOWED_SUFFIX = '-finance-os16.vercel.app';   /* Vercel preview/branch links of Chris's own team only */
   /* LOCKED: strict protection is always on for every user. There is no setting, storage value or function that
      changes it (a future admin panel is the only place that should ever do so). Saved values from the old
      setting are ignored and removed. For debugging YOUR OWN local copy only, change LEVEL to 'off' - never deploy that. */
@@ -48722,7 +48722,7 @@ body.light-mode #fos-anim-settings .fam-grp{border-color:rgba(15,23,42,.1)}
   } catch (e) { }
   try {                                                               // domain lock
     var h = location.hostname;
-    if (ALLOWED_HOSTS.length && location.protocol !== 'file:' && h !== 'localhost' && h !== '127.0.0.1' && ALLOWED_HOSTS.indexOf(h) < 0 && !(h.slice(-ALLOWED_SUFFIX.length) === ALLOWED_SUFFIX && /^financeos-[a-z0-9-]+$/.test(h.slice(0, -ALLOWED_SUFFIX.length)))) {
+    if (ALLOWED_HOSTS.length && location.protocol !== 'file:' && h !== 'localhost' && h !== '127.0.0.1' && ALLOWED_HOSTS.indexOf(h) < 0 && !(h.slice(-ALLOWED_SUFFIX.length) === ALLOWED_SUFFIX && /^finance-os-ops-[a-z0-9-]+$/.test(h.slice(0, -ALLOWED_SUFFIX.length)))) {
       document.documentElement.innerHTML = '<body style="font-family:sans-serif;background:#0b1120;color:#e2e8f0;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center"><div><h2>Unauthorised copy</h2><p>This application is not licensed to run on this website.</p></div></body>';
       return;
     }
@@ -54278,7 +54278,7 @@ html.fos-theme-swap *, html.fos-theme-swap *::before, html.fos-theme-swap *::aft
    (billing_my_access) and billing_is_admin. Admins see everything. If the server cannot be reached,
    the last known plan on this device is used, and nobody is locked out. */
 (function () {
-  var SITE = 'https://financeos-web.vercel.app/', MAIL = 'financeosdesk@gmail.com';
+  var SITE = 'https://fin-port-os.vercel.app/', MAIL = 'financeosdesk@gmail.com';
   var BLOCK_DEFAULT = 'Please complete your monthly subscription to access FinanceOS. If you have already paid or need help, email us at ' + MAIL + '.';
   var NAMES = { 1: 'Starter', 2: 'Pro', 3: 'Pro Plus' };
   // which plan each page needs (anything not listed is in every plan)
